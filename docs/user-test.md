@@ -1,8 +1,9 @@
 # Thử với người dùng thật
 
-- **Phiên bản:** 0.1 (2026-11-23)
+- **Phiên bản:** 0.2 (2026-12-05)
 - **Người viết:** Dương (TV1, Product)
 - **Trạng thái:** kịch bản đã có, **chưa thử với ai**. Kết quả ghi vào mục 7 sau mỗi buổi.
+- **Bản in cho người quan sát:** [user-test-checklist.md](user-test-checklist.md) (8 bước, tiêu chí đạt/không đạt, mẫu ghi lỗi UX).
 - **Liên quan:** giả định ở [design.md §1](design.md#1-mục-tiêu-và-phạm-vi), kịch bản ở §2, story ở [requirements.md](requirements.md), lỗi tìm được ghi vào [tech-debt.md](tech-debt.md) hoặc sửa bằng PR.
 
 Test tự động và [test-report.md](test-report.md) cho biết app chạy **đúng spec** (verification). File này để biết spec có **đúng nhu cầu** không (validation): người chưa từng thấy app có tự làm được việc chính không, có hiểu nhãn trạng thái và màn hình xung đột không. design §1 "Giả định" ghi rõ nhóm chưa thử với ai ngoài nhóm.
@@ -102,3 +103,4 @@ Chưa có buổi thử nào. Mỗi buổi thêm một mục con:
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
 | 0.1 | 2026-11-23 | Bản đầu: mục tiêu Q1–Q4, người thử, chuẩn bị, 8 nhiệm vụ theo story, phiếu ghi, cách dùng kết quả. Chưa thử với ai |
+| 0.2 | 2026-12-05 | Thêm bản in cho người quan sát `user-test-checklist.md` (không đổi nhiệm vụ, tiêu chí hay chuẩn bị). Vẫn chưa thử với ai |

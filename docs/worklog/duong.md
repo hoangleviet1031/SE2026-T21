@@ -11,6 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-05 | — | docs | Prompt 4: checklist 8 bước cho người quan sát buổi thử người dùng thật (`user-test-checklist.md`), kèm mẫu ghi lỗi UX; chưa thử với ai | nhánh `docs/user-test-checklist` | chờ review |
 | 2026-12-05 | — | fix | N30: lỗi `5xx` ở `/me`, forms, pull không nuốt và không chặn tổ chức khác; cờ `syncFailure` + câu báo ở trang chủ; `requestSync` thay `void syncNow()`/`console.warn`; design 0.5.99 §8, tech-debt N30 Đã trả | nhánh `fix/n30-loi-dong-bo` | chờ review |
 | 2026-12-05 | — | fix | N29: lịch dọn key idempotency và chunk ảnh bắt lỗi riêng từng tác vụ, ghi log JSON rồi chạy tiếp (`server/src/cleanup.ts`); tech-debt N29 Đã trả | PR #166 | chờ review |
 | 2026-12-05 | — | feat | N9: sao lưu ngoài máy ảo (`backup-offsite.mjs`, `restore-offsite.mjs`, mã hoá AES-256-GCM, Azure Blob qua REST); test với Blob giả; deploy.md có hướng dẫn cài và khôi phục; chưa cài trên staging, chưa dùng Azure thật | nhánh feat/n9-backup-ngoai-vm | chờ merge |
