@@ -11,6 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-05 | — | fix | N29: lịch dọn key idempotency và chunk ảnh bắt lỗi riêng từng tác vụ, ghi log JSON rồi chạy tiếp (`server/src/cleanup.ts`); tech-debt N29 Đã trả | PR #166 | chờ review |
 | 2026-11-24 | — | fix | N15: form phải có ít nhất một trường không ẩn (`validateFormSchema` ở shared, nên builder, nhập form, server cùng chặn); design 0.5.98 §4.1, ui 0.2.64, requirements 0.40 US-07, tech-debt N15 Đã trả | PR #165 | chờ merge |
 | 2026-11-24 | — | test | PR #164 đã merge | PR #164 | xong |
 | 2026-11-24 | — | test | Đo ba chỉ tiêu §11.2 còn lại (`client/e2e/perf/network.spec.ts`): 100 phiếu Slow 3G 207,7 s và 50 ảnh 3G 197,8 s không đạt (tech-debt N35, N36, đánh dấu `test.fail`), dung lượng 2.000 phiếu + 500 ảnh khoảng 142 MB đạt; perf.md mục mới, design 0.5.97, test-report 0.4.5 | PR #164 | chờ merge |
