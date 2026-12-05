@@ -11,6 +11,8 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-05 | — | docs | N1 và N9: kiểm log staging (chỉ đọc), thêm lệnh thống kê theo ngày, sửa câu lỗi thời, ghi kết quả cài và diễn tập khôi phục N9, dặn không `source` file env; tech-debt N1, N9 chuyển Đã trả | nhánh `docs/n1-n9-staging` | chờ review |
+| 2026-12-05 | — | feat | N9: sao lưu ngoài máy ảo lên Azure Blob (mã hoá AES-256-GCM, kiểm SHA-256, không xoá trên Azure); đã cài trên staging, diễn tập khôi phục đạt | PR #168, 844ef27 | xong |
 | 2026-12-05 | — | docs | Prompt 5: kế hoạch kiểm thử điện thoại thật và offline nhiều ngày (`device-test-plan.md`: 7 ca ngắn, 5 ca D1–D5, mẫu ghi); chưa chạy ca nào, chưa tuyên bố đã thử thiết bị thật | nhánh `docs/device-test-plan` | chờ review |
 | 2026-12-05 | — | docs | Prompt 4: checklist 8 bước cho người quan sát buổi thử người dùng thật (`user-test-checklist.md`), kèm mẫu ghi lỗi UX; chưa thử với ai | nhánh `docs/user-test-checklist` | chờ review |
 | 2026-12-05 | — | fix | N30: lỗi `5xx` ở `/me`, forms, pull không nuốt và không chặn tổ chức khác; cờ `syncFailure` + câu báo ở trang chủ; `requestSync` thay `void syncNow()`/`console.warn`; design 0.5.99 §8, tech-debt N30 Đã trả | nhánh `fix/n30-loi-dong-bo` | chờ review |

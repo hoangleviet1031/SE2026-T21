@@ -295,7 +295,7 @@ journalctl -u survey-api --since "15 min ago" --no-pager | grep -iE "error|lỗi
 systemctl status survey-api --no-pager | head -5   # active (running), không restart liên tục
 ```
 
-Có lỗi lặp lại, server tự khởi động lại nhiều lần, hoặc một thành viên báo không đồng bộ được trên điện thoại thì xem mục dưới. Server chưa có log theo request ([tech-debt.md](tech-debt.md) N1), nên hiện chỉ thấy lỗi server ném ra, không thấy tỉ lệ request lỗi.
+Có lỗi lặp lại, server tự khởi động lại nhiều lần, hoặc một thành viên báo không đồng bộ được trên điện thoại thì xem mục dưới. Server có log JSON theo request (mục [Xem log, xử lý sự cố](#xem-log-xử-lý-sự-cố)), nên cũng xem được số request lỗi: `grep -c '"status":5'` trên cùng khoảng thời gian.
 
 ## Quay lại bản trước
 
@@ -519,7 +519,7 @@ Bản sao chứa dữ liệu khảo sát thật (phiếu, ảnh, hash mật kh�
 
 `scripts/backup-offsite.mjs` đẩy bản hằng ngày mới nhất lên Azure Blob mỗi ngày 03:30, **thêm vào** hai loại sao lưu trên (không thay). Nén (`tar`) → mã hoá AES-256-GCM trên máy (`node:crypto`, khoá không rời máy ở dạng rõ) → tải lên → tải lại đối chiếu SHA-256 → ghi `<bản>.manifest.json` sau cùng. Blob không có manifest là lần chạy dở và không bao giờ được coi là bản sao lưu. Script **không xoá gì** trên Azure; thời hạn giữ do lifecycle policy của Azure lo. Lỗi chỉ làm `survey-offsite` failed (`systemctl --failed`), không đụng `survey-api` hay sao lưu nội bộ. Chi phí ước tính dưới 0,1 USD/tháng với ~150 MB × 30 bản (kiểm lại bằng Azure Pricing Calculator).
 
-**Cấu hình một lần (Dương, Azure Portal; chưa làm):**
+**Cấu hình một lần (Dương làm ngày 2026-12-05; tên thật: resource group `se2026-backup`, storage `se2026t21backup`, container `survey-backup`, stored access policy `vm-upload-3`):**
 
 1. Storage account mới (LRS, tầng Cool) trong resource group **riêng**, không dùng `se2026-staging`. Container `survey-backup`, private.
 2. Container: bật immutability theo thời gian 30 ngày. Lifecycle policy: xoá blob sau 90 ngày.
@@ -532,6 +532,8 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))" > 
 install -m 600 /dev/null /etc/survey/offsite.env
 echo 'OFFSITE_CONTAINER_URL=https://<tài khoản>.blob.core.windows.net/survey-backup?<SAS>' > /etc/survey/offsite.env
 ```
+
+SAS URL có dấu `&` nên **không** nạp `offsite.env` bằng `source` hay `. file` (shell cắt URL ở `&`). Muốn chạy script tay thì để systemd nạp: `sudo systemctl start survey-offsite`. Kiểm file env chỉ in số liệu (`wc -c`, `grep -c '^OFFSITE_CONTAINER_URL='`), không `cat` hay `echo` ra màn hình hoặc chat.
 
 `/etc/systemd/system/survey-offsite.service` (SAS ở `EnvironmentFile`, không vào git hay log):
 
@@ -566,7 +568,9 @@ Thư mục `~/restore-offsite` có `survey.db` và `uploads/` giống một bả
 node --no-warnings -e "const {DatabaseSync}=require('node:sqlite');const db=new DatabaseSync('server/data/survey.db');db.prepare(\"UPDATE meta SET v = v + 10000 WHERE k='seq'\").run();console.log(db.prepare(\"SELECT v FROM meta WHERE k='seq'\").get())"
 ```
 
-**Chưa làm:** cài trên staging, tạo tài nguyên Azure và diễn tập khôi phục thật. Code và script đã có test với Azure Blob giả (`server/test/offsite.test.ts`: mã hoá, cắt cụt/sửa file, thử lại, SAS không lọt vào log, bản dở không có manifest, khôi phục đúng CSDL và ảnh). Chưa thử với Azure thật.
+**Kết quả trên staging (2026-12-05):** đã cài `survey-offsite.service/timer` (03:30 giờ Việt Nam). Chạy thật đẩy bản `20261204-200004` (3,0 MB mã hoá) lên Azure, chạy lại thì bỏ qua vì đã có. Diễn tập khôi phục vào thư mục thử `~/restore-drill-n9` (không đụng CSDL hay ảnh đang chạy): `integrity_check` đạt, 11 ảnh khớp SHA-256, xong đã xoá thư mục thử. Code có test với Azure Blob giả (`server/test/offsite.test.ts`: mã hoá, cắt cụt/sửa file, thử lại, SAS không lọt vào log, bản dở không có manifest, khôi phục đúng CSDL và ảnh).
+
+**Chưa thử:** lệnh `restore-offsite.mjs list` (cần SAS có quyền liệt kê `rl`; Dương tạo SAS ngắn hạn khi khôi phục thật, xong thì xoá). Chưa khôi phục thật lên máy mới. Lần chạy tự động đầu tiên (03:30 ngày 2026-12-06) xem bằng `journalctl -u survey-offsite -n 5 --no-pager`. Chi phí Azure theo dõi ở Cost Management của Dương, ước tính dưới 0,1 USD/tháng.
 
 ### Sao lưu tay
 
@@ -622,6 +626,18 @@ Request trả `500 internal_error` (lỗi không lường trước, design §7.1
 journalctl -u survey-api -o cat --since "1 hour ago" --no-pager | grep '"level":"error"'
 ```
 
+Thống kê request theo ngày (7 ngày gần nhất; `status:0` là kết nối bị ngắt giữa chừng):
+
+```bash
+for d in $(seq 0 6); do day=$(date -d "-$d day" +%F); l=$(journalctl -u survey-api -o cat --since "$day 00:00:00" --until "$day 23:59:59" --no-pager)
+printf "%s tổng=%s 4xx=%s 5xx=%s status0=%s level_error=%s\n" $day "$(echo "$l"|grep -c '"path"')" "$(echo "$l"|grep -c '"status":4')" "$(echo "$l"|grep -c '"status":5')" "$(echo "$l"|grep -c '"status":0')" "$(echo "$l"|grep -c '"level":"error"')"; done
+systemctl show survey-api -p NRestarts -p ActiveEnterTimestamp   # NRestarts tăng liên tục = server chết rồi dựng lại
+systemctl --failed --no-pager                                    # deploy hoặc sao lưu hỏng
+journalctl --disk-usage                                          # dung lượng journal
+```
+
+Đã kiểm trên staging ngày 2026-12-05 (chỉ đọc): journald lưu bền (`/var/log/journal`, 253 MB, chưa đặt giới hạn riêng), log request đúng định dạng JSON ở trên, ba ngày 3–5/12 không có 5xx, không có `level:error`, `NRestarts=0`, `systemctl --failed` trống. Journal đủ chỗ cho tải hiện tại nên chưa cần đặt `SystemMaxUse`.
+
 | Triệu chứng | Lệnh xem |
 |---|---|
 | API lỗi, trang báo mất kết nối | `journalctl -u survey-api -n 50 --no-pager` |
@@ -635,6 +651,7 @@ Dòng `ExperimentalWarning: SQLite is an experimental feature` trong log là bì
 
 ## Việc chưa làm
 
-Theo dõi ở [tech-debt.md](tech-debt.md) (N1 log, N9 bản sao lưu cùng ổ đĩa).
+Theo dõi ở [tech-debt.md](tech-debt.md).
 
-- **Bản sao lưu ngoài máy ảo:** hiện chỉ có bản kéo tay hằng tuần, nên mất ổ đĩa thì mất tới một tuần dữ liệu (N9).
+- **Cảnh báo khi server hoặc máy ảo chết:** chưa có. `Restart=always` chỉ dựng lại tiến trình, không báo ai. Cách rẻ nhất là một dịch vụ kiểm tra từ ngoài (vd. UptimeRobot gói miễn phí gọi `/api/health` mỗi 5 phút, báo email); chưa bật vì Dương chưa chọn.
+- **Khôi phục thật từ bản ngoài máy ảo:** mới diễn tập vào thư mục thử, chưa dùng khi mất máy (N9).
