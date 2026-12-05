@@ -2,15 +2,12 @@
 // timer, cách cài ở docs/deploy.md "Sao lưu và khôi phục".
 //   node --no-warnings scripts/backup-daily.mjs <file CSDL> <thư mục ảnh> <thư mục đích>
 // Mỗi lần tạo <đích>/<YYYYMMDD-HHMMSS>/ gồm survey.db và uploads/, giữ KEEP bản mới nhất.
-import { createHash } from 'node:crypto';
-import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
+import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { backupDb } from './backup-db.mjs';
+import { FINAL_FILE, verifyImages } from './backup-verify.mjs';
 
 const KEEP = 7;
-// Tên file ảnh đã ghép xong trong uploads/<projectId>/<id>/ (server/src/uploads.ts).
-const FINAL_FILE = 'file';
 const BACKUP_NAME = /^\d{8}-\d{6}$/;
 const TMP_NAME = /^\.\d{8}-\d{6}\.tmp$/;
 
@@ -49,31 +46,6 @@ function copyImages(src, dst) {
     }
   }
   return count;
-}
-
-/** Mọi ảnh bản sao CSDL nhắc tới phải có trong bản sao ảnh, đúng cỡ và SHA-256. */
-function verifyImages(backupDbFile, imagesDir) {
-  const db = new DatabaseSync(backupDbFile, { readOnly: true });
-  let rows;
-  try {
-    rows = db.prepare('SELECT project_id, id, size, sha256 FROM attachments').all();
-  } finally {
-    db.close();
-  }
-  const bad = [];
-  for (const row of rows) {
-    const file = join(imagesDir, row.project_id, row.id, FINAL_FILE);
-    if (!existsSync(file)) {
-      bad.push(`${row.project_id}/${row.id}: thiếu file`);
-      continue;
-    }
-    const data = readFileSync(file);
-    if (data.length !== row.size || createHash('sha256').update(data).digest('hex') !== row.sha256) {
-      bad.push(`${row.project_id}/${row.id}: khác cỡ hoặc SHA-256`);
-    }
-  }
-  if (bad.length > 0) throw new Error(`Bản sao lưu thiếu hoặc sai ${bad.length} ảnh:\n  ${bad.join('\n  ')}`);
-  return rows.length;
 }
 
 function dirSize(dir) {
