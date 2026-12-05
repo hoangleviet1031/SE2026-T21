@@ -9,10 +9,11 @@ import { getAccountValue } from '../db/accountDb';
 import { useCurrentProject, useCurrentProjectDb } from '../db/current';
 import { canManageProject } from '../projects';
 import type { LocalAttachment, ProjectDb } from '../db/projectDb';
-import { syncNow } from '../sync/engine';
+import { requestSync } from '../sync/engine';
 import { dropAttachment, retryAttachment } from '../sync/attachments';
 import { displayState } from '../sync/displayState';
 import { staleWarnings } from '../sync/staleWarnings';
+import { SYNC_FAILURE_MESSAGE, type SyncFailure } from '../sync/syncFailureMessage';
 import { navigate } from '../useHashRoute';
 import { RECORD_FILTERS, matchesFilter, needsAttention, type RecordFilter } from '../recordFilter';
 import { statusIcon } from '../statusIcon';
@@ -90,6 +91,9 @@ function ProjectHome({ db }: { db: ProjectDb }) {
   const editedAt = useMemo(() => editedAtFormatter(new Date()), [records]);
   // Tính lại mỗi khi outbox đổi; giờ thiết bị chỉ để hiển thị cảnh báo (design §5.2)
   const warnings = useLiveQuery(async () => staleWarnings(await db.outbox.toArray(), Date.now()), [db]);
+  // Vòng đồng bộ gần nhất lỗi (/me, forms, pull trả 5xx; lỗi lạ), design §8
+  const syncFailure = useLiveQuery(() => getAccountValue<SyncFailure | null>('syncFailure', null), []);
+  const serverFailing = warnings?.serverFailing || syncFailure === 'server';
   const shownForms = latestForms(forms);
   // Phiếu mới gõ dở chưa Lưu lần nào (design §4.8, tự lưu ở §4.1): app bị tắt rồi mở lại vẫn tìm được đường về
   // Chỉ tính khi đã đọc xong cả phiếu lẫn bộ đệm: phiếu chưa đọc xong thì bộ đệm của phiếu đã có sẽ lóe lên dải
@@ -104,9 +108,14 @@ function ProjectHome({ db }: { db: ProjectDb }) {
           ⚠ Có {warnings.staleRecords} phiếu chưa đồng bộ hơn 1 ngày
         </p>
       ) : null}
-      {warnings?.serverFailing && (
-        <p className="warning" role="status">
-          ⚠ Máy chủ đang lỗi, sẽ thử lại
+      {serverFailing && (
+        <p className="warning" role="status" data-testid="sync-failure">
+          ⚠ {SYNC_FAILURE_MESSAGE.server}
+        </p>
+      )}
+      {syncFailure === 'local' && !serverFailing && (
+        <p className="warning" role="status" data-testid="sync-failure">
+          ⚠ {SYNC_FAILURE_MESSAGE.local}
         </p>
       )}
       {unsaved.length > 0 && (
@@ -290,10 +299,10 @@ function ProjectHome({ db }: { db: ProjectDb }) {
 
 async function retryPhoto(db: ProjectDb, photoId: string) {
   await retryAttachment(db, photoId);
-  void syncNow();
+  void requestSync();
 }
 
 async function dropPhoto(db: ProjectDb, recordId: string, photoId: string) {
   await dropAttachment(db, recordId, photoId);
-  void syncNow();
+  void requestSync();
 }

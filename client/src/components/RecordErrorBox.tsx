@@ -1,6 +1,6 @@
 import type { ProjectDb } from '../db/projectDb';
 import { downloadJson } from '../download';
-import { syncNow } from '../sync/engine';
+import { requestSync } from '../sync/engine';
 import { exportRecordJson } from '../sync/exportJson';
 import { retryFailed } from '../sync/outbox';
 
@@ -22,7 +22,7 @@ export function RecordErrorBox({ db, recordId, lastError }: { db: ProjectDb; rec
 
 async function retry(db: ProjectDb, recordId: string) {
   await retryFailed(db, recordId);
-  void syncNow();
+  void requestSync();
 }
 
 /** Tải phiếu về máy dưới dạng file .json (design §8, phiếu "Lỗi"). */
