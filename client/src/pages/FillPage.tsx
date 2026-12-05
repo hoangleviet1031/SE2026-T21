@@ -11,7 +11,7 @@ import { RecordErrorBox } from '../components/RecordErrorBox';
 import { RecordHistory } from '../components/RecordHistory';
 import { Icon } from '../components/Icon';
 import { RecordDeletedError, RecordInConflictError, deleteRecordLocally, saveRecordLocally } from '../sync/outbox';
-import { syncNow } from '../sync/engine';
+import { requestSync } from '../sync/engine';
 import { displayState } from '../sync/displayState';
 import { statusIcon } from '../statusIcon';
 import { requestPersistentStorage } from '../persistStorage';
@@ -139,9 +139,7 @@ export function FillPage({ formId, recordId }: { formId: string; recordId?: stri
   useEffect(() => {
     if (!missingVersion || !online) return;
     setFetchTried(false);
-    syncNow()
-      .catch((e) => console.warn('sync failed', e))
-      .finally(() => setFetchTried(true));
+    void requestSync().finally(() => setFetchTried(true));
   }, [missingVersion, online]);
 
   const asking = typingPrompt?.kind === 'ask' || typingPrompt?.kind === 'gone';
@@ -273,7 +271,7 @@ export function FillPage({ formId, recordId }: { formId: string; recordId?: stri
     requestPersistentStorage().catch((e) => console.warn('không xin được bộ nhớ lâu dài', e));
     // Còn lỗi thì ở lại để người dùng thấy trường nào cần sửa; phiếu đã lưu thành nháp
     if (Object.keys(errors).length > 0) return;
-    void syncNow();
+    void requestSync();
     navigate();
   };
 
@@ -288,7 +286,7 @@ export function FillPage({ formId, recordId }: { formId: string; recordId?: stri
       return;
     }
     await dropBuffer();
-    void syncNow();
+    void requestSync();
     // Thay mục lịch sử: Back không về lại phiếu vừa xoá (design §5.7)
     navigateReplace();
   };

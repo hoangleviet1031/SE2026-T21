@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.98 (2026-11-24)
+- **Phiên bản:** 0.5.99 (2026-12-05)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -132,6 +132,7 @@
 | 0.5.96 | 2026-11-23 | §1 "Giả định": trỏ tới kịch bản thử với người dùng thật `user-test.md` (mới, không ticket, Dương cho phép 2026-11-23); chưa thử với ai nên giả định giữ nguyên |
 | 0.5.97 | 2026-11-24 | §11.2 có số đo ba chỉ tiêu còn lại (không ticket, Dương cho phép 2026-11-24): cột "Đo bằng" ghi thông số mạng giả lập và bộ đo `client/e2e/perf/network.spec.ts`; đồng bộ 100 phiếu Slow 3G và 50 ảnh 3G chưa đạt (tech-debt N35, N36), dung lượng đạt (khoảng 142 MB cho 2.000 phiếu + 500 ảnh). Không đổi chỉ tiêu, API, mã lỗi, schema |
 | 0.5.98 | 2026-11-24 | §4.1 "Validate ở server khi lưu form": thêm luật form có ít nhất một trường không ẩn (tech-debt N15, không ticket, Dương cho phép 2026-11-24, không nhắn nhóm). Hai câu lỗi mới trong `details` của `400 invalid_form` (mã lỗi không đổi); builder và nhập form báo cùng câu trước khi gửi. Sửa `shared/src/formValidation.ts`; không đổi kiểu, API, schema |
+| 0.5.99 | 2026-12-05 | §8 (N30): lỗi vòng đồng bộ không còn bị nuốt. `5xx` ở `/me`, forms, pull (kể cả `GET form version`) không chặn tổ chức khác, `/me` lỗi thì dùng danh sách dự án đã lưu như khi mất mạng; trang chủ hiện "Máy chủ đang lỗi, sẽ thử lại" ngay (không chờ 5 lần retry của outbox) tới khi một vòng chạy xong không lỗi; lỗi lạ báo "Đồng bộ gặp lỗi. Bấm \"Đồng bộ\" để thử lại" (chữ mới, chờ Dương duyệt). Không đổi API, mã lỗi, schema, outbox, backoff |
 
 ## Mục lục
 
@@ -1115,6 +1116,8 @@ Dạng chung: `{ "error": "<mã>", "message"?: "<mô tả cho người phát tri
 | Timeout / mất kết nối giữa chừng | Retry với cùng `opId`; server trả lại response cũ nếu đã ghi | Không thấy gì khác |
 | `5xx`, `429` | Backoff, retry | Sau 5 lần: "Máy chủ đang lỗi, sẽ thử lại" |
 | `401` | Dừng đồng bộ, xoá token (giữ mọi CSDL dự án), về màn hình Đăng nhập | "Phiên đăng nhập hết hạn, đăng nhập lại" ở màn hình Đăng nhập, tới khi đăng nhập lại (`client/src/auth.ts`, `expireSession`). Token đã bị xoá trước đó (người dùng tự đăng xuất) thì không báo |
+| `5xx` hoặc mã lạ ở `/me`, forms, pull của vòng đồng bộ (N30) | Ghi cờ `syncFailure = server` trong `account`, đi tiếp bước và tổ chức sau (push và ảnh đã chạy trước pull, forms); `/me` lỗi thì dùng danh sách dự án đã lưu; không tăng `attempts` của op, không đổi `syncState`; vòng sau (30 s, `online`, nút "Đồng bộ") tự thử lại, một vòng không lỗi thì xoá cờ; mất mạng giữa vòng giữ nguyên cờ | Đầu trang chủ: "Máy chủ đang lỗi, sẽ thử lại" (cùng câu với dòng `5xx` ở trên) |
+| Vòng đồng bộ gặp lỗi không phân loại được (vd. IndexedDB lỗi) | Ghi `syncFailure = local`, `console.error`, không đổi dữ liệu; vòng sau thử lại | Đầu trang chủ: "Đồng bộ gặp lỗi. Bấm "Đồng bộ" để thử lại" |
 | `403 not_member` | Dừng dự án đó | "Bạn không còn thuộc dự án X" (§4.7) |
 | `409` gộp được | Tự gộp, gửi lại | Không thấy gì |
 | `409` có xung đột | Chờ người dùng; phiếu chỉ đọc | "Cần xử lý xung đột" |

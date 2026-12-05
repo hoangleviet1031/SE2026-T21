@@ -5,7 +5,7 @@ import { BusyNote } from '../components/BusyNote';
 import { SESSION_EXPIRED_MSG } from '../apiErrors';
 import { isSessionExpired } from '../auth';
 import { useOnline } from '../useOnline';
-import { syncNow } from '../sync/engine';
+import { requestSync } from '../sync/engine';
 import { AccountError, AdminAccountError, NetworkError } from '../sync/api';
 import { SignInBlockedError, downloadUnsentOnDevice, registerAndSignIn, signIn } from '../signIn';
 import {
@@ -103,7 +103,7 @@ export function LoginPage() {
       if (tab === 'register') await registerAndSignIn({ username: username.trim(), name: name.trim(), password });
       else await signIn({ username: username.trim(), password });
       // Chưa có token thì các lần đồng bộ trước đều dừng; có rồi thì tải form và phiếu ngay.
-      void syncNow().catch((e) => console.warn('sync failed', e));
+      void requestSync();
     } catch (err) {
       if (err instanceof AccountError) {
         setProblem({ kind: 'text', text: accountErrorMessage(err.code), fields: accountErrorFields(err.code) });

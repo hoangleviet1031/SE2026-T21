@@ -9,6 +9,8 @@ import {
   type ServerRecord,
 } from '@field-survey/shared';
 import { accountDb, setAccountValue, type AccountProject } from '../db/accountDb';
+import { classifySyncError } from './syncFailure';
+import type { SyncFailure } from './syncFailureMessage';
 import { getCurrentProjectId, openProjectDb } from '../db/current';
 import {
   formKey,
@@ -55,8 +57,28 @@ const UNSYNCED: SyncState[] = ['pending', 'draft'];
  */
 export const syncNow = coalesce(runSync);
 
+/**
+ * Cho nơi không chờ kết quả (nút Đồng bộ, vòng 30 s, hẹn giờ retry). Lỗi server đã được vòng đồng bộ ghi lại
+ * từng tổ chức; còn lại: 401 và tài khoản admin đã đưa người dùng về màn hình Đăng nhập nên dừng im lặng,
+ * lỗi lạ thì ghi `syncFailure = local` để trang chủ báo (design §8), không chỉ console.
+ */
+export async function requestSync(): Promise<void> {
+  try {
+    await syncNow();
+  } catch (err) {
+    if (classifySyncError(err) === 'stop') return;
+    console.error('sync failed', err);
+    await setSyncFailure('local');
+  }
+}
+
+async function setSyncFailure(failure: SyncFailure | null): Promise<void> {
+  if (failure === null) await accountDb.account.delete('syncFailure');
+  else await setAccountValue('syncFailure', failure);
+}
+
 export function startSyncLoop(intervalMs = 30_000): () => void {
-  const kick = () => void syncNow().catch((e) => console.warn('sync failed', e));
+  const kick = () => void requestSync();
   window.addEventListener('online', kick);
   const timer = setInterval(kick, intervalMs);
   kick();
@@ -78,7 +100,14 @@ async function runSync(): Promise<void> {
 
 async function syncAllProjects(): Promise<void> {
   if (!navigator.onLine) return;
-  const projects = await refreshProjects();
+  // `serverFailed`: có bước nào trả 5xx trong vòng này; chỉ khi cả vòng không lỗi mới xoá cờ báo (design §8)
+  let serverFailed = false;
+  // Mất mạng giữa chừng: vòng chưa đủ để kết luận server đã khoẻ, giữ nguyên cờ cũ
+  let incomplete = false;
+  const projects = await refreshProjects(
+    () => (serverFailed = true),
+    () => (incomplete = true),
+  );
   await applyMembershipChanges(projects);
   const dbs = projectsToSync(projects, await getCurrentProjectId()).map(openProjectDb);
   try {
@@ -86,27 +115,43 @@ async function syncAllProjects(): Promise<void> {
       try {
         await syncProject(db);
       } catch (err) {
-        if (!(err instanceof NotMemberError)) throw err;
-        // Bị rút giữa hai lần gọi /me: ngừng gửi cho dự án này, giữ nguyên dữ liệu; vòng sau
-        // applyMembershipChanges xử lý như dự án bị rút (ADR 0002 §6).
-        await markRemoved(db.projectId);
+        if (err instanceof NotMemberError) {
+          // Bị rút giữa hai lần gọi /me: ngừng gửi cho dự án này, giữ nguyên dữ liệu; vòng sau
+          // applyMembershipChanges xử lý như dự án bị rút (ADR 0002 §6).
+          await markRemoved(db.projectId);
+          continue;
+        }
+        // Một tổ chức lỗi không chặn các tổ chức sau (design §5.3, §8). Mất mạng thì tổ chức sau cũng
+        // sẽ báo mất mạng, nên thử tiếp cũng vô hại; vòng 30 s và sự kiện `online` làm lại.
+        const action = classifySyncError(err);
+        if (action === 'server') serverFailed = true;
+        else if (action === 'quiet') incomplete = true;
+        else throw err;
       }
     }
   } finally {
     await scheduleNextRetry(dbs);
   }
+  // Tới đây vòng không ném: lỗi lạ (`local`) đã dừng vòng ở trên nên không bị xoá nhầm
+  if (serverFailed) await setSyncFailure('server');
+  else if (!incomplete) await setSyncFailure(null);
 }
 
 /**
  * Lấy danh sách dự án mới từ /me và lưu vào CSDL account. Mất mạng giữa chừng thì dùng bản đã
  * lưu (design §5.3). 401 thì api.ts ném AuthError, vòng đồng bộ dừng.
  */
-async function refreshProjects(): Promise<AccountProject[]> {
+async function refreshProjects(onServerError: () => void, onOffline: () => void): Promise<AccountProject[]> {
   let me: MeResponse;
   try {
     me = await fetchMe();
   } catch (err) {
-    if (err instanceof NetworkError) return accountDb.projects.toArray();
+    const action = classifySyncError(err);
+    // Mất mạng hoặc /me trả 5xx: vẫn gửi phiếu bằng danh sách dự án đã lưu, vì dữ liệu người dùng
+    // quan trọng hơn danh sách dự án mới (design §5.3, §8)
+    if (action === 'server') onServerError();
+    if (action === 'quiet') onOffline();
+    if (action === 'quiet' || action === 'server') return accountDb.projects.toArray();
     throw err;
   }
   // Token admin lưu từ trước khi màn hình đăng nhập chặn admin (signIn.ts): bỏ token, dừng vòng đồng
@@ -125,12 +170,16 @@ async function refreshProjects(): Promise<AccountProject[]> {
 }
 
 async function syncProject(db: ProjectDb): Promise<void> {
-  // Push trước: dữ liệu người dùng quan trọng hơn danh sách form
-  await pushAll(db);
-  await uploadAttachments(db);
-  await pullAll(db);
-  await syncForms(db);
-  await updateCounts(db);
+  try {
+    // Push trước: dữ liệu người dùng quan trọng hơn danh sách form
+    await pushAll(db);
+    await uploadAttachments(db);
+    await pullAll(db);
+    await syncForms(db);
+  } finally {
+    // Số đếm theo trạng thái phiếu thật, kể cả khi pull hoặc forms lỗi giữa chừng
+    await updateCounts(db);
+  }
 }
 
 // Upload ảnh của dự án (design §5.6), giữa push và pull theo §5.3: phiếu đã lên thì ảnh mới lên được.
@@ -166,7 +215,7 @@ async function scheduleNextRetry(dbs: ProjectDb[]) {
   }
   if (earliest === Infinity) return;
   const delay = Math.max(0, earliest - Date.now());
-  retryTimer = setTimeout(() => void syncNow().catch((e) => console.warn('sync failed', e)), delay);
+  retryTimer = setTimeout(() => void requestSync(), delay);
 }
 
 async function syncForms(db: ProjectDb): Promise<void> {
@@ -451,7 +500,7 @@ export async function resolveConflict(db: ProjectDb, recordId: string, resolved:
     if (!isDraft) await db.outbox.add(newOp(recordId, resolved, deleted));
     await db.conflicts.delete(recordId);
   });
-  void syncNow();
+  void requestSync();
 }
 
 /** Op mới với opId mới. `createdAt` giữ mốc của op bị thay để cảnh báo tồn lâu không bị đặt lại. */

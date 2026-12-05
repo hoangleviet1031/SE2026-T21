@@ -30,7 +30,7 @@ import {
   type PhotoTotals,
 } from '../photoCleanup';
 import { apiFailure, changePassword } from '../sync/api';
-import { syncNow } from '../sync/engine';
+import { requestSync } from '../sync/engine';
 import { useOnline } from '../useOnline';
 import { readThemeChoice, saveThemeChoice, type ThemeChoice } from '../theme';
 import {
@@ -109,7 +109,7 @@ export function SettingsPage() {
       } else {
         setWiped(true);
         // Gọi sau khi đã nhả khoá; offline thì vòng đồng bộ tự chạy khi có mạng lại
-        if (navigator.onLine) void syncNow();
+        if (navigator.onLine) void requestSync();
       }
     } catch (e) {
       // Không còn gì chưa gửi nên không mất gì; phần đã xoá thì tải lại, bấm lại được (design §8)

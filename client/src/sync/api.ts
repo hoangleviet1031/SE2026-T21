@@ -34,8 +34,9 @@ const projectPath = (projectId: string) => `/api/projects/${encodeURIComponent(p
 export class NetworkError extends Error {}
 
 /**
- * Server trả `5xx` hoặc mã lỗi màn hình không xử lý được, ở các màn hình cần online (Thành viên, Tổ chức,
- * builder lưu form, Xuất). Trang báo "Máy chủ đang lỗi, thử lại sau", người dùng bấm lại.
+ * Server trả `5xx` hoặc mã lỗi không xử lý được. Màn hình cần online (Thành viên, Tổ chức, builder lưu form,
+ * Xuất) báo "Máy chủ đang lỗi, thử lại sau"; vòng đồng bộ (`/me`, forms, pull) ghi lại và đi tiếp
+ * (sync/syncFailure.ts, design §8).
  */
 export class ServerError extends Error {}
 
@@ -117,7 +118,7 @@ async function request(path: string, init: RequestInit = {}, projectId?: string)
 /** Người dùng hiện tại và các dự án đang là thành viên (design §7). */
 export async function fetchMe(): Promise<MeResponse> {
   const res = await request('/api/me');
-  if (!res.ok) throw new Error(`GET /api/me ${res.status}`);
+  if (!res.ok) throw new ServerError(`GET /api/me ${res.status}`);
   return res.json();
 }
 
@@ -194,7 +195,7 @@ export async function changePassword(body: ChangePasswordRequest): Promise<Chang
 
 export async function fetchForms(projectId: string): Promise<FormSchema[]> {
   const res = await request(`${projectPath(projectId)}/forms`, {}, projectId);
-  if (!res.ok) throw new Error(`GET /api/forms ${res.status}`);
+  if (!res.ok) throw new ServerError(`GET /api/forms ${res.status}`);
   return res.json();
 }
 
@@ -206,7 +207,7 @@ export async function fetchFormVersion(projectId: string, formId: string, versio
     projectId,
   );
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`GET form ${formId}@${version} ${res.status}`);
+  if (!res.ok) throw new ServerError(`GET form ${formId}@${version} ${res.status}`);
   return res.json();
 }
 
@@ -331,7 +332,7 @@ export async function fetchRecordHistory(projectId: string, recordId: string): P
 
 export async function pullRecords(projectId: string, since: number): Promise<PullResponse> {
   const res = await request(`${projectPath(projectId)}/records?since=${since}`, {}, projectId);
-  if (!res.ok) throw new Error(`GET /api/records ${res.status}`);
+  if (!res.ok) throw new ServerError(`GET /api/records ${res.status}`);
   return res.json();
 }
 

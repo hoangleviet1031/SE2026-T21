@@ -14,7 +14,7 @@ import { ProjectSwitcher } from './components/ProjectSwitcher';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { Icon } from './components/Icon';
 import { MenuButton, NavMenu, useNavMenu } from './components/NavMenu';
-import { syncNow } from './sync/engine';
+import { requestSync } from './sync/engine';
 import { useCurrentProject } from './db/current';
 import { canManageProject } from './projects';
 import { currentNavId, navItems } from './navMenu';
@@ -70,7 +70,7 @@ export function App() {
             {online ? 'Trực tuyến' : 'Ngoại tuyến'}
           </span>
         </div>
-        <button className="hbtn" onClick={() => void syncNow()} disabled={!online}>
+        <button className="hbtn" onClick={() => void requestSync()} disabled={!online}>
           <Icon name="sync" />
           Đồng bộ
         </button>

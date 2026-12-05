@@ -34,7 +34,7 @@ import {
   updateSettings,
   type MemberResult,
 } from '../sync/api';
-import { syncNow } from '../sync/engine';
+import { requestSync, syncNow } from '../sync/engine';
 import { navigate } from '../useHashRoute';
 
 // Màn hình Thành viên (ui.md màn hình 6, design §4.7). Cần mạng: gọi API thẳng, không qua IndexedDB
@@ -272,7 +272,7 @@ function Members({ project, myUserId }: { project: AccountProject; myUserId: str
                 if (saved) {
                   setSettings(saved);
                   // Tên mới hiện ở bộ chọn dự án sau khi /me trả về
-                  if (patch.name !== undefined) void syncNow();
+                  if (patch.name !== undefined) void requestSync();
                 }
                 return saved !== undefined;
               }}
