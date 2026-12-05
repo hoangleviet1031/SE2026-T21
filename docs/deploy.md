@@ -432,7 +432,7 @@ Có hai loại bản sao lưu, mỗi loại giữ 7 bản mới nhất và khôn
 
 Cả hai dùng `VACUUM INTO` qua `node:sqlite` (máy không cài `sqlite3`) nên chạy được khi server đang chạy, và kiểm tra toàn vẹn bản sao. Bản hằng ngày ([`scripts/backup-daily.mjs`](../scripts/backup-daily.mjs)) sao lưu CSDL trước rồi mới chép ảnh, vì server ghi file ảnh trước khi ghi dòng `attachments`. Sau đó script kiểm mọi ảnh CSDL nhắc tới có trong bản sao, đúng cỡ và SHA-256. Kiểm không qua thì không tạo bản mới, các bản cũ giữ nguyên, timer ghi lỗi (xem `systemctl --failed`).
 
-Hai loại đều nằm **cùng ổ đĩa với server**: cứu được khi lỡ tay hay CSDL hỏng, không cứu được khi mất ổ đĩa hay mất máy ảo. Phần đó dựa vào bản kéo về hằng tuần ở dưới ([tech-debt.md](tech-debt.md) N9).
+Hai loại đều nằm **cùng ổ đĩa với server**: cứu được khi lỡ tay hay CSDL hỏng, không cứu được khi mất ổ đĩa hay mất máy ảo. Phần đó dựa vào bản ngoài máy ảo ở mục "Sao lưu ngoài máy ảo" (khi đã cài) và bản kéo tay ở dưới ([tech-debt.md](tech-debt.md) N9).
 
 ### Chuyển ảnh ra ngoài repo (một lần)
 
@@ -514,6 +514,59 @@ scp -r -i $k "${h}:backup/daily/$b" "$HOME\se2026-backup\"
 ```
 
 Bản sao chứa dữ liệu khảo sát thật (phiếu, ảnh, hash mật khẩu): để trên máy cá nhân có khoá màn hình, không đưa lên chat hay ổ chia sẻ công khai.
+
+### Sao lưu ngoài máy ảo (N9)
+
+`scripts/backup-offsite.mjs` đẩy bản hằng ngày mới nhất lên Azure Blob mỗi ngày 03:30, **thêm vào** hai loại sao lưu trên (không thay). Nén (`tar`) → mã hoá AES-256-GCM trên máy (`node:crypto`, khoá không rời máy ở dạng rõ) → tải lên → tải lại đối chiếu SHA-256 → ghi `<bản>.manifest.json` sau cùng. Blob không có manifest là lần chạy dở và không bao giờ được coi là bản sao lưu. Script **không xoá gì** trên Azure; thời hạn giữ do lifecycle policy của Azure lo. Lỗi chỉ làm `survey-offsite` failed (`systemctl --failed`), không đụng `survey-api` hay sao lưu nội bộ. Chi phí ước tính dưới 0,1 USD/tháng với ~150 MB × 30 bản (kiểm lại bằng Azure Pricing Calculator).
+
+**Cấu hình một lần (Dương, Azure Portal; chưa làm):**
+
+1. Storage account mới (LRS, tầng Cool) trong resource group **riêng**, không dùng `se2026-staging`. Container `survey-backup`, private.
+2. Container: bật immutability theo thời gian 30 ngày. Lifecycle policy: xoá blob sau 90 ngày.
+3. Stored access policy quyền `rcw` (đọc, tạo, ghi; **không** xoá, không liệt kê), hạn tối đa 1 năm; sinh SAS từ policy đó (thu hồi được bằng cách xoá policy). Ghi hạn token vào lịch để đổi.
+4. Sinh khoá mã hoá và **cất một bản trong trình quản lý mật khẩu trước khi bật timer** (mất máy ảo mà không có khoá thì bản sao lưu vô dụng):
+
+```bash
+sudo install -d -m 700 -o azureuser /etc/survey
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))" > /etc/survey/offsite.key && chmod 600 /etc/survey/offsite.key
+install -m 600 /dev/null /etc/survey/offsite.env
+echo 'OFFSITE_CONTAINER_URL=https://<tài khoản>.blob.core.windows.net/survey-backup?<SAS>' > /etc/survey/offsite.env
+```
+
+`/etc/systemd/system/survey-offsite.service` (SAS ở `EnvironmentFile`, không vào git hay log):
+
+```ini
+[Unit]
+Description=Đẩy sao lưu hằng ngày ra ngoài máy ảo (N9)
+
+[Service]
+Type=oneshot
+User=azureuser
+WorkingDirectory=/home/azureuser/app
+EnvironmentFile=/etc/survey/offsite.env
+Environment=OFFSITE_KEY_FILE=/etc/survey/offsite.key
+MemoryMax=300M
+Nice=10
+ExecStart=/usr/bin/node --no-warnings scripts/backup-offsite.mjs /home/azureuser/backup/daily /home/azureuser/backup/offsite-tmp
+```
+
+`/etc/systemd/system/survey-offsite.timer`: giống `survey-backup.timer` nhưng `OnCalendar=*-*-* 03:30:00 Asia/Ho_Chi_Minh`. Bật bằng `daemon-reload`, `enable --now survey-offsite.timer`, chạy thử `sudo systemctl start survey-offsite`, xem `journalctl -u survey-offsite -n 5 --no-pager` ("Đã đẩy … ra ngoài máy ảo").
+
+**Khôi phục khi mất máy ảo:** dựng máy mới theo tài liệu này, rồi (Dương có khoá từ trình quản lý mật khẩu và SAS đọc/liệt kê `rl` ngắn hạn):
+
+```bash
+export OFFSITE_CONTAINER_URL='https://<tài khoản>.blob.core.windows.net/survey-backup?<SAS>' OFFSITE_KEY_FILE=~/offsite.key
+cd ~/app && node scripts/restore-offsite.mjs list
+node --no-warnings scripts/restore-offsite.mjs get latest ~/restore-offsite   # tải, kiểm SHA-256, giải mã, integrity_check, kiểm ảnh
+```
+
+Thư mục `~/restore-offsite` có `survey.db` và `uploads/` giống một bản `daily/<ngày giờ>`: làm tiếp các bước ở "Khôi phục" bên dưới (đặt CSDL và ảnh, bật server). Mất máy ảo thì không còn CSDL hỏng để đọc `seq` cũ, nên thay lệnh nâng `seq` bằng cộng cứng 10.000 (dư xa số phiếu có thể ghi giữa hai lần sao lưu):
+
+```bash
+node --no-warnings -e "const {DatabaseSync}=require('node:sqlite');const db=new DatabaseSync('server/data/survey.db');db.prepare(\"UPDATE meta SET v = v + 10000 WHERE k='seq'\").run();console.log(db.prepare(\"SELECT v FROM meta WHERE k='seq'\").get())"
+```
+
+**Chưa làm:** cài trên staging, tạo tài nguyên Azure và diễn tập khôi phục thật. Code và script đã có test với Azure Blob giả (`server/test/offsite.test.ts`: mã hoá, cắt cụt/sửa file, thử lại, SAS không lọt vào log, bản dở không có manifest, khôi phục đúng CSDL và ảnh). Chưa thử với Azure thật.
 
 ### Sao lưu tay
 
