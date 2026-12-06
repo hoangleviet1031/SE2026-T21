@@ -28,6 +28,8 @@ export function currentNavId(route: readonly string[], hasProject: boolean): Nav
   // #/builder không tham số là "Biểu mẫu mới" (tech-debt N26) nên builder không cần mã form
   if (page === 'builder' || ((page === 'fill' || page === 'conflict') && arg)) return null;
   if (page === 'members' || page === 'orgs' || page === 'settings') return page;
+  // Trang "Tất cả biểu mẫu" là phần của Phiếu nên mục Phiếu sáng; chưa có tổ chức thì rơi xuống nhánh dưới
+  if (page === 'forms' && hasProject) return 'home';
   return hasProject ? 'home' : 'orgs';
 }
 

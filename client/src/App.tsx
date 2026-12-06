@@ -10,6 +10,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { BuilderPage } from './pages/BuilderPage';
 import { MembersPage } from './pages/MembersPage';
 import { OrgsPage } from './pages/OrgsPage';
+import { FormsPage } from './pages/FormsPage';
 import { ProjectSwitcher } from './components/ProjectSwitcher';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { Icon } from './components/Icon';
@@ -99,6 +100,8 @@ export function App() {
               <BuilderPage formId={args[0]} />
             ) : page === 'members' ? (
               <MembersPage />
+            ) : page === 'forms' ? (
+              <FormsPage />
             ) : page === 'orgs' ? (
               <OrgsPage />
             ) : page === 'settings' ? (

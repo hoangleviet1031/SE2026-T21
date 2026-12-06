@@ -175,6 +175,7 @@ Story viết **sau** khi phần lớn đã có code, để truy vết lại nh�
 - **Given** dự án chưa có phiếu nào, **when** mở trang chủ, **then** báo "Chưa có phiếu nào." và ẩn bộ lọc; có phiếu mà lọc ra rỗng thì giữ bộ lọc, báo "Không có phiếu nào ở trạng thái này."
 - **Given** phiếu đã xoá, **when** mở trang chủ, **then** phiếu không hiện, trừ khi đang xung đột (xoá ở máy này, sửa ở máy kia).
 - **Given** một nhóm có hơn 200 phiếu, **when** mở trang chủ, **then** nhóm hiện 200 phiếu mới nhất và nút [Xem thêm phiếu], số trong tiêu đề nhóm vẫn đếm đủ, các nhóm sau vẫn hiện; bấm nút thì thêm 200, hết thì nút mất; đổi bộ lọc hoặc dự án thì về 200 phiếu đầu.
+- (Could) **Given** dự án có từ 3 biểu mẫu, **when** mở trang chủ, **then** mục "Biểu mẫu" chỉ có 2 thẻ (form có phiếu sửa gần nhất) và dòng "Xem tất cả (N) →"; bấm thì mở danh sách dòng gọn có ô tìm (không phân biệt dấu), nút [Tạo] cho mọi người, "⋯" với [Sửa form] / [Xuất] chỉ cho giám sát viên và Owner; có 1–2 biểu mẫu thì giữ nguyên các thẻ.
 
 Lọc theo người tạo, tên người tạo cho giám sát viên và ô tìm kiếm (design §4.8) là TV2-18, chưa có code nên chưa có tiêu chí.
 
@@ -286,6 +287,7 @@ Mỗi dòng: tiêu chí (theo thứ tự gạch đầu dòng trong story) → te
 | US-14 | Lọc trạng thái, "Cần xử lý (n)", nhóm rỗng ẩn | `conflict.spec.ts` (ca số "Cần xử lý" và bộ lọc); `home.spec.ts` (ca N10: lọc "Chưa đồng bộ" đếm theo lọc, ẩn nhóm rỗng); unit `recordFilter.test.ts` | TV3-07 (#41); không ticket, N10 (#105) |
 | US-14 | "Chưa có phiếu nào." ẩn bộ lọc; lọc rỗng giữ bộ lọc | `ui-states.spec.ts` (ca chưa có phiếu); `home.spec.ts` (ca lọc ra rỗng) | TV1-12 (b1 #69, b2 p2 #71) |
 | US-14 | Nhóm hơn 200 phiếu: 200 đầu + [Xem thêm phiếu], đếm đủ, nhóm sau không bị che, đổi bộ lọc về trang đầu | `record-list-paging.spec.ts`; unit `pageGroups` (`recordList.test.ts`); số đo `perf/pull.spec.ts` | không ticket, tech-debt N33 (#159) |
+| US-14 | Từ 3 biểu mẫu: 2 thẻ gần dùng nhất + "Xem tất cả (N)", trang riêng có ô tìm, "⋯" chỉ cho giám sát viên, dùng được offline; 2 biểu mẫu thì giữ thẻ (Could) | `forms-all.spec.ts`; unit `homeForms`, `filterForms` (`formDisplay.test.ts`), `currentNavId` (`navMenu.test.ts`) | không ticket |
 | US-14 | Phiếu đã xoá không hiện, trừ khi đang xung đột | `delete.spec.ts` (O7, O8, xoá mềm); `conflict.spec.ts` (ca xoá vs sửa hiện ở "Cần xử lý") | TV2-13 (#35), TV1-13 (#42), TV3-08 (#47) |
 | US-15 | Xem lịch sử sửa: mỗi lần ghi một mục, mới trước, ai, lúc nào, trường nào đổi (Could) | `record-history.spec.ts`; unit `buildHistoryView` (`client/src/recordHistory.test.ts`) | không ticket (#139) |
 | US-15 | Không có nút ở phiếu chưa lên server (Could) | `record-history.spec.ts` | không ticket (#139) |

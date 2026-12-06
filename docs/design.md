@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.101 (2026-12-06)
+- **Phiên bản:** 0.5.102 (2026-12-06)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -135,6 +135,7 @@
 | 0.5.99 | 2026-12-05 | §8 (N30): lỗi vòng đồng bộ không còn bị nuốt. `5xx` ở `/me`, forms, pull (kể cả `GET form version`) không chặn tổ chức khác, `/me` lỗi thì dùng danh sách dự án đã lưu như khi mất mạng; trang chủ hiện "Máy chủ đang lỗi, sẽ thử lại" ngay (không chờ 5 lần retry của outbox) tới khi một vòng chạy xong không lỗi; lỗi lạ báo "Đồng bộ gặp lỗi. Bấm \"Đồng bộ\" để thử lại" (chữ mới, chờ Dương duyệt). Không đổi API, mã lỗi, schema, outbox, backoff |
 | 0.5.100 | 2026-12-06 | §5.6 (N36): ảnh mới hoàn toàn bỏ bước `GET status` ở lượt đầu; §11.2: 50 ảnh 3G 168,9 s đạt, chỉ còn 100 phiếu (N35) không đạt. API và cơ chế chunk giữ nguyên |
 | 0.5.101 | 2026-12-06 | §5.1 (N35): push gửi song song tối đa 3 phiếu, op trong cùng một phiếu vẫn tuần tự theo `seq`; §11.2: đồng bộ 100 phiếu Slow 3G đo 71,2 s (trước 207,7 s), chỉ tiêu nới từ ≤ 10 s thành ≤ 90 s (Dương duyệt 2026-12-06; đạt 10 s phải gửi theo lô, đổi API §7, ngoài MVP). API, ADR, `threeWayMerge` giữ nguyên |
+| 0.5.102 | 2026-12-06 | Trang chủ nhiều biểu mẫu (Could, ngoài MVP, cắt được, Dương duyệt 2026-12-06, không ticket): §1 thêm dòng MoSCoW; §4.8 mục "Nhiều biểu mẫu": từ 3 biểu mẫu trang chủ chỉ hiện 2 thẻ có phiếu sửa gần nhất kèm "Xem tất cả (N) →" mở `#/forms` (dòng gọn, ô tìm không phân biệt dấu, "⋯" cho Sửa form và Xuất chỉ với giám sát viên và Owner). Chỉ client, đọc IndexedDB; không đổi API, mã lỗi, schema. Chữ mới trong ui.md màn hình 2b |
 
 ## Mục lục
 
@@ -207,6 +208,7 @@ Mức theo MoSCoW: **Must** thiếu thì không đạt tiêu chí thành công d
 | Lịch sử sửa của phiếu (§4.1) | Nút ở màn hình 4 hiện phiếu đã sửa những lần nào: ai sửa, lúc nào, trường nào đổi. Cần mạng (đọc lịch sử trên server). | Could (Dương duyệt 2026-11-13, ngoài MVP, cắt được) |
 | Tóm tắt thay đổi khi lưu form (§4.1) | Sửa form đã có rồi bấm "Lưu bản mới" ở màn hình 5 thì hộp hỏi lại nêu bản mới khác bản đang dùng thế nào. | Could (Dương duyệt 2026-11-10, ngoài MVP, cắt được) |
 | Mẫu form có sẵn (§4.1) | Ở "Biểu mẫu mới" màn hình 5 chọn một mẫu đóng gói trong app để bắt đầu thay vì form trống, sửa tiếp rồi Lưu bản mới như thường. | Could (Dương duyệt 2026-11-13, ngoài MVP, cắt được) |
+| Trang chủ nhiều biểu mẫu (§4.8) | Từ 3 biểu mẫu trang chủ chỉ hiện 2 thẻ gần dùng nhất và "Xem tất cả (N)" mở trang liệt kê gọn có ô tìm; ít hơn thì như cũ. | Could (Dương duyệt 2026-12-06, ngoài MVP, cắt được) |
 | Giao diện tối (ui.md "Hệ thống thiết kế", màn hình 8) | Mặc định theo máy: máy đặt chế độ tối thì app và trang quản trị tự dùng bảng màu tối, chữ vẫn đạt tương phản §11.3. Màn hình 8 chọn được Theo máy / Sáng / Tối, nhớ trên máy (2026-11-19). | Could (Dương duyệt 2026-11-16, chọn tay 2026-11-19; ngoài MVP, cắt được) |
 | Vận hành staging (§12, [deploy.md](deploy.md)) | Sao lưu hằng ngày CSDL và ảnh; quay lại bản trước có diễn tập. | Must (sao lưu hằng ngày, TV3-13); Should (quay lại bản trước, TV1-19) |
 
@@ -646,6 +648,7 @@ Trang chủ của dự án đang chọn. Đọc từ IndexedDB (`liveQuery`), kh
 - **Phiếu đã xoá** (`deleted`) không hiện trong danh sách mặc định, **trừ khi đang `conflict`** (vd. xoá ở máy này, sửa ở máy kia): người dùng phải thấy để xử lý.
 - **Hiệu năng:** 2.000 phiếu phải cuộn mượt; nếu không đạt thì chỉ render phần đang thấy (tự viết, không thêm thư viện nếu chưa hỏi).
   - Có code (tech-debt N33, `pageGroups` ở `client/src/recordList.ts`): vẽ theo trang thay vì vẽ hết. Mỗi nhóm form vẽ 200 phiếu đầu (mới trước), còn phiếu chưa vẽ thì cuối nhóm có nút [Xem thêm phiếu], bấm thêm 200. Giới hạn tính riêng từng nhóm để form nhiều phiếu không che các form sau. Số trong tiêu đề nhóm vẫn đếm mọi phiếu khớp bộ lọc. Đổi bộ lọc hoặc đổi dự án thì mọi nhóm về trang đầu.
+- **Nhiều biểu mẫu** (Could, Dương duyệt 2026-12-06; `homeForms`, `filterForms` ở `client/src/formDisplay.ts`, trang `FormsPage`): mục "Biểu mẫu" ở trang chủ hiện hết thẻ khi dự án có tối đa 2 biểu mẫu. Từ 3 biểu mẫu chỉ hiện 2 thẻ của form có phiếu sửa gần nhất (form chưa có phiếu xếp sau, theo thứ tự cũ) và dòng "Xem tất cả (N) →" tới `#/forms`: mỗi form một dòng gọn có [Tạo], ô tìm theo tên (không phân biệt dấu và hoa thường), và với `supervisor`/`owner` nút "⋯" mở [Sửa form] / [Xuất] (mỗi lần một dòng) cùng "+ Biểu mẫu mới". Màu thẻ và màu nhóm phiếu theo vị trí form trong danh sách đầy đủ nên không đổi khi thẻ đổi chỗ. Chỉ đọc IndexedDB, dùng được khi offline; Xuất vẫn cần mạng (§4.6).
 - Đầu trang: số "Cần xử lý" (§4.5) và cảnh báo phiếu tồn lâu (§5.2).
 - **Phiếu đang nhập dở** (Could, Dương chốt 2026-10-30; `unsavedNewRecords` ở `client/src/typingBuffer.ts`): phiếu mới có bộ đệm đang nhập (§4.1) mà chưa Lưu lần nào thì không có trong danh sách; trang chủ có dải "Phiếu đang nhập dở, chưa lưu" (dưới banner dự án đã rời và cảnh báo, trên mục Biểu mẫu), mỗi phiếu một dòng dẫn tới màn hình 4, ở đó hỏi Khôi phục / Bỏ. Phiếu đã có trên máy thì mở từ danh sách như thường, không lên dải. Tiêu đề theo luật ở trên với bản form của bộ đệm; bộ đệm có form không còn trên máy thì ẩn. Sắp bộ đệm mới gõ lên trên theo giờ máy, chỉ để hiển thị. Không có nút Bỏ ở trang chủ.
 - **Chưa có phiếu nào** (kể cả phiếu đã xoá đang ẩn): "Chưa có phiếu nào." và ẩn bộ lọc (TV1-12 b2). Có phiếu mà bộ lọc ra rỗng: giữ bộ lọc, báo "Không có phiếu nào ở trạng thái này."
