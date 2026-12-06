@@ -1,7 +1,7 @@
 import { nextRetryDelay } from '@field-survey/shared';
 import type { LocalAttachment, ProjectDb } from '../db/projectDb';
 import { NetworkError, completeAttachment, fetchAttachmentStatus, putAttachmentChunk, type AttachmentResult } from './api';
-import { classifyUploadError, isUploadable } from './attachmentRules';
+import { classifyUploadError, isNeverSent, isUploadable } from './attachmentRules';
 import { RecordDeletedError, saveRecordLocally } from './outbox';
 
 // Hàng đợi upload ảnh (design §5.6): chính bảng attachments, không dùng outbox. Chạy trong vòng
@@ -36,12 +36,19 @@ export async function uploadPendingAttachments(db: ProjectDb): Promise<void> {
 
 type PassResult = { ok: true } | ({ ok: false } & AttachmentResult);
 
-/** Một lượt: hỏi chunk đã có, gửi phần thiếu, rồi complete. Dừng ở response lỗi đầu tiên. */
-async function uploadPass(db: ProjectDb, a: LocalAttachment, recordId: string): Promise<PassResult> {
-  const status = await fetchAttachmentStatus(db.projectId, a.id);
-  if (!status.received) return { ok: false, status: status.status, code: status.code };
-  const received = new Set(status.received);
-  await db.attachments.update(a.id, { uploadedChunks: [...received] });
+/**
+ * Một lượt: hỏi chunk đã có (trừ `skipStatus`), gửi phần thiếu, rồi complete. Dừng ở response lỗi đầu tiên.
+ * `skipStatus` chỉ cho ảnh mới hoàn toàn (N36): gửi trùng chunk thì server trả 200, thiếu chunk thì
+ * complete trả 409 missing_chunks và lượt sau hỏi status như bình thường.
+ */
+async function uploadPass(db: ProjectDb, a: LocalAttachment, recordId: string, skipStatus: boolean): Promise<PassResult> {
+  const received = new Set<number>();
+  if (!skipStatus) {
+    const status = await fetchAttachmentStatus(db.projectId, a.id);
+    if (!status.received) return { ok: false, status: status.status, code: status.code };
+    for (const i of status.received) received.add(i);
+    await db.attachments.update(a.id, { uploadedChunks: [...received] });
+  }
 
   const total = totalChunks(a.blob);
   for (let i = 0; i < total; i++) {
@@ -68,11 +75,13 @@ async function scheduleRetry(db: ProjectDb, a: LocalAttachment) {
 }
 
 async function uploadOne(db: ProjectDb, a: LocalAttachment, recordId: string): Promise<void> {
+  // Đọc trước khi đổi sang `uploading`: sau đó không còn phân biệt được ảnh mới với ảnh bị bỏ dở.
+  const neverSent = isNeverSent(a);
   await db.attachments.update(a.id, { uploadState: 'uploading' });
   let checksumFailures = a.checksumFailures ?? 0;
   try {
     for (let pass = 0; pass < MAX_PASSES; pass++) {
-      const result = await uploadPass(db, a, recordId);
+      const result = await uploadPass(db, a, recordId, neverSent && pass === 0);
       if (result.ok) {
         await db.attachments.update(a.id, {
           uploadState: 'done',

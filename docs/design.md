@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.99 (2026-12-05)
+- **Phiên bản:** 0.5.100 (2026-12-06)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -133,6 +133,7 @@
 | 0.5.97 | 2026-11-24 | §11.2 có số đo ba chỉ tiêu còn lại (không ticket, Dương cho phép 2026-11-24): cột "Đo bằng" ghi thông số mạng giả lập và bộ đo `client/e2e/perf/network.spec.ts`; đồng bộ 100 phiếu Slow 3G và 50 ảnh 3G chưa đạt (tech-debt N35, N36), dung lượng đạt (khoảng 142 MB cho 2.000 phiếu + 500 ảnh). Không đổi chỉ tiêu, API, mã lỗi, schema |
 | 0.5.98 | 2026-11-24 | §4.1 "Validate ở server khi lưu form": thêm luật form có ít nhất một trường không ẩn (tech-debt N15, không ticket, Dương cho phép 2026-11-24, không nhắn nhóm). Hai câu lỗi mới trong `details` của `400 invalid_form` (mã lỗi không đổi); builder và nhập form báo cùng câu trước khi gửi. Sửa `shared/src/formValidation.ts`; không đổi kiểu, API, schema |
 | 0.5.99 | 2026-12-05 | §8 (N30): lỗi vòng đồng bộ không còn bị nuốt. `5xx` ở `/me`, forms, pull (kể cả `GET form version`) không chặn tổ chức khác, `/me` lỗi thì dùng danh sách dự án đã lưu như khi mất mạng; trang chủ hiện "Máy chủ đang lỗi, sẽ thử lại" ngay (không chờ 5 lần retry của outbox) tới khi một vòng chạy xong không lỗi; lỗi lạ báo "Đồng bộ gặp lỗi. Bấm \"Đồng bộ\" để thử lại" (chữ mới, chờ Dương duyệt). Không đổi API, mã lỗi, schema, outbox, backoff |
+| 0.5.100 | 2026-12-06 | §5.6 (N36): ảnh mới hoàn toàn bỏ bước `GET status` ở lượt đầu; §11.2: 50 ảnh 3G 168,9 s đạt, chỉ còn 100 phiếu (N35) không đạt. API và cơ chế chunk giữ nguyên |
 
 ## Mục lục
 
@@ -555,7 +556,7 @@ Dexie, định nghĩa trong `client/src/db/accountDb.ts` và `client/src/db/proj
 
 **Upload theo chunk (resumable)**
 - Mọi đường dẫn dưới đây có tiền tố `/api/projects/:projectId` (§7); ảnh thuộc dự án của phiếu chứa nó.
-- Chunk 256 KB. Trước khi upload, `GET .../attachments/:id/status` để biết chunk nào server đã có, chỉ gửi phần thiếu.
+- Chunk 256 KB. Trước khi upload, `GET .../attachments/:id/status` để biết chunk nào server đã có, chỉ gửi phần thiếu. Ảnh mới hoàn toàn (chưa từng gửi chunk nào, chưa lỗi lần nào) bỏ bước hỏi này ở lượt đầu và gửi thẳng; thiếu chunk thì `complete` trả `409 missing_chunks` và lượt sau hỏi `status` như thường (§5.6 "Thiếu chunk").
 - `PUT .../attachments/:id/chunks/:index` idempotent: gửi lại chunk đã có thì server trả 200, không ghi lại.
 - Sau chunk cuối: `POST .../attachments/:id/complete { recordId, totalChunks, mimeType, sha256 }`; server ghép file, kiểm tra SHA-256 và magic bytes, trả `409 missing_chunks` nếu thiếu chunk, `422 checksum_mismatch` nếu sai hash.
 - Thứ tự với bản ghi và cách retry: xem §5.6.
@@ -1319,7 +1320,7 @@ Các API bắt buộc: Service Worker, IndexedDB, `crypto.randomUUID`, Web Locks
 | Số dự án mỗi người dùng | Tối đa 10 | Thiết kế |
 | Kích thước ảnh sau nén | ≤ 600 KB | E2E `photo.spec.ts` (canvas chỉ có trong trình duyệt); unit test `fitWithin` |
 
-Các con số trên là mục tiêu nhóm tự đặt theo thiết bị tham chiếu (§11.1), chưa có số đo trước để so (§1 "Giả định"). Đã có số đo: kích thước ảnh, đổi dự án (`project-switcher.spec.ts`); pull lần đầu, danh sách 2.000 phiếu hiển thị, đổi dự án 2.000 phiếu (TV2-11); mở app offline, lưu một phiếu (2026-11-20); danh sách 2.000 phiếu cuộn mượt (2026-11-23); đồng bộ qua mạng chậm, dung lượng mỗi máy (2026-11-24). Chưa đạt: hai dòng đồng bộ qua mạng chậm (100 phiếu Slow 3G 208 s vì gửi từng phiếu một, 50 ảnh 3G 198 s; [tech-debt.md](tech-debt.md) N35, N36).
+Các con số trên là mục tiêu nhóm tự đặt theo thiết bị tham chiếu (§11.1), chưa có số đo trước để so (§1 "Giả định"). Đã có số đo: kích thước ảnh, đổi dự án (`project-switcher.spec.ts`); pull lần đầu, danh sách 2.000 phiếu hiển thị, đổi dự án 2.000 phiếu (TV2-11); mở app offline, lưu một phiếu (2026-11-20); danh sách 2.000 phiếu cuộn mượt (2026-11-23); đồng bộ qua mạng chậm, dung lượng mỗi máy (2026-11-24). Chưa đạt: đồng bộ 100 phiếu Slow 3G (208 s vì gửi từng phiếu một; [tech-debt.md](tech-debt.md) N35). 50 ảnh 3G đạt sau N36 (169 s, đo 2026-12-06).
 
 ### 11.3 Khả năng tiếp cận
 

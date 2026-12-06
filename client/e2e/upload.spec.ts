@@ -205,6 +205,20 @@ test('R4: mất kết nối sau khi server đã ghi chunk thứ 2: không gửi 
   await expectOnServer(page, request, photoId);
 });
 
+test('N36: ảnh mới hoàn toàn không hỏi status (ảnh gửi dở vẫn hỏi: xem hai ca R4 ở trên)', async ({ page, request }) => {
+  await login(page);
+  await expect(page.getByText('Khảo sát hộ gia đình', { exact: true })).toBeVisible();
+
+  const { row, photoIds } = await createRecordWithPhotos(page, `Ảnh N36 mới ${Date.now()}`, [await bigPhoto(page)]);
+  const photoId = photoIds[0] ?? '';
+  await expectAtLeastTwoChunks(page, photoId);
+  await expect(row.getByTestId('sync-state')).toHaveText('Đã đồng bộ', { timeout: 30_000 });
+
+  const log = await requestLog(request);
+  expect(log.filter((r) => r.method === 'GET' && r.path.endsWith(`/attachments/${photoId}/status`))).toHaveLength(0);
+  await expectOnServer(page, request, photoId);
+});
+
 test('ảnh bị server từ chối (415): "Lỗi ảnh" kèm nút; "Bỏ ảnh này" thì phiếu về "Đã đồng bộ" không còn ảnh', async ({
   page,
   context,
