@@ -11,6 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-06 | — | docs | Prompt 9: test-report 0.4.8 chạy lại số theo `7c134b2` (1.130 unit/integration, 352 E2E, CI 543 lần), bỏ nợ đã trả khỏi §8; trạng thái TV2-12, TV2-17, TV2-19, N28 theo PR đã merge; sửa bảng "Đã trả" của tech-debt (dòng phân cách nằm sai chỗ) | PR (số ghi sau) | xong |
 | 2026-12-06 | — | perf | N35: `pushAll` gửi song song tối đa 3 phiếu (`pool.ts`, `forEachLimit`), op trong một phiếu vẫn tuần tự; 100 phiếu Slow 3G 207,7 s → 71,2 s; chỉ tiêu §11.2 nới ≤ 90 s (design 0.5.101), bỏ `test.fail` ở bộ đo; unit `pool.test.ts` | PR #173 | chờ merge |
 | 2026-12-06 | — | perf | N36: ảnh mới hoàn toàn bỏ bước hỏi chunk đã có (`isNeverSent`, `attachments.ts`); 50 ảnh 3G 197,8 s → 168,9 s, bỏ `test.fail` ở bộ đo; unit `attachmentRules`, E2E `upload.spec.ts` | PR #172 | xong |
 | 2026-12-05 | — | docs | PR #171 đã merge | PR #171 | xong |

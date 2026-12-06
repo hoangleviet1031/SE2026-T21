@@ -207,7 +207,7 @@ Phần lớn ticket của TV2 là **Lõi**: viết test trước, hai người d
 
 ## TV2-12 · Sửa lỗi, tài liệu kỹ thuật
 
-- **Trạng thái:** ⏳ PR #119; đã rà ADR và viết `docs/sync-internals.md`, chờ review
+- **Trạng thái:** ✅ PR #119 (merge 2026-11-01); đã rà ADR và viết `docs/sync-internals.md`
 - **Tuần:** 7–8
 - **File:** `docs/sync-internals.md` (mới), `docs/adr/*`
 
@@ -342,7 +342,7 @@ Việc chưa ai nhận, chia theo mức MoSCoW ở [design §1](../design.md#1-m
 
 ## TV2-19 · Thân JSON hỏng trả `invalid_body`; log request
 
-- **Trạng thái:** ⏳ Integration test và typecheck xanh; chờ review/staging
+- **Trạng thái:** ✅ PR #118 (merge 2026-11-01)
 - **Mức:** Should (`invalid_body`); Could (log request, **cắt được**)
 - **Tuần:** 4–5 (`invalid_body`), 5–6 (log, trễ thì cắt) · **Phụ thuộc:** không
 - **Spec:** design §7.1, §8, §12 (log và theo dõi); [tech-debt](../tech-debt.md) N1
