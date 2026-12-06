@@ -37,6 +37,7 @@ import { applyMembershipChanges, markRemoved } from './membership';
 import { earliestCreatedAt } from './outbox';
 import { uploadPendingAttachments } from './attachments';
 import { coalesce } from './coalesce';
+import { forEachLimit } from './pool';
 
 // Sync engine: push outbox (FIFO theo từng bản ghi) rồi pull thay đổi từ server.
 // Xem docs/design.md §5 và docs/adr/0001-consistency-model.md.
@@ -251,23 +252,33 @@ async function fetchMissingFormVersions(db: ProjectDb): Promise<void> {
 // vòng thì để vòng sau, tránh lặp không dừng.
 const MAX_MERGES_PER_ROUND = 3;
 
+// Số phiếu gửi cùng lúc. Thời gian gửi phiếu gần như toàn là độ trễ mạng (N35, perf.md), nên vài
+// request song song cắt gần tỉ lệ thời gian; giữ nhỏ để không dồn tải lên một server và một mạng yếu.
+const PUSH_CONCURRENCY = 3;
+
 async function pushAll(db: ProjectDb): Promise<void> {
   const ops = await db.outbox.orderBy('seq').toArray();
-  // Bản ghi đã xử lý xong trong vòng này hoặc phải chờ: bỏ qua các op còn lại của nó
-  const skipRecords = new Set<string>();
+  // Gom op theo phiếu, giữ thứ tự seq: các op của cùng một phiếu đi tuần tự (op sau chỉ đi khi op
+  // trước xong, ADR 0001), còn các phiếu khác nhau đi song song vì không phụ thuộc nhau.
+  const byRecord = new Map<string, OutboxOp[]>();
   for (const op of ops) {
-    // Mỗi bản ghi xử lý tuần tự: op sau chỉ đi khi op trước đã xong
-    if (skipRecords.has(op.recordId)) continue;
-    if (op.status !== 'queued' || op.nextAttemptAt > Date.now()) {
-      skipRecords.add(op.recordId);
-      continue;
-    }
+    const list = byRecord.get(op.recordId);
+    if (list) list.push(op);
+    else byRecord.set(op.recordId, [op]);
+  }
+  await forEachLimit([...byRecord.values()], PUSH_CONCURRENCY, (recordOps) => pushRecordOps(db, recordOps));
+}
+
+/** Gửi lần lượt các op của một phiếu; dừng ở op đầu tiên chưa xong. */
+async function pushRecordOps(db: ProjectDb, ops: OutboxOp[]): Promise<void> {
+  for (const op of ops) {
+    if (op.status !== 'queued' || op.nextAttemptAt > Date.now()) return;
     const result = await pushOne(db, op);
     if (result === 'done') continue;
     // 409: mọi op của bản ghi đã bị thay (các op cũ trong danh sách trên không còn), nên không đi
     // tiếp danh sách cho bản ghi này nữa.
-    skipRecords.add(op.recordId);
     if (result === 'merged') await pushMerged(db, op.recordId);
+    return;
   }
 }
 

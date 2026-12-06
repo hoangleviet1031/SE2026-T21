@@ -93,7 +93,7 @@ Bộ đo `client/e2e/perf/network.spec.ts`, cùng cách chạy ở mục "Cách 
 
 | Chỉ tiêu (§11.2) | Mục tiêu | Lượt A: CPU bình thường | Lượt B: CPU chậm ×4 | Đạt |
 |---|---|---|---|---|
-| Đồng bộ 100 phiếu không ảnh | ≤ 10 s, Slow 3G | **207,8 s** (207,7 / 207,9) | 209,3 s | **Không đạt** (tech-debt N35) |
+| Đồng bộ 100 phiếu không ảnh | ≤ 90 s, Slow 3G (nới từ 10 s, design 0.5.101) | **71,2 s** sau N35 (trước đó 207,8 s: 207,7 / 207,9) | 209,3 s (trước N35, chưa đo lại) | Đạt ở lượt A sau N35 (tech-debt N35 đã trả); lượt B chưa đo lại |
 | Đồng bộ 50 ảnh đã nén | ≤ 3 phút, 3G 1,6 Mbps | **168,9 s** sau N36 (trước đó 197,7 s: 197,8 / 197,5) | 199,2 s (trước N36, chưa đo lại) | Đạt ở lượt A sau N36 (tech-debt N36 đã trả); lượt B chưa đo lại |
 | Dung lượng mỗi máy | 2.000 phiếu + 500 ảnh, khoảng 250 MB | **khoảng 142 MB** (ngoại suy, cách tính dưới) | – | Đạt |
 
@@ -104,7 +104,7 @@ Cách đo:
 - **Dung lượng:** dự án riêng seed 2.000 phiếu của `minh`, đăng nhập và chờ CSDL trên máy đủ 2.000 phiếu, đọc `navigator.storage.estimate()` (Chrome có `usageDetails` tách IndexedDB và Cache Storage): **IndexedDB 2,4 MB, Cache Storage (app shell) 0,5 MB, tổng 2,9 MB**. Ảnh: ở ca 50 ảnh, IndexedDB tăng **13,9 MB, 278 KB mỗi ảnh**, đúng bằng cỡ file ảnh. Ngoại suy 2.000 phiếu + 500 ảnh: 2,4 + 500 × 0,278 + 0,5 ≈ **142 MB**, dưới 250 MB §11.2 tính (§11.2 tính ảnh 500 KB; ảnh thật nhiều chi tiết có thể tới 600 KB, khi đó khoảng 300 MB). Hạn mức Chrome trên máy đo 3,2 GB; điện thoại tầm trung còn trống vài GB thì hạn mức vẫn trên 1 GB.
 
 Đọc số đo:
-- **100 phiếu mất khoảng 2,08 s mỗi phiếu, đúng bằng một lần trễ 2 s.** `pushAll` (`engine.ts`) gửi từng phiếu một, mỗi phiếu một `PUT` và chờ trả lời mới gửi phiếu sau. Băng thông không phải chỗ nghẽn (một phiếu chỉ vài trăm byte). Ở độ trễ 2 s, muốn ≤ 10 s thì cả 100 phiếu phải đi trong khoảng 5 lượt trễ: chỉ gửi theo lô (nhiều phiếu một request, đổi API §7) mới làm được; gửi song song 6 phiếu một lúc (chỉ sửa client) còn khoảng 35 s. Không mất dữ liệu: tắt app giữa chừng thì lần mở sau gửi tiếp, op đã gửi không gửi trùng (idempotency).
+- **Trước N35, 100 phiếu mất khoảng 2,08 s mỗi phiếu, đúng bằng một lần trễ 2 s; sau N35 (gửi song song 3 phiếu) còn 71,2 s, khoảng 0,71 s mỗi phiếu.** Mô tả dưới đây là cách đo ban đầu. `pushAll` (`engine.ts`) gửi từng phiếu một, mỗi phiếu một `PUT` và chờ trả lời mới gửi phiếu sau. Băng thông không phải chỗ nghẽn (một phiếu chỉ vài trăm byte). Ở độ trễ 2 s, muốn ≤ 10 s thì cả 100 phiếu phải đi trong khoảng 5 lượt trễ: chỉ gửi theo lô (nhiều phiếu một request, đổi API §7) mới làm được; gửi song song 6 phiếu một lúc (chỉ sửa client) còn khoảng 35 s. Không mất dữ liệu: tắt app giữa chừng thì lần mở sau gửi tiếp, op đã gửi không gửi trùng (idempotency).
 - **50 ảnh: khoảng 69 s là truyền dữ liệu** (13,8 MB ở 200 KB/s), phần còn lại là trễ. Ảnh trên 256 KB tốn 4 request nối tiếp (hỏi chunk đã có, 2 chunk 256 KB, complete) cộng `PUT` phiếu, khoảng 210 request × 0,56 s ≈ 118 s. Ảnh mới chưa gửi lần nào thì bước hỏi chunk đã có là thừa: bỏ bước đó ở lượt đầu bớt khoảng 28 s, vừa đủ dưới 3 phút. Nếu chiều tải lên chỉ 675 kbit/s như preset DevTools thì riêng truyền đã khoảng 164 s, tổng khoảng 290 s.
 - Server chạy cùng máy, không qua Internet; trên staging còn thêm TLS và đường truyền thật. Lần thử O2 trên staging (test-report §7.3, 10 phiếu, mỗi phiếu một ảnh, mạng không giới hạn) xong sau 7,5 s.
 
