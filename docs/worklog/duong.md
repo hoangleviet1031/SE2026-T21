@@ -11,7 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
-| 2026-12-06 | — | perf | N36: ảnh mới hoàn toàn bỏ bước hỏi chunk đã có (`isNeverSent`, `attachments.ts`); 50 ảnh 3G 197,8 s → 168,9 s, bỏ `test.fail` ở bộ đo; unit `attachmentRules`, E2E `upload.spec.ts` | PR chờ số | xong |
+| 2026-12-06 | — | perf | N36: ảnh mới hoàn toàn bỏ bước hỏi chunk đã có (`isNeverSent`, `attachments.ts`); 50 ảnh 3G 197,8 s → 168,9 s, bỏ `test.fail` ở bộ đo; unit `attachmentRules`, E2E `upload.spec.ts` | PR #172 | xong |
 | 2026-12-05 | — | docs | PR #171 đã merge | PR #171 | xong |
 | 2026-12-05 | — | docs | N1 và N9: kiểm log staging (chỉ đọc), thêm lệnh thống kê theo ngày, sửa câu lỗi thời, ghi kết quả cài và diễn tập khôi phục N9, dặn không `source` file env; tech-debt N1, N9 chuyển Đã trả | nhánh `docs/n1-n9-staging` | chờ review |
 | 2026-12-05 | — | feat | N9: sao lưu ngoài máy ảo lên Azure Blob (mã hoá AES-256-GCM, kiểm SHA-256, không xoá trên Azure); đã cài trên staging, diễn tập khôi phục đạt | PR #168, 844ef27 | xong |
