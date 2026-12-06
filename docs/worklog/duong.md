@@ -11,6 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-06 | — | perf | N35: `pushAll` gửi song song tối đa 3 phiếu (`pool.ts`, `forEachLimit`), op trong một phiếu vẫn tuần tự; 100 phiếu Slow 3G 207,7 s → 71,2 s; chỉ tiêu §11.2 nới ≤ 90 s (design 0.5.101), bỏ `test.fail` ở bộ đo; unit `pool.test.ts` | PR #173 | chờ merge |
 | 2026-12-06 | — | perf | N36: ảnh mới hoàn toàn bỏ bước hỏi chunk đã có (`isNeverSent`, `attachments.ts`); 50 ảnh 3G 197,8 s → 168,9 s, bỏ `test.fail` ở bộ đo; unit `attachmentRules`, E2E `upload.spec.ts` | PR #172 | xong |
 | 2026-12-05 | — | docs | PR #171 đã merge | PR #171 | xong |
 | 2026-12-05 | — | docs | N1 và N9: kiểm log staging (chỉ đọc), thêm lệnh thống kê theo ngày, sửa câu lỗi thời, ghi kết quả cài và diễn tập khôi phục N9, dặn không `source` file env; tech-debt N1, N9 chuyển Đã trả | nhánh `docs/n1-n9-staging` | chờ review |

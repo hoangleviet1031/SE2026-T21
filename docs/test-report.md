@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử
 
-- **Phiên bản:** 0.4.6 (2026-12-06)
+- **Phiên bản:** 0.4.7 (2026-12-06)
 - **Người viết:** Đại (TV3, Quality owner), ticket [TV3-11](plan/tv3-conflict-media-test.md)
 - **Bản được kiểm:** `main` ở commit `5db0c36` (sau PR #64)
 - **Liên quan:** ma trận ca ở [design.md §10.1](design.md#101-ma-trận-e2e-bắt-buộc), ca cách ly ở [ADR 0002](adr/0002-multi-tenancy.md#kiểm-chứng), chỉ tiêu ở [§11.2](design.md#112-chỉ-tiêu), story ở [requirements.md](requirements.md), nợ ở [tech-debt.md](tech-debt.md)
@@ -15,7 +15,7 @@ File này trả lời: hệ thống đã được kiểm chứng tới đâu, b�
 | Test tự động | 682 unit và integration (shared 130, server 379, client 173), 118 E2E trong 30 file, không ca nào `skip` |
 | CI (2026-10-07 → 2026-10-22) | 198 lần chạy: 159 xanh, 39 bị huỷ vì có push mới hơn, **0 đỏ**; trung vị 1,9 phút |
 | Kịch bản chất lượng §11.4 | **5/5 đạt**; QS4 mở app offline tới khi nhập được 1,1 s ở CPU ×4 (mục tiêu ≤ 3 s, §6) |
-| Chỉ tiêu hiệu năng §11.2 | 9/10 có số đo: 8 đạt (mở app offline 1,1 s; lưu phiếu 33 ms; pull 5.000 phiếu 2,3 s; danh sách 2.000 phiếu 211 ms, cuộn p95 33 ms; đổi dự án 246 ms; ảnh ≤ 600 KB; dung lượng khoảng 142 MB; 50 ảnh 3G 169 s sau N36), **1 không đạt** (đồng bộ 100 phiếu Slow 3G 208 s; tech-debt N35); 1 chỉ là thiết kế. Máy yếu (CPU ×4): sau N33 danh sách và đổi dự án 2.000 phiếu đã dưới 1 s; cuộn khi bung đủ 2.000 dòng vượt ngưỡng (§6) |
+| Chỉ tiêu hiệu năng §11.2 | 9/10 có số đo: 9 đạt (mở app offline 1,1 s; lưu phiếu 33 ms; pull 5.000 phiếu 2,3 s; danh sách 2.000 phiếu 211 ms, cuộn p95 33 ms; đổi dự án 246 ms; ảnh ≤ 600 KB; dung lượng khoảng 142 MB; 50 ảnh 3G 169 s sau N36; 100 phiếu Slow 3G 71 s sau N35, theo chỉ tiêu nới ≤ 90 s), không còn chỉ tiêu nào không đạt; 1 chỉ là thiết kế. Máy yếu (CPU ×4): sau N33 danh sách và đổi dự án 2.000 phiếu đã dưới 1 s; cuộn khi bung đủ 2.000 dòng vượt ngưỡng (§6) |
 | Điện thoại thật | ⏳ chưa thử (§7) |
 | User story | 16/16 story có test; mọi tiêu chí có test (§4, requirements 0.39) |
 
@@ -223,13 +223,13 @@ Mục tiêu do nhóm tự đặt theo thiết bị tham chiếu (máy Android t�
 | Danh sách 2.000 phiếu | hiển thị ≤ 1 s, cuộn mượt | Hiển thị A: **211 ms** · B: 880 ms (2026-10-25), 1,4–1,6 s (2026-11-20, trước N33), 447–727 ms (2026-11-22, sau N33: vẽ trang đầu 200 phiếu). Cuộn, p95 khung (ngưỡng ≤ 50 ms): trang đầu A: **17 ms** · B: 33 ms; đủ 2.000 dòng A: **33 ms** · B: 67 ms (2026-11-23) | `pull.spec.ts`, [perf.md](perf.md) | Đạt |
 | Đổi dự án đã tải, kể cả offline | ≤ 1 s | Sang dự án 2.000 phiếu, offline: A: **246 ms** · B: 559 ms (2026-10-25), 1,6–1,8 s (2026-11-20, trước N33), 458–463 ms (2026-11-22, sau N33). Dự án ít dữ liệu: < 1 s | `pull.spec.ts`, [perf.md](perf.md); `project-switcher.spec.ts` (khẳng định bằng `timeout: 1000`) | Đạt |
 | Kích thước ảnh sau nén | ≤ 600 KB | ≤ 600 KB với ảnh 4 MB | `photo.spec.ts`; unit `fitWithin` | Đạt |
-| Đồng bộ 100 phiếu không ảnh | ≤ 10 s, Slow 3G | A: **207,7 s** · B: 209,3 s (2026-11-24) | `network.spec.ts`, [perf.md](perf.md) | **Không đạt** (N35) |
+| Đồng bộ 100 phiếu không ảnh | ≤ 90 s, Slow 3G (nới từ 10 s) | A: **71,2 s** sau N35 (2026-12-06; trước đó 207,7 s) · B: 209,3 s (2026-11-24, trước N35, chưa đo lại) | `network.spec.ts`, [perf.md](perf.md) | Đạt ở lượt A (N35 đã trả) |
 | Đồng bộ 50 ảnh đã nén | ≤ 3 phút, 3G 1,6 Mbps | A: **168,9 s** (2026-12-06, sau N36; trước đó 197,8 s) · B: 199,2 s (2026-11-24, trước N36, chưa đo lại) | `network.spec.ts`, [perf.md](perf.md) | Đạt ở lượt A (N36 đã trả) |
 | Dung lượng mỗi máy | 2.000 phiếu + 500 ảnh (khoảng 250 MB) | 2.000 phiếu đo thật 2,9 MB (IndexedDB 2,4 MB); ảnh 278 KB mỗi ảnh; ngoại suy **khoảng 142 MB** (2026-11-24) | `network.spec.ts`, [perf.md](perf.md) | Đạt |
 | Số dự án mỗi người dùng | tối đa 10 | – | Thiết kế, không đo | – |
 
 Đọc số đo thế nào:
-- **Có số đo 9/10 chỉ tiêu: 8 đạt, 1 không đạt theo điều kiện §11.2.** Chỉ tiêu đồng bộ 100 phiếu qua mạng chậm (đo 2026-11-24, mạng giả lập bằng Chrome) không đạt vì độ trễ, không phải băng thông: app gửi từng phiếu một nên 100 phiếu tốn 100 lần trễ 2 s (208 s, chỉ tiêu 10 s; tech-debt N35). 50 ảnh trước đây tốn khoảng 210 request nối tiếp (198 s); sau N36 bỏ bước hỏi status cho ảnh mới còn 169 s (đo lại 2026-12-06, lượt A), đạt chỉ tiêu 180 s. Không mất dữ liệu, chỉ chờ lâu. Đồng bộ qua Internet thật: lần thử O2 trên staging (§7.3), 10 phiếu, mỗi phiếu một ảnh, xong sau 7,5 s.
+- **Có số đo 9/10 chỉ tiêu, cả 9 đạt.** Đồng bộ 100 phiếu qua mạng chậm (mạng giả lập bằng Chrome) trước đây không đạt vì độ trễ, không phải băng thông: app gửi từng phiếu một nên 100 phiếu tốn 100 lần trễ 2 s (208 s). Sau N35 (gửi song song 3 phiếu, đo lại 2026-12-06, lượt A) còn 71,2 s; chỉ tiêu được nới từ 10 s thành 90 s (design 0.5.101), vì đạt 10 s phải gửi theo lô và đổi API. 50 ảnh trước đây tốn khoảng 210 request nối tiếp (198 s); sau N36 còn 169 s, đạt 180 s. Không mất dữ liệu. Lượt B (CPU ×4) chưa đo lại cho cả hai. Đồng bộ qua Internet thật: lần thử O2 trên staging (§7.3), 10 phiếu, mỗi phiếu một ảnh, xong sau 7,5 s.
 - **QS4 còn dư nhiều:** 1,1 s so với 3 s, và lượt đo này rơi vào lúc máy đo đang chậm (perf.md ghi chú cuối mục "Mở app offline và lưu phiếu"), nên số thật trên máy này có thể tốt hơn.
 - **Máy yếu, nhiều phiếu (N33):** khi chạy lại ngày 2026-11-20 ở CPU ×4, danh sách 2.000 phiếu (1,4–1,6 s) và đổi dự án sang dự án 2.000 phiếu (1,6–1,8 s) vượt 1 s. Từ PR #159 (N33) mỗi nhóm chỉ vẽ 200 phiếu mới nhất kèm nút [Xem thêm phiếu]; đo lại 2026-11-22 cùng máy: 447–727 ms và 458–463 ms, đều dưới 1 s.
 - **Cuộn mượt (2026-11-23):** §11.2 nay có ngưỡng đo được, p95 khoảng cách khung ≤ 50 ms (design 0.5.95). Đạt ở lượt A cả trang đầu lẫn khi bung đủ 2.000 dòng. Ở CPU ×4, trang đầu vẫn mượt (p95 33 ms), bung đủ 2.000 dòng (phải bấm [Xem thêm phiếu] 9 lần) thì p95 67 ms, 5–10% khung quá 50 ms. Bộ đo cuộn bằng script trên luồng chính, nên trên điện thoại (cuộn bằng compositor) thường mượt hơn; chưa thử máy thật (§7).
@@ -335,3 +335,4 @@ Nợ thấp còn lại không ảnh hưởng ca kiểm: N24 (địa chỉ cũ c�
 | 0.4.4 | 2026-11-24 | §1, §4: thêm US-16 Giao diện tối theo requirements 0.39 (16/16 story có test, mọi tiêu chí có test) |
 | 0.4.5 | 2026-11-24 | §1, §6, §9: đo ba chỉ tiêu §11.2 còn lại bằng `network.spec.ts` (perf.md "Mạng chậm và dung lượng"): dung lượng đạt, đồng bộ 100 phiếu Slow 3G và 50 ảnh 3G không đạt (tech-debt N35, N36) |
 | 0.4.6 | 2026-12-06 | §1, §6: N36 trả xong, đo lại 50 ảnh 3G ở lượt A: 168,9 s, đạt ≤ 180 s (trước 197,8 s); chỉ còn 100 phiếu Slow 3G (N35) không đạt. Lượt B chưa đo lại |
+| 0.4.7 | 2026-12-06 | §1, §6: N35 trả xong (gửi song song 3 phiếu), đo lại 100 phiếu Slow 3G ở lượt A: 71,2 s (trước 207,7 s); chỉ tiêu nới từ ≤ 10 s thành ≤ 90 s theo design 0.5.101, đạt. Lượt B chưa đo lại |

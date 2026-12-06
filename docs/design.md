@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.100 (2026-12-06)
+- **Phiên bản:** 0.5.101 (2026-12-06)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -134,6 +134,7 @@
 | 0.5.98 | 2026-11-24 | §4.1 "Validate ở server khi lưu form": thêm luật form có ít nhất một trường không ẩn (tech-debt N15, không ticket, Dương cho phép 2026-11-24, không nhắn nhóm). Hai câu lỗi mới trong `details` của `400 invalid_form` (mã lỗi không đổi); builder và nhập form báo cùng câu trước khi gửi. Sửa `shared/src/formValidation.ts`; không đổi kiểu, API, schema |
 | 0.5.99 | 2026-12-05 | §8 (N30): lỗi vòng đồng bộ không còn bị nuốt. `5xx` ở `/me`, forms, pull (kể cả `GET form version`) không chặn tổ chức khác, `/me` lỗi thì dùng danh sách dự án đã lưu như khi mất mạng; trang chủ hiện "Máy chủ đang lỗi, sẽ thử lại" ngay (không chờ 5 lần retry của outbox) tới khi một vòng chạy xong không lỗi; lỗi lạ báo "Đồng bộ gặp lỗi. Bấm \"Đồng bộ\" để thử lại" (chữ mới, chờ Dương duyệt). Không đổi API, mã lỗi, schema, outbox, backoff |
 | 0.5.100 | 2026-12-06 | §5.6 (N36): ảnh mới hoàn toàn bỏ bước `GET status` ở lượt đầu; §11.2: 50 ảnh 3G 168,9 s đạt, chỉ còn 100 phiếu (N35) không đạt. API và cơ chế chunk giữ nguyên |
+| 0.5.101 | 2026-12-06 | §5.1 (N35): push gửi song song tối đa 3 phiếu, op trong cùng một phiếu vẫn tuần tự theo `seq`; §11.2: đồng bộ 100 phiếu Slow 3G đo 71,2 s (trước 207,7 s), chỉ tiêu nới từ ≤ 10 s thành ≤ 90 s (Dương duyệt 2026-12-06; đạt 10 s phải gửi theo lô, đổi API §7, ngoài MVP). API, ADR, `threeWayMerge` giữ nguyên |
 
 ## Mục lục
 
@@ -721,7 +722,7 @@ Mỗi op: `{ seq, opId, recordId, data, deleted, attempts, nextAttemptAt, status
 Không còn trạng thái `blocked` (TV2-10): phiếu đang `conflict` không sửa được (§4.5) nên không sinh op mới. Op `blocked` do bản cũ tạo, nếu còn trên máy (chỉ có thể ở staging), vẫn bị bỏ qua khi push như trước và bị xoá khi người dùng giải quyết xung đột; không có migration vì không gộp an toàn được phần sửa sau khi đã xung đột.
 
 - **Gộp op:** sửa phiếu khi op cuối của nó **chưa từng gửi** (`attempts = 0`) thì cập nhật op đó. Nếu op đã gửi ít nhất một lần (có thể server đã ghi nhưng response bị mất) thì giữ nguyên `opId` và thêm op mới phía sau. Nhờ vậy idempotency key không bao giờ bị dùng cho dữ liệu khác.
-- **Thứ tự:** FIFO theo `seq`, tuần tự trong từng phiếu: op sau chỉ chạy khi op trước xong. Phiếu khác nhau không chặn nhau.
+- **Thứ tự:** FIFO theo `seq`, tuần tự trong từng phiếu: op sau chỉ chạy khi op trước xong. Phiếu khác nhau không chặn nhau và được gửi song song, tối đa 3 phiếu cùng lúc (N35; mỗi phiếu có `baseVersion`, `opId` riêng và server ghi trong transaction riêng nên không ảnh hưởng nhau).
 - `baseVersion` đọc từ phiếu **lúc gửi**, không lưu trong op, vì op trước thành công sẽ nâng `baseVersion`.
 - **Op tồn lâu:** op `queued` có `attempts ≥ 5` hiện cảnh báo "Máy chủ đang lỗi, sẽ thử lại"; phiếu có op với `createdAt` từ 24 giờ trở lên (kể cả op `failed`) hiện cảnh báo ở đầu trang "Có n phiếu chưa đồng bộ hơn 1 ngày". Phiếu nháp không có op nên không tính.
 
@@ -1312,7 +1313,7 @@ Các API bắt buộc: Service Worker, IndexedDB, `crypto.randomUUID`, Web Locks
 | Mở app offline (đã cài) tới khi nhập được | ≤ 3 s trên thiết bị tham chiếu | Playwright, CPU throttle 4× (`client/e2e/perf/client.spec.ts`, [perf.md](perf.md)) |
 | Lưu một phiếu | ≤ 200 ms | Playwright (`client/e2e/perf/client.spec.ts`, [perf.md](perf.md)) |
 | Danh sách 2.000 phiếu | Cuộn mượt, hiển thị ≤ 1 s | Hiển thị (từ N33: tới khi trang đầu 200 phiếu và nút [Xem thêm phiếu] hiện xong, §4.8): Playwright (`client/e2e/perf/pull.spec.ts`, [perf.md](perf.md)); cuộn mượt = p95 khoảng cách khung ≤ 50 ms khi cuộn từ đầu tới cuối danh sách: Playwright (cùng file) |
-| Đồng bộ 100 phiếu không ảnh | ≤ 10 s ở mạng "Slow 3G" | Playwright network throttle (preset DevTools: 400 kbit/s, trễ 2 s; `client/e2e/perf/network.spec.ts`, [perf.md](perf.md)) |
+| Đồng bộ 100 phiếu không ảnh | ≤ 90 s ở mạng "Slow 3G" (nới từ 10 s ở 0.5.101: chỉ tiêu cũ cần gửi theo lô, đổi API §7, ngoài MVP) | Playwright network throttle (preset DevTools: 400 kbit/s, trễ 2 s; `client/e2e/perf/network.spec.ts`, [perf.md](perf.md)) |
 | Đồng bộ 50 ảnh đã nén | ≤ 3 phút ở mạng 3G (1,6 Mbps) | Playwright network throttle (1,6 Mbit/s hai chiều, trễ 562,5 ms; `network.spec.ts`, [perf.md](perf.md)) |
 | Pull lần đầu 5.000 phiếu (supervisor) | ≤ 30 s | Seed (`seed:perf`) + Playwright (`client/e2e/perf/pull.spec.ts`, [perf.md](perf.md)); truy vấn theo index có test `server/test/queryPlan.test.ts` |
 | Dung lượng mỗi máy | Thiết kế cho tổng 2.000 phiếu + 500 ảnh (khoảng 250 MB) trên mọi dự án | `storage.estimate()` trong Playwright: 2.000 phiếu tải về đo thật, ảnh tính theo cỡ đo được (`network.spec.ts`, [perf.md](perf.md)) |
@@ -1320,7 +1321,7 @@ Các API bắt buộc: Service Worker, IndexedDB, `crypto.randomUUID`, Web Locks
 | Số dự án mỗi người dùng | Tối đa 10 | Thiết kế |
 | Kích thước ảnh sau nén | ≤ 600 KB | E2E `photo.spec.ts` (canvas chỉ có trong trình duyệt); unit test `fitWithin` |
 
-Các con số trên là mục tiêu nhóm tự đặt theo thiết bị tham chiếu (§11.1), chưa có số đo trước để so (§1 "Giả định"). Đã có số đo: kích thước ảnh, đổi dự án (`project-switcher.spec.ts`); pull lần đầu, danh sách 2.000 phiếu hiển thị, đổi dự án 2.000 phiếu (TV2-11); mở app offline, lưu một phiếu (2026-11-20); danh sách 2.000 phiếu cuộn mượt (2026-11-23); đồng bộ qua mạng chậm, dung lượng mỗi máy (2026-11-24). Chưa đạt: đồng bộ 100 phiếu Slow 3G (208 s vì gửi từng phiếu một; [tech-debt.md](tech-debt.md) N35). 50 ảnh 3G đạt sau N36 (169 s, đo 2026-12-06).
+Các con số trên là mục tiêu nhóm tự đặt theo thiết bị tham chiếu (§11.1), chưa có số đo trước để so (§1 "Giả định"). Đã có số đo: kích thước ảnh, đổi dự án (`project-switcher.spec.ts`); pull lần đầu, danh sách 2.000 phiếu hiển thị, đổi dự án 2.000 phiếu (TV2-11); mở app offline, lưu một phiếu (2026-11-20); danh sách 2.000 phiếu cuộn mượt (2026-11-23); đồng bộ qua mạng chậm, dung lượng mỗi máy (2026-11-24). Sau N35 (đo 2026-12-06) đồng bộ 100 phiếu Slow 3G còn 71,2 s (trước 207,7 s vì gửi từng phiếu một), đạt chỉ tiêu nới ≤ 90 s; 50 ảnh 3G đạt sau N36 (169 s).
 
 ### 11.3 Khả năng tiếp cận
 
