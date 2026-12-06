@@ -71,7 +71,7 @@ Từ 2026-10-12, [ADR 0003](../adr/0003-accounts-and-owner-role.md) thay một p
 | TV2-09 | Op `failed`, thử lại, cảnh báo tồn lâu | ✅ PR #16 |
 | TV2-10 | Engine: khoá khi conflict, 409 lặp, bỏ qua nháp | ✅ PR #34 |
 | TV2-11 | Hiệu năng pull | ✅ `feat/tv2-11-perf` |
-| TV2-12 | Sửa lỗi, tài liệu kỹ thuật | ⏳ PR #119 |
+| TV2-12 | Sửa lỗi, tài liệu kỹ thuật | ✅ PR #119 |
 | TV2-13 | Xoá phiếu: logic client + đồng bộ | ✅ PR #35 |
 | TV3-01 | CI, `ENABLE_TEST_ROUTES`, unit test client | ✅ PR #2 |
 | TV3-02 | CLI quản trị, fixture, sửa test theo API mới | ✅ PR #8 · ⚠ CLI token và helper `login(token)` là bản cũ, TV3-12 thay |
@@ -92,7 +92,7 @@ Từ 2026-10-12, [ADR 0003](../adr/0003-accounts-and-owner-role.md) thay một p
 | TV2-14 | Migration 3, tài khoản + phiên, vai trò `owner` (server) · **Lõi** | Phần token của TV2-02 | ✅ PR #36 (chung với TV3-12) · thành **migration 4** vì số 3 đã là `attachments` (TV3-05) |
 | TV2-15 | Yêu cầu mở tổ chức, danh bạ công khai, API admin mới (server) · **Lõi** | Phần `/admin/projects` của TV2-04 | ✅ PR #49 |
 | TV2-16 | Client: đăng nhập bằng phiên, vai trò `owner`, chặn tài khoản admin · **Lõi** | `auth.ts`, `api.ts` | ✅ `feat/tv2-16-client-session` |
-| TV2-17 | API quản lý tài khoản cho màn hình A3 · **Cắt được** | CLI `user:*` | ⏳ PR #51 |
+| TV2-17 | API quản lý tài khoản cho màn hình A3 · **Cắt được** | CLI `user:*` | ✅ PR #51 |
 | TV1-14 | Màn hình Đăng nhập / Tạo tài khoản | TV1-02 | ✅ PR #53 |
 | TV1-15 | Màn hình Tổ chức (danh bạ, mở tổ chức mới) | – | ✅ PR #54 |
 | TV1-16 | Trang quản trị `/admin/` (A1, A2; A3 cắt được) | TV1-09 | ✅ PR #55 (khung), PR #56 (A1, A2); sửa E2E chập chờn ✅ PR #82; A3 Tài khoản (Could) ✅ PR #88; sửa tải lần đầu lỗi kẹt "Đang tải…" ✅ PR #90 |
@@ -107,7 +107,7 @@ Việc chưa ai nhận, chia theo mức MoSCoW ([design §1](../design.md#1-mụ
 |---|---|---|---|---|
 | TV1-19 | Vận hành staging: gỡ IP, diễn tập quay lại bản trước (QS5), bật sao lưu hằng ngày | Should | N3 (cùng TV3-13: N2) | ✅ phần 1 PR #63 (gỡ IP); phần 2 PR #64 (N3 + QS5); phần 3 PR #67 (sao lưu hằng ngày) |
 | TV2-18 | Danh sách phiếu: tìm kiếm, lọc theo người tạo, 2.000 phiếu · **Cắt được** | Could | N6 | — |
-| TV2-19 | Thân JSON hỏng trả `invalid_body`; log request | Should; log: Could | N1 | ⏳ Typecheck và test xanh; chờ review/staging |
+| TV2-19 | Thân JSON hỏng trả `invalid_body`; log request | Should; log: Could | N1 | ✅ PR #118 |
 | TV3-13 | Sao lưu hằng ngày, `UPLOAD_DIR` ngoài repo | Must | N2 | ✅ PR #66 |
 | TV3-14 | E2E lấy GPS (US-03), điều tra viên thấy form sau đồng bộ (US-07) | Must | – | ✅ PR #83 |
 | TV3-15 | Rà khả năng tiếp cận · **Cắt được** | Could | N8 | ✅ PR #104 (chỗ cần sửa: N16–N21 cho TV1-12) |
@@ -130,7 +130,7 @@ Việc chưa ai nhận, chia theo mức MoSCoW ([design §1](../design.md#1-mụ
 | — | Màn 8: Dọn ảnh đã tải lên (không ticket, Dương cho phép) | Must | N23 | ✅ PR #141 |
 | — | Màn 8: Xoá dữ liệu trên máy (design §9, không ticket, Dương cho phép) | – | N27 phần 1 | ✅ PR #142 |
 | — | Giao diện tối theo hệ điều hành (không ticket, Dương duyệt 2026-11-16) · **Cắt được** | Could | – | ✅ PR #143 (phần 1: gom màu về token); ✅ PR #144 (phần 2: bật chế độ tối) |
-| — | N28: bộ xử lý lỗi cuối ở server trả `500 internal_error` (không ticket) | – | N28 | ⏳ `fix/n28-internal-error` |
+| — | N28: bộ xử lý lỗi cuối ở server trả `500 internal_error` (không ticket) | – | N28 | ✅ PR #155 |
 
 ## Phụ thuộc quan trọng
 
