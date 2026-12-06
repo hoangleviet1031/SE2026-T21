@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.102 (2026-12-06)
+- **Phiên bản:** 0.5.103 (2026-12-06)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -136,6 +136,7 @@
 | 0.5.100 | 2026-12-06 | §5.6 (N36): ảnh mới hoàn toàn bỏ bước `GET status` ở lượt đầu; §11.2: 50 ảnh 3G 168,9 s đạt, chỉ còn 100 phiếu (N35) không đạt. API và cơ chế chunk giữ nguyên |
 | 0.5.101 | 2026-12-06 | §5.1 (N35): push gửi song song tối đa 3 phiếu, op trong cùng một phiếu vẫn tuần tự theo `seq`; §11.2: đồng bộ 100 phiếu Slow 3G đo 71,2 s (trước 207,7 s), chỉ tiêu nới từ ≤ 10 s thành ≤ 90 s (Dương duyệt 2026-12-06; đạt 10 s phải gửi theo lô, đổi API §7, ngoài MVP). API, ADR, `threeWayMerge` giữ nguyên |
 | 0.5.102 | 2026-12-06 | Trang chủ nhiều biểu mẫu (Could, ngoài MVP, cắt được, Dương duyệt 2026-12-06, không ticket): §1 thêm dòng MoSCoW; §4.8 mục "Nhiều biểu mẫu": từ 3 biểu mẫu trang chủ chỉ hiện 2 thẻ có phiếu sửa gần nhất kèm "Xem tất cả (N) →" mở `#/forms` (dòng gọn, ô tìm không phân biệt dấu, "⋯" cho Sửa form và Xuất chỉ với giám sát viên và Owner). Chỉ client, đọc IndexedDB; không đổi API, mã lỗi, schema. Chữ mới trong ui.md màn hình 2b |
+| 0.5.103 | 2026-12-06 | Ô tìm tên phiếu và lọc theo biểu mẫu ở trang chủ (Could, ngoài MVP, cắt được, Dương duyệt nháp 2026-12-06, không ticket): §4.8 "Bộ lọc" có code phần ô tìm và lọc theo biểu mẫu khi dự án có từ 3 biểu mẫu; lọc theo người tạo vẫn chưa. Chỉ client, đọc IndexedDB; không đổi API, mã lỗi, schema. Chữ mới trong ui.md màn hình 2 |
 
 ## Mục lục
 
@@ -644,7 +645,7 @@ Trang chủ của dự án đang chọn. Đọc từ IndexedDB (`liveQuery`), kh
 - **Mỗi dòng:** tiêu đề phiếu (giá trị trường `text` đầu tiên không ẩn, rỗng thì "Phiếu chưa có tên"), nhãn trạng thái hiển thị (§5.1, §5.6), giờ sửa cuối. Với `supervisor` thêm tên người tạo (`createdByName`, kèm "(đã rời dự án)" nếu cần).
   - Có code (tech-debt N10, N11; `client/src/recordList.ts`): "không ẩn" theo `hidden` của đúng bản form của phiếu (§4.1), máy thiếu bản đó thì theo bản mới nhất cùng form (id trường không đổi giữa các bản); không có form thì "Phiếu chưa có tên". Giờ sửa theo giờ máy, chỉ để hiển thị (dạng chữ ở ui.md màn hình 2). Tên người tạo: chưa có code (TV2-18).
 - **Bộ lọc:** trạng thái ("Tất cả", "Cần xử lý", "Chưa đồng bộ", "Nháp", "Lỗi"); với `supervisor` thêm lọc theo người tạo (cần `createdBy`, §6.2). Ô tìm kiếm theo tiêu đề phiếu. Bộ lọc chạy trên index `syncState` và lọc trong bộ nhớ, đủ cho 2.000 phiếu (§11.2).
-  - Có code (TV3-07, `client/src/recordFilter.ts`): lọc theo nhãn hiển thị (§5.6) chứ không theo `syncState` thô. "Cần xử lý" = xung đột, lỗi, lỗi ảnh; "Chưa đồng bộ" = chờ đồng bộ, đang tải ảnh; "Nháp"; "Lỗi" = lỗi, lỗi ảnh. Số "Cần xử lý (n)" đầu danh sách, bấm vào thì bật bộ lọc đó. Lọc theo người tạo và ô tìm kiếm: chưa có code (TV2-18).
+  - Có code (TV3-07, `client/src/recordFilter.ts`): lọc theo nhãn hiển thị (§5.6) chứ không theo `syncState` thô. "Cần xử lý" = xung đột, lỗi, lỗi ảnh; "Chưa đồng bộ" = chờ đồng bộ, đang tải ảnh; "Nháp"; "Lỗi" = lỗi, lỗi ảnh. Số "Cần xử lý (n)" đầu danh sách, bấm vào thì bật bộ lọc đó. Lọc theo người tạo: chưa có code (TV2-18). Có code (Could, Dương duyệt 2026-12-06; `matchesQuery` ở `client/src/formDisplay.ts`): từ 3 biểu mẫu thêm ô tìm theo tiêu đề phiếu (không phân biệt dấu, hoa thường) và ô chọn biểu mẫu, cùng áp dụng với bộ lọc trạng thái; đổi một trong ba thì các nhóm về trang đầu.
 - **Phiếu đã xoá** (`deleted`) không hiện trong danh sách mặc định, **trừ khi đang `conflict`** (vd. xoá ở máy này, sửa ở máy kia): người dùng phải thấy để xử lý.
 - **Hiệu năng:** 2.000 phiếu phải cuộn mượt; nếu không đạt thì chỉ render phần đang thấy (tự viết, không thêm thư viện nếu chưa hỏi).
   - Có code (tech-debt N33, `pageGroups` ở `client/src/recordList.ts`): vẽ theo trang thay vì vẽ hết. Mỗi nhóm form vẽ 200 phiếu đầu (mới trước), còn phiếu chưa vẽ thì cuối nhóm có nút [Xem thêm phiếu], bấm thêm 200. Giới hạn tính riêng từng nhóm để form nhiều phiếu không che các form sau. Số trong tiêu đề nhóm vẫn đếm mọi phiếu khớp bộ lọc. Đổi bộ lọc hoặc đổi dự án thì mọi nhóm về trang đầu.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FieldDef } from '@field-survey/shared';
-import { fieldMode, filterForms, formTone, homeForms, latestForms } from './formDisplay';
+import { fieldMode, filterForms, matchesQuery, formTone, homeForms, latestForms } from './formDisplay';
 
 const text: FieldDef = { id: 'ten', type: 'text', label: 'Tên' };
 const hidden: FieldDef = { ...text, hidden: true };
@@ -96,5 +96,14 @@ describe('filterForms', () => {
     expect(filterForms(list, 'HO GIA DINH').map((x) => x.index)).toEqual([0]);
     expect(filterForms(list, 'dat nong').map((x) => x.index)).toEqual([1]);
     expect(filterForms(list, 'zzz')).toEqual([]);
+  });
+});
+
+describe('matchesQuery', () => {
+  it('ô trống thì khớp hết, tìm không phân biệt dấu và hoa thường', () => {
+    expect(matchesQuery('Trần Thị Bình', ' ')).toBe(true);
+    expect(matchesQuery('Trần Thị Bình', 'tran thi')).toBe(true);
+    expect(matchesQuery('Đỗ Văn An', 'DO VAN')).toBe(true);
+    expect(matchesQuery('Trần Thị Bình', 'lê')).toBe(false);
   });
 });

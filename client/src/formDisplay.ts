@@ -54,7 +54,7 @@ export function homeForms<T extends { id: string }>(
 }
 
 /** Bỏ dấu tiếng Việt và hạ chữ thường để tìm "ho gia dinh" ra "Khảo sát hộ gia đình". */
-function foldText(s: string): string {
+export function foldText(s: string): string {
   // Hạ chữ thường trước: "Đ" hoa chỉ thành "đ" sau bước này, rồi mới đổi sang "d"
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
 }
@@ -63,4 +63,10 @@ function foldText(s: string): string {
 export function filterForms<T extends { title: string }>(forms: readonly { form: T; index: number }[], query: string) {
   const q = foldText(query.trim());
   return q === '' ? [...forms] : forms.filter((x) => foldText(x.form.title).includes(q));
+}
+
+/** Ô tìm tên phiếu ở trang chủ: khớp một phần, không phân biệt dấu và hoa thường; ô trống thì khớp hết. */
+export function matchesQuery(text: string, query: string): boolean {
+  const q = foldText(query.trim());
+  return q === '' || foldText(text).includes(q);
 }

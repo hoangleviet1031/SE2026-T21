@@ -12,6 +12,8 @@ Quy ước ở [README.md](README.md).
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
 | 2026-12-06 | — | feat | Trang chủ nhiều biểu mẫu (Could, ngoài MVP): từ 3 biểu mẫu chỉ 2 thẻ gần dùng nhất + "Xem tất cả (N) →" mở trang `#/forms` (dòng gọn, ô tìm không dấu, "⋯" Sửa form/Xuất); ui.md 0.2.65, design 0.5.102 | nhánh `feat/trang-tat-ca-bieu-mau`, PR #175 | chờ merge |
+| 2026-12-06 | — | feat | PR #175 đã merge (5d5f2d3), tự deploy đạt | PR #175 | xong |
+| 2026-12-06 | — | feat | Danh sách phiếu từ 3 biểu mẫu có ô tìm tên (không dấu) và ô lọc theo biểu mẫu (Could, ngoài MVP, Dương duyệt nháp); ui.md 0.2.66, design 0.5.103, requirements 0.41 | nhánh `feat/loc-phieu-theo-bieu-mau`, PR #176 | chờ merge |
 | 2026-12-06 | — | docs | Prompt 9: test-report 0.4.8 chạy lại số theo `7c134b2` (1.130 unit/integration, 352 E2E, CI 543 lần), bỏ nợ đã trả khỏi §8; trạng thái TV2-12, TV2-17, TV2-19, N28 theo PR đã merge; sửa bảng "Đã trả" của tech-debt (dòng phân cách nằm sai chỗ) | PR #174 | xong |
 | 2026-12-06 | — | perf | N35: `pushAll` gửi song song tối đa 3 phiếu (`pool.ts`, `forEachLimit`), op trong một phiếu vẫn tuần tự; 100 phiếu Slow 3G 207,7 s → 71,2 s; chỉ tiêu §11.2 nới ≤ 90 s (design 0.5.101), bỏ `test.fail` ở bộ đo; unit `pool.test.ts` | PR #173 | chờ merge |
 | 2026-12-06 | — | perf | N36: ảnh mới hoàn toàn bỏ bước hỏi chunk đã có (`isNeverSent`, `attachments.ts`); 50 ảnh 3G 197,8 s → 168,9 s, bỏ `test.fail` ở bộ đo; unit `attachmentRules`, E2E `upload.spec.ts` | PR #172 | xong |
