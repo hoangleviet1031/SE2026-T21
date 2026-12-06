@@ -159,8 +159,6 @@ test('đồng bộ 100 phiếu không ảnh ở mạng Slow 3G ≤ 10 s', async 
 
 test('đồng bộ 50 ảnh đã nén ở mạng 3G (1,6 Mbps) ≤ 3 phút', async ({ page }) => {
   test.setTimeout(900_000);
-  // Đã biết không đạt (tech-debt N36), cùng cách đánh dấu như ca trên.
-  test.fail(ASSERT, 'tech-debt N36: ảnh và chunk gửi tuần tự, mỗi request một lần trễ');
   const prefix = `Hộ ảnh 3G ${crypto.randomUUID().slice(0, 6)}`;
   await login(page);
   await expect(page.getByText('Khảo sát hộ gia đình', { exact: true })).toBeVisible();

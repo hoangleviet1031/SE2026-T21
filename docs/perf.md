@@ -94,7 +94,7 @@ Bộ đo `client/e2e/perf/network.spec.ts`, cùng cách chạy ở mục "Cách 
 | Chỉ tiêu (§11.2) | Mục tiêu | Lượt A: CPU bình thường | Lượt B: CPU chậm ×4 | Đạt |
 |---|---|---|---|---|
 | Đồng bộ 100 phiếu không ảnh | ≤ 10 s, Slow 3G | **207,8 s** (207,7 / 207,9) | 209,3 s | **Không đạt** (tech-debt N35) |
-| Đồng bộ 50 ảnh đã nén | ≤ 3 phút, 3G 1,6 Mbps | **197,7 s** (197,8 / 197,5) | 199,2 s | **Không đạt**, vượt khoảng 10% (tech-debt N36) |
+| Đồng bộ 50 ảnh đã nén | ≤ 3 phút, 3G 1,6 Mbps | **168,9 s** sau N36 (trước đó 197,7 s: 197,8 / 197,5) | 199,2 s (trước N36, chưa đo lại) | Đạt ở lượt A sau N36 (tech-debt N36 đã trả); lượt B chưa đo lại |
 | Dung lượng mỗi máy | 2.000 phiếu + 500 ảnh, khoảng 250 MB | **khoảng 142 MB** (ngoại suy, cách tính dưới) | – | Đạt |
 
 Cách đo:

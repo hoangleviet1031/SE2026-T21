@@ -40,6 +40,20 @@ export function isUploadable(
   return record !== undefined && record.baseVersion > 0 && isLiveAttachment(record, attachment);
 }
 
+/**
+ * Ảnh chắc chắn chưa từng gửi chunk nào: còn `pending` (đã bị bỏ dở thì là `uploading`, đã lỗi tạm thì
+ * `attempts > 0`), chưa ghi nhận chunk nào và chưa từng sai hash. Chỉ khi đó mới bỏ bước hỏi chunk đã có
+ * ở lượt đầu (N36). Thiếu bằng chứng nào cũng coi là "có thể đã gửi dở" và hỏi server như cũ.
+ */
+export function isNeverSent(a: {
+  uploadState: string;
+  attempts?: number;
+  checksumFailures?: number;
+  uploadedChunks: number[];
+}): boolean {
+  return a.uploadState === 'pending' && (a.attempts ?? 0) === 0 && (a.checksumFailures ?? 0) === 0 && a.uploadedChunks.length === 0;
+}
+
 export type UploadErrorAction =
   | { kind: 'retry' }
   | { kind: 'resync' }

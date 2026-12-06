@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyUploadError, isLiveAttachment, isUploadable, referencedIds } from './attachmentRules';
+import { classifyUploadError, isNeverSent, isLiveAttachment, isUploadable, referencedIds } from './attachmentRules';
 
 // Quy tắc hàng đợi ảnh (design §5.6, §5.7, ticket TV3-06).
 
@@ -66,5 +66,21 @@ describe('classifyUploadError', () => {
     });
     expect(classifyUploadError(404, 'not_found', 0)).toMatchObject({ kind: 'failed' });
     expect(classifyUploadError(400, 'invalid_body', 0)).toMatchObject({ kind: 'failed' });
+  });
+});
+
+describe('isNeverSent', () => {
+  const fresh = { uploadState: 'pending', uploadedChunks: [] as number[] };
+
+  it('ảnh mới hoàn toàn thì được bỏ bước hỏi chunk', () => {
+    expect(isNeverSent(fresh)).toBe(true);
+    expect(isNeverSent({ ...fresh, attempts: 0, checksumFailures: 0 })).toBe(true);
+  });
+
+  it('ảnh bị bỏ dở (uploading), đã lỗi tạm thời, đã ghi nhận chunk hoặc từng sai hash thì vẫn hỏi server', () => {
+    expect(isNeverSent({ ...fresh, uploadState: 'uploading' })).toBe(false);
+    expect(isNeverSent({ ...fresh, attempts: 1 })).toBe(false);
+    expect(isNeverSent({ ...fresh, uploadedChunks: [0] })).toBe(false);
+    expect(isNeverSent({ ...fresh, checksumFailures: 1 })).toBe(false);
   });
 });
