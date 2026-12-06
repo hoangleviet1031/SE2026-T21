@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FieldDef } from '@field-survey/shared';
-import { fieldMode, formTone, latestForms } from './formDisplay';
+import { fieldMode, filterForms, formTone, homeForms, latestForms } from './formDisplay';
 
 const text: FieldDef = { id: 'ten', type: 'text', label: 'Tên' };
 const hidden: FieldDef = { ...text, hidden: true };
@@ -61,5 +61,40 @@ describe('formTone', () => {
 
   it('form không có trong danh sách thì màu 1', () => {
     expect(formTone(-1)).toBe(1);
+  });
+});
+
+describe('homeForms', () => {
+  const f = (id: string) => ({ id, title: id });
+  it('từ 2 form trở xuống thì hiện hết theo thứ tự cũ', () => {
+    expect(homeForms([f('a'), f('b')], [{ formId: 'b', updatedAt: '2026-01-02' }]).map((x) => x.form.id)).toEqual(['a', 'b']);
+  });
+  it('nhiều form: 2 form có phiếu sửa gần nhất, index giữ vị trí trong danh sách đầy đủ', () => {
+    const records = [
+      { formId: 'c', updatedAt: '2026-01-03' },
+      { formId: 'a', updatedAt: '2026-01-01' },
+      { formId: 'c', updatedAt: '2026-01-01' },
+      { formId: 'd', updatedAt: '2026-01-02' },
+    ];
+    const r = homeForms([f('a'), f('b'), f('c'), f('d')], records);
+    expect(r.map((x) => [x.form.id, x.index])).toEqual([['c', 2], ['d', 3]]);
+  });
+  it('chưa có phiếu nào thì lấy 2 form đầu theo thứ tự cũ', () => {
+    expect(homeForms([f('a'), f('b'), f('c')], []).map((x) => x.form.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('filterForms', () => {
+  const list = [
+    { form: { title: 'Khảo sát hộ gia đình' }, index: 0 },
+    { form: { title: 'Đất nông nghiệp' }, index: 1 },
+  ];
+  it('ô tìm trống thì giữ hết', () => {
+    expect(filterForms(list, '  ')).toHaveLength(2);
+  });
+  it('không phân biệt dấu và hoa thường, kể cả đ', () => {
+    expect(filterForms(list, 'HO GIA DINH').map((x) => x.index)).toEqual([0]);
+    expect(filterForms(list, 'dat nong').map((x) => x.index)).toEqual([1]);
+    expect(filterForms(list, 'zzz')).toEqual([]);
   });
 });

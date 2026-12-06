@@ -9,6 +9,11 @@ describe('currentNavId', () => {
     expect(currentNavId(['settings'], true)).toBe('settings');
   });
 
+  it('trang Tất cả biểu mẫu thuộc mục Phiếu; chưa có tổ chức thì mục Tổ chức', () => {
+    expect(currentNavId(['forms'], true)).toBe('home');
+    expect(currentNavId(['forms'], false)).toBe('orgs');
+  });
+
   it('điền phiếu, xung đột, builder không có menu', () => {
     expect(currentNavId(['fill', 'f1'], true)).toBeNull();
     expect(currentNavId(['fill', 'f1', 'r1'], true)).toBeNull();

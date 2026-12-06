@@ -17,7 +17,7 @@ import { SYNC_FAILURE_MESSAGE, type SyncFailure } from '../sync/syncFailureMessa
 import { navigate } from '../useHashRoute';
 import { RECORD_FILTERS, matchesFilter, needsAttention, type RecordFilter } from '../recordFilter';
 import { statusIcon } from '../statusIcon';
-import { formTone, latestForms } from '../formDisplay';
+import { HOME_FORM_LIMIT, formTone, homeForms, latestForms } from '../formDisplay';
 import { RECORD_PAGE_SIZE, editedAtFormatter, groupKey, groupRecordsByForm, pageGroups, recordTitle } from '../recordList';
 import { Icon } from '../components/Icon';
 import { listTypingBuffers } from '../db/typingBuffer';
@@ -94,7 +94,9 @@ function ProjectHome({ db }: { db: ProjectDb }) {
   // Vòng đồng bộ gần nhất lỗi (/me, forms, pull trả 5xx; lỗi lạ), design §8
   const syncFailure = useLiveQuery(() => getAccountValue<SyncFailure | null>('syncFailure', null), []);
   const serverFailing = warnings?.serverFailing || syncFailure === 'server';
-  const shownForms = latestForms(forms);
+  const allForms = latestForms(forms);
+  // Từ 3 biểu mẫu: chỉ 2 thẻ gần dùng nhất + "Xem tất cả" (ui.md màn hình 2); màu thẻ theo vị trí trong danh sách đầy đủ
+  const shownForms = homeForms(allForms, records);
   // Phiếu mới gõ dở chưa Lưu lần nào (design §4.8, tự lưu ở §4.1): app bị tắt rồi mở lại vẫn tìm được đường về
   // Chỉ tính khi đã đọc xong cả phiếu lẫn bộ đệm: phiếu chưa đọc xong thì bộ đệm của phiếu đã có sẽ lóe lên dải
   const typingBuffers = useLiveQuery(() => listTypingBuffers(db), [db]);
@@ -143,10 +145,10 @@ function ProjectHome({ db }: { db: ProjectDb }) {
         <div className="sec">
           <h2>Biểu mẫu</h2>
         </div>
-        {shownForms.length === 0 && <p>Chưa có biểu mẫu. Kết nối mạng một lần để tải về.</p>}
+        {allForms.length === 0 && <p>Chưa có biểu mẫu. Kết nối mạng một lần để tải về.</p>}
         {/* Thẻ màu xoay vòng theo thứ tự form, nút trong thẻ đậm cùng tông; trang điền phiếu dùng cùng màu */}
         <ul className="forms">
-          {shownForms.map((f, i) => (
+          {shownForms.map(({ form: f, index: i }) => (
             <li key={f.key} className={`fcard tone-${formTone(i)}`}>
               <div className="t" id={`form-title-${i}`}>
                 <span className="ft">
@@ -169,6 +171,11 @@ function ProjectHome({ db }: { db: ProjectDb }) {
             </li>
           ))}
         </ul>
+        {allForms.length > HOME_FORM_LIMIT && (
+          <a className="add-row" href="#/forms" data-testid="all-forms-link">
+            Xem tất cả ({allForms.length}) →
+          </a>
+        )}
         {canManage && (
           <a className="add-row" href="#/builder">
             + Biểu mẫu mới

@@ -28,3 +28,39 @@ export function latestForms<T extends { id: string; version: number }>(forms: re
 export function formTone(index: number): number {
   return index < 0 ? 1 : (index % 5) + 1;
 }
+
+/** Trang chủ chỉ hiện thẻ khi có tối đa chừng này biểu mẫu; nhiều hơn thì 2 thẻ đầu + "Xem tất cả" (ui.md màn hình 2). */
+export const HOME_FORM_LIMIT = 2;
+
+/**
+ * Các thẻ biểu mẫu hiện ở trang chủ. Ít biểu mẫu thì hiện hết theo thứ tự cũ; nhiều thì chọn
+ * `HOME_FORM_LIMIT` form có phiếu sửa gần nhất (form chưa có phiếu xếp sau, theo thứ tự cũ).
+ * `index` là vị trí trong danh sách đầy đủ: màu thẻ và màu nhóm phiếu bám theo nó nên không đổi khi thẻ đổi chỗ.
+ */
+export function homeForms<T extends { id: string }>(
+  forms: readonly T[],
+  records: readonly { formId: string; updatedAt: string }[],
+): { form: T; index: number }[] {
+  const all = forms.map((form, index) => ({ form, index }));
+  if (forms.length <= HOME_FORM_LIMIT) return all;
+  const lastEdit = new Map<string, string>();
+  for (const r of records) {
+    if ((lastEdit.get(r.formId) ?? '') < r.updatedAt) lastEdit.set(r.formId, r.updatedAt);
+  }
+  // Sort ổn định: hai form cùng mốc (hoặc đều chưa có phiếu) giữ thứ tự cũ
+  return all
+    .sort((a, b) => (lastEdit.get(b.form.id) ?? '').localeCompare(lastEdit.get(a.form.id) ?? ''))
+    .slice(0, HOME_FORM_LIMIT);
+}
+
+/** Bỏ dấu tiếng Việt và hạ chữ thường để tìm "ho gia dinh" ra "Khảo sát hộ gia đình". */
+function foldText(s: string): string {
+  // Hạ chữ thường trước: "Đ" hoa chỉ thành "đ" sau bước này, rồi mới đổi sang "d"
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+}
+
+/** Lọc biểu mẫu theo ô tìm ở trang "Tất cả biểu mẫu": khớp một phần tên, không phân biệt dấu và hoa thường. */
+export function filterForms<T extends { title: string }>(forms: readonly { form: T; index: number }[], query: string) {
+  const q = foldText(query.trim());
+  return q === '' ? [...forms] : forms.filter((x) => foldText(x.form.title).includes(q));
+}
