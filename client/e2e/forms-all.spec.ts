@@ -133,3 +133,33 @@ test('trang riêng dùng được khi ngoại tuyến (chỉ đọc IndexedDB)',
   await expect(page.getByTestId('all-forms').getByRole('listitem')).toHaveCount(3);
   await page.context().setOffline(false);
 });
+
+test('2 biểu mẫu: danh sách phiếu không có ô tìm tên và ô lọc biểu mẫu', async ({ page, request }) => {
+  const few = await seed(request, 2);
+  await openProject(page, 'lan', few.name);
+  await expect(page.getByTestId('record-group')).toHaveCount(1);
+  await expect(page.getByRole('searchbox', { name: 'Tìm tên phiếu' })).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Biểu mẫu' })).toHaveCount(0);
+});
+
+test('4 biểu mẫu: ô tìm tên và lọc theo biểu mẫu ở danh sách phiếu', async ({ page, request }) => {
+  const s = await seed(request, 4);
+  await openProject(page, 'lan', s.name);
+  await expect(page.getByTestId('record-group')).toHaveCount(2);
+
+  // Tìm không dấu, không phân biệt hoa thường: "phieu 4" chỉ ra phiếu của mẫu 4
+  const search = page.getByRole('searchbox', { name: 'Tìm tên phiếu' });
+  await search.fill('PHIEU 4');
+  await expect(page.getByTestId('record-title')).toHaveText(['Phiếu 4']);
+  await search.fill('khong co');
+  await expect(page.getByTestId('no-records')).toHaveText('Không có phiếu nào khớp.');
+
+  // Lọc theo biểu mẫu: chọn mẫu 2 thì chỉ còn phiếu của mẫu 2; ô tìm trống lại
+  await search.fill('');
+  await page.getByRole('combobox', { name: 'Biểu mẫu' }).selectOption({ label: s.title(2) });
+  await expect(page.getByTestId('record-group')).toHaveCount(1);
+  await expect(page.getByTestId('record-title')).toHaveText(['Phiếu 2']);
+  // Chọn mẫu 2 mà tìm "4" thì rỗng: hai bộ lọc cùng áp dụng
+  await search.fill('4');
+  await expect(page.getByTestId('no-records')).toHaveText('Không có phiếu nào khớp.');
+});

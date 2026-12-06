@@ -17,7 +17,7 @@ import { SYNC_FAILURE_MESSAGE, type SyncFailure } from '../sync/syncFailureMessa
 import { navigate } from '../useHashRoute';
 import { RECORD_FILTERS, matchesFilter, needsAttention, type RecordFilter } from '../recordFilter';
 import { statusIcon } from '../statusIcon';
-import { HOME_FORM_LIMIT, formTone, homeForms, latestForms } from '../formDisplay';
+import { HOME_FORM_LIMIT, formTone, homeForms, latestForms, matchesQuery } from '../formDisplay';
 import { RECORD_PAGE_SIZE, editedAtFormatter, groupKey, groupRecordsByForm, pageGroups, recordTitle } from '../recordList';
 import { Icon } from '../components/Icon';
 import { listTypingBuffers } from '../db/typingBuffer';
@@ -70,14 +70,25 @@ function ProjectHome({ db }: { db: ProjectDb }) {
       return { r, photos, state: displayState(r, photos) };
     });
   const attentionCount = rows.filter((x) => needsAttention(x.state.kind)).length;
-  const shown = rows.filter((x) => matchesFilter(x.state.kind, filter));
+  // Ô tìm tên và lọc theo biểu mẫu chỉ hiện từ 3 biểu mẫu (ui.md màn hình 2); ít hơn thì không lọc theo hai thứ này
+  const [query, setQuery] = useState('');
+  const [formFilter, setFormFilter] = useState('');
+  const manyForms = latestForms(forms).length > HOME_FORM_LIMIT;
+  const byForm = manyForms ? formFilter : '';
+  const byQuery = manyForms ? query : '';
+  const shown = rows.filter(
+    (x) =>
+      matchesFilter(x.state.kind, filter) &&
+      (byForm === '' || x.r.formId === byForm) &&
+      matchesQuery(recordTitle(x.r, forms), byQuery),
+  );
   // Nhóm theo form sau khi lọc: số trong ngoặc là số phiếu khớp bộ lọc, form không còn phiếu khớp thì ẩn
   const groups = groupRecordsByForm(shown, forms);
   // Mỗi nhóm chỉ vẽ một trang, bấm "Xem thêm phiếu" thì thêm (tech-debt N33): vẽ hết 2.000 dòng một lần
   // làm máy yếu chờ quá 1 s mỗi lần về trang chủ (design §11.2). Số trang đang mở gắn với dự án và bộ lọc
   // đang chọn: đổi một trong hai thì bỏ số trang đã mở ngay lúc render (không đợi effect), nên quay lại
   // bộ lọc cũ cũng về trang đầu.
-  const listKey = `${db.name}|${filter}`;
+  const listKey = `${db.name}|${filter}|${byForm}|${byQuery}`;
   const [opened, setOpened] = useState<{ key: string; limits: ReadonlyMap<string, number> }>({
     key: listKey,
     limits: NO_LIMITS,
@@ -210,6 +221,25 @@ function ProjectHome({ db }: { db: ProjectDb }) {
             ))}
           </div>
         )}
+        {rows.length > 0 && manyForms && (
+          <div className="record-search">
+            <input
+              type="search"
+              aria-label="Tìm tên phiếu"
+              placeholder="Tìm tên…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <select aria-label="Biểu mẫu" value={formFilter} onChange={(e) => setFormFilter(e.target.value)}>
+              <option value="">Biểu mẫu: Tất cả</option>
+              {latestForms(forms).map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         {rows.length === 0 && (
           <p className="empty" data-testid="records-empty">
             <Icon name="form" />
@@ -219,7 +249,7 @@ function ProjectHome({ db }: { db: ProjectDb }) {
         {rows.length > 0 && groups.length === 0 && (
           <p className="empty" data-testid="no-records">
             <Icon name="inbox" />
-            Không có phiếu nào ở trạng thái này.
+            {byForm !== '' || byQuery.trim() !== '' ? 'Không có phiếu nào khớp.' : 'Không có phiếu nào ở trạng thái này.'}
           </p>
         )}
         {groups.length > 0 && (

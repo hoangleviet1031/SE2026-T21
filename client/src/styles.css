@@ -311,6 +311,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-o
 .attn { min-height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: var(--r-pill); box-shadow: none; background: var(--red-soft); color: var(--red);
         font-weight: 700; font-size: 15px; gap: 6px; }
 .attn svg.icon { width: 18px; height: 18px; }
+.record-search { display: flex; gap: 8px; margin: 0 0 12px; }
+.record-search input { flex: 1 1 0; min-width: 0; }
+.record-search select { flex: 0 0 40%; min-width: 0; }
 /* Bộ lọc: viên thuốc trắng, cái đang chọn tô vàng + dấu tích; radio thật vẫn ở đó cho bàn phím và trình đọc màn hình */
 .record-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .record-filters label { position: relative; display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 15px; border: 1px solid var(--edge);
