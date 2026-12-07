@@ -412,9 +412,17 @@ export class ExportError extends Error {
 }
 
 /** Tải file xuất của một form; cần mạng (màn hình xuất là màn hình bắt buộc online, CLAUDE.md bất biến 7). */
-export async function downloadExport(projectId: string, formId: string, format: ExportFormat): Promise<Blob> {
+export async function downloadExport(
+  projectId: string,
+  formId: string,
+  format: ExportFormat,
+  range: { from?: string; to?: string } = {},
+): Promise<Blob> {
+  const query = new URLSearchParams({ format });
+  if (range.from) query.set('from', range.from);
+  if (range.to) query.set('to', range.to);
   const res = await request(
-    `${projectPath(projectId)}/export/${encodeURIComponent(formId)}?format=${format}`,
+    `${projectPath(projectId)}/export/${encodeURIComponent(formId)}?${query.toString()}`,
     {},
     projectId,
   );

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { buildExportRange } from '../exportRange';
 import { downloadBlob } from '../download';
 import { BusyNote } from './BusyNote';
 import { Icon } from './Icon';
@@ -32,6 +33,10 @@ export function ExportButtons({
   const [busy, setBusy] = useState<ExportFormat | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  // Khoảng ngày lọc theo lần sửa cuối (design §4.6); trống là xuất tất cả
+  const [fromDay, setFromDay] = useState('');
+  const [toDay, setToDay] = useState('');
+  const uid = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   // Mất mạng khi đang mở thì nút khoá, hai lựa chọn cũng phải biến mất
@@ -53,11 +58,17 @@ export function ExportButtons({
   }, [shown]);
 
   const run = async (format: ExportFormat) => {
+    const built = buildExportRange(fromDay, toDay);
+    if ('error' in built) {
+      // Giữ menu mở để người dùng sửa ngày ngay
+      setError(built.error);
+      return;
+    }
     setOpen(false);
     setBusy(format);
     setError(null);
     try {
-      downloadBlob(`${formId}.${format}`, await downloadExport(projectId, formId, format));
+      downloadBlob(`${formId}.${format}`, await downloadExport(projectId, formId, format, built.range));
     } catch (e) {
       const failure = apiFailure(e);
       if (failure) setError(apiFailureText(failure, 'Không kết nối được máy chủ, thử lại sau'));
@@ -102,6 +113,12 @@ export function ExportButtons({
                 {label}
               </button>
             ))}
+            <div className="export-range">
+              <label htmlFor={`${uid}-from`}>Từ ngày</label>
+              <input id={`${uid}-from`} type="date" value={fromDay} max={toDay || undefined} onChange={(e) => setFromDay(e.target.value)} />
+              <label htmlFor={`${uid}-to`}>Đến ngày</label>
+              <input id={`${uid}-to`} type="date" value={toDay} min={fromDay || undefined} onChange={(e) => setToDay(e.target.value)} />
+            </div>
           </div>
         )}
       </span>
