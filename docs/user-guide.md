@@ -224,12 +224,15 @@ Cuối màn hình Thành viên, khối **Tổ chức**:
 
 ### 2.4 Xuất dữ liệu
 
-<img src="images/user-guide/14-xuat.png" alt="Nút Xuất mở hai lựa chọn CSV và JSON" width="260">
+<img src="images/user-guide/14-xuat.png" alt="Nút Xuất mở các lựa chọn xuất file" width="260">
 
 Ở thẻ biểu mẫu, bấm **Xuất** rồi chọn:
 
 - **Xuất CSV:** mở bằng Excel (đúng tiếng Việt). Mỗi phiếu một dòng, mỗi trường một cột; vị trí tách thành ba cột vĩ độ, kinh độ, độ chính xác; ảnh là đường dẫn (phải đăng nhập mới mở được). Phiếu tạo bằng các phiên bản biểu mẫu khác nhau nằm chung một file.
 - **Xuất JSON:** đủ dữ liệu và mọi phiên bản biểu mẫu, dùng để lưu trữ hoặc xử lý bằng phần mềm.
+- **Xuất GeoJSON:** mỗi phiếu có vị trí là một điểm trên bản đồ, mở được bằng QGIS hoặc geojson.io. Phiếu không có vị trí không có trong file.
+
+Dưới ba lựa chọn có hai ô **Từ ngày** và **Đến ngày**: chọn thì file chỉ gồm phiếu **sửa lần cuối** trong khoảng đó (gồm cả ngày kết thúc, theo giờ máy bạn); để trống là xuất tất cả. Ngày bắt đầu sau ngày kết thúc thì app báo lỗi và không tải file. Hai ô ngày áp dụng cho cả ba lựa chọn.
 
 File chỉ gồm phiếu **đã lên máy chủ**; phiếu còn trên điện thoại điều tra viên chưa có trong file. Không có mạng thì nút Xuất khoá.
 

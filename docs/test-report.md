@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử
 
-- **Phiên bản:** 0.4.8 (2026-12-06)
+- **Phiên bản:** 0.4.9 (2026-12-07)
 - **Người viết:** Đại (TV3, Quality owner), ticket [TV3-11](plan/tv3-conflict-media-test.md)
 - **Bản được kiểm:** `main` ở commit `7c134b2` (sau PR #173), CI xanh ngày 2026-12-06 (số test lấy từ log lần chạy đó)
 - **Liên quan:** ma trận ca ở [design.md §10.1](design.md#101-ma-trận-e2e-bắt-buộc), ca cách ly ở [ADR 0002](adr/0002-multi-tenancy.md#kiểm-chứng), chỉ tiêu ở [§11.2](design.md#112-chỉ-tiêu), story ở [requirements.md](requirements.md), nợ ở [tech-debt.md](tech-debt.md)
@@ -12,7 +12,7 @@ File này trả lời: hệ thống đã được kiểm chứng tới đâu, b�
 | Hạng mục | Kết quả |
 |---|---|
 | Ca bắt buộc trong ma trận (§10.1 + T1–T10) | **64/64 đạt**, A4 bỏ theo ADR 0003 (thay bằng A7) |
-| Test tự động | 1.130 unit và integration (shared 146, server 460, client 524), 352 E2E trong 53 file, không ca nào `skip` |
+| Test tự động | 1.154 unit và integration (shared 146, server 472, client 536), 361 E2E trong 54 file, không ca nào `skip` |
 | CI (2026-10-07 → 2026-12-06) | 543 lần chạy: 405 xanh, 136 bị huỷ vì có push mới hơn, **2 đỏ** (trên nhánh PR, §5); trung vị 3,8 phút |
 | Kịch bản chất lượng §11.4 | **5/5 đạt**; QS4 mở app offline tới khi nhập được 1,1 s ở CPU ×4 (mục tiêu ≤ 3 s, §6) |
 | Chỉ tiêu hiệu năng §11.2 | 9/10 có số đo: 9 đạt (mở app offline 1,1 s; lưu phiếu 33 ms; pull 5.000 phiếu 2,3 s; danh sách 2.000 phiếu 211 ms, cuộn p95 33 ms; đổi dự án 246 ms; ảnh ≤ 600 KB; dung lượng khoảng 142 MB; 50 ảnh 3G 169 s sau N36; 100 phiếu Slow 3G 71 s sau N35, theo chỉ tiêu nới ≤ 90 s), không còn chỉ tiêu nào không đạt; 1 chỉ là thiết kế. Máy yếu (CPU ×4): sau N33 danh sách và đổi dự án 2.000 phiếu đã dưới 1 s; cuộn khi bung đủ 2.000 dòng vượt ngưỡng (§6) |
@@ -201,14 +201,14 @@ Thời gian dài dần theo số E2E (118 → 352 ca): trung vị 1,9 phút ở 
 
 Chỉ 2 lần đỏ trong 543 lần: mỗi người chạy `typecheck`, `npm test` và E2E liên quan trên máy trước khi push (quy trình "Khi xong một ticket" trong CLAUDE.md, `/self-check`), nên CI đóng vai lưới an toàn cuối thay vì nơi phát hiện lỗi chính. Mặt trái: số liệu CI không cho thấy bao nhiêu lỗi đã được test bắt ở máy dev.
 
-Số test trên `main` ở commit `7c134b2` (log CI ngày 2026-12-06):
+Số test trên `main` ở commit `62c3522` (chạy local `npm test` và `playwright test --list` ngày 2026-12-07, CI xanh):
 
 | Workspace | File | Test | Thời gian |
 |---|---|---|---|
 | `shared` (unit) | 6 | 146 | chưa đo lại |
-| `server` (integration, một ít unit) | 30 | 460 | chưa đo lại |
-| `client` (unit) | 45 | 524 | chưa đo lại |
-| `client/e2e` (E2E) | 53 | 352 | 5,7 phút trên CI (chưa tính build) |
+| `server` (integration, một ít unit) | 31 | 472 | chưa đo lại |
+| `client` (unit) | 46 | 536 | chưa đo lại |
+| `client/e2e` (E2E) | 54 | 361 | 5,7 phút trên CI (chưa tính build) |
 
 ## 6. Hiệu năng
 
@@ -330,3 +330,5 @@ Nợ thấp còn lại không ảnh hưởng ca kiểm: N24 (địa chỉ cũ c�
 | 0.4.6 | 2026-12-06 | §1, §6: N36 trả xong, đo lại 50 ảnh 3G ở lượt A: 168,9 s, đạt ≤ 180 s (trước 197,8 s); chỉ còn 100 phiếu Slow 3G (N35) không đạt. Lượt B chưa đo lại |
 | 0.4.7 | 2026-12-06 | §1, §6: N35 trả xong (gửi song song 3 phiếu), đo lại 100 phiếu Slow 3G ở lượt A: 71,2 s (trước 207,7 s); chỉ tiêu nới từ ≤ 10 s thành ≤ 90 s theo design 0.5.101, đạt. Lượt B chưa đo lại |
 | 0.4.8 | 2026-12-06 | Prompt 9: §1, §3, §5 chạy lại số theo `main` ở `7c134b2` (CI xanh): 1.130 unit và integration, 352 E2E trong 53 file (trước đó 682 và 118 ở `5db0c36`); số liệu CI tới 2026-12-06 (543 lần chạy, 2 đỏ trên nhánh PR); §8.1, §8.2 bỏ các nợ đã trả (N1, N9, N15, N29, N30, N33), §8.2 dòng hiệu năng theo §6; chưa kiểm thêm gì mới, vẫn chưa thử điện thoại thật (§7) |
+| 0.4.9 | 2026-12-07 | Số test theo `main` ở `62c3522` (sau xuất GeoJSON #177 và xuất theo khoảng ngày #178): 1.154 unit và integration, 361 E2E trong 54 file; chỉ cập nhật số, không chạy thêm gì mới, vẫn chưa thử điện thoại thật (§7). `user-guide.md` §2.4 thêm Xuất GeoJSON và hai ô ngày (ảnh `14-xuat.png` vẫn là bản cũ hai lựa chọn) |
+
