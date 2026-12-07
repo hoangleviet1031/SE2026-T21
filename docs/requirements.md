@@ -1,6 +1,6 @@
 # Yêu cầu: user story, tiêu chí chấp nhận và truy vết
 
-- **Phiên bản:** 0.41 (2026-12-06)
+- **Phiên bản:** 0.42 (2026-12-07)
 - **Liên quan:** vấn đề, kết quả mong muốn và phạm vi ở [design.md §1](design.md#1-mục-tiêu-và-phạm-vi); người dùng, mâu thuẫn và kịch bản ở [§2](design.md#2-người-dùng-và-kịch-bản-chính); kịch bản chất lượng ở [§11.4](design.md#114-kịch-bản-chất-lượng); mã test ở [§10.1](design.md#101-ma-trận-e2e-bắt-buộc) và [ADR 0002](adr/0002-multi-tenancy.md#kiểm-chứng).
 
 File này nối **vấn đề → kết quả → story → tiêu chí → test → ticket/PR**, để mỗi người trả lời được "yêu cầu này vì sao có và repo chứng minh nó ở đâu" (Lecture 03). Spec chi tiết vẫn ở design.md; ở đây chỉ ghi hành vi người dùng thấy được.
@@ -114,6 +114,7 @@ Story viết **sau** khi phần lớn đã có code, để truy vết lại nh�
 - **Given** ô chữ bắt đầu bằng `=`, `+`, `-`, `@`, **when** xuất CSV, **then** ô được thêm tiền tố để Excel không chạy công thức.
 - **Given** tôi là điều tra viên, **when** gọi xuất, **then** `403 forbidden`.
 - **Given** tôi là supervisor hoặc Owner, **when** xuất JSON một form, **then** file có `forms` (mọi phiên bản form đã dùng) và `records` của form đó.
+- (Could) **Given** form có trường vị trí, **when** tôi xuất GeoJSON, **then** file `.geojson` có mỗi phiếu chưa xoá có toạ độ hợp lệ là một điểm `[kinh độ, vĩ độ]` kèm các cột như CSV; phiếu không có toạ độ không có trong file.
 
 ### US-09 · Một người, nhiều tổ chức, không lẫn dữ liệu · Must
 
@@ -258,6 +259,7 @@ Mỗi dòng: tiêu chí (theo thứ tự gạch đầu dòng trong story) → te
 | US-08 | Chống CSV injection | `server/test/csv.test.ts` | TV3-09 (#48) |
 | US-08 | Điều tra viên xuất → `403` | A3 `export.test.ts` | TV3-09 (#48) |
 | US-08 | Xuất JSON có `forms` và `records` | `export.spec.ts` (ca "Xuất JSON"); `server/test/export.test.ts` (describe `JSON`) | TV3-09 (#48) |
+| US-08 | (Could) Xuất GeoJSON: mỗi phiếu có vị trí là một Point, phiếu không có vị trí bị bỏ, điều tra viên `403` | `export.spec.ts` (ca "Xuất GeoJSON"); `server/test/export.test.ts` (describe `GeoJSON`); unit `exportGeoJson.test.ts` | không ticket (Dương duyệt 2026-12-07) |
 | US-09 | Đổi tổ chức offline ≤ 1 s, không lẫn | T6, T10 `projects.spec.ts`; `project-switcher.spec.ts` | TV1-06 (#23), TV1-11 (#43) |
 | US-09 | Người ngoài không gọi được route nào | T1–T5 `server/test/isolation.test.ts` | TV3-04 (#29) |
 | US-09 | Bị rút còn phiếu chưa gửi | T7, T8, T9 `membership.spec.ts` | TV2-07 (#14), TV1-06 (#23) |

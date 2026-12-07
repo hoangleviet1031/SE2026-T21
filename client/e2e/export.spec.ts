@@ -56,11 +56,25 @@ test('supervisor bấm "Xuất JSON": file có forms và records', async ({ page
   expect(Array.isArray(body.records)).toBe(true);
 });
 
+test('supervisor bấm "Xuất GeoJSON": file .geojson là FeatureCollection', async ({ page }) => {
+  await loginSupervisorYte(page);
+  await formRow(page).getByRole('button', { name: 'Xuất', exact: true }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    formRow(page).getByRole('button', { name: 'Xuất GeoJSON' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('household-survey.geojson');
+  const body = JSON.parse(readFileSync(await download.path(), 'utf8')) as { type: string; features: unknown[] };
+  expect(body.type).toBe('FeatureCollection');
+  expect(Array.isArray(body.features)).toBe(true);
+});
+
 test('surveyor không thấy nút Xuất', async ({ page }) => {
   await login(page, 'minh');
   await expect(formRow(page).getByRole('button', { name: 'Tạo phiếu mới' })).toBeVisible();
   await expect(formRow(page).getByRole('button', { name: 'Xuất CSV' })).toHaveCount(0);
   await expect(formRow(page).getByRole('button', { name: 'Xuất JSON' })).toHaveCount(0);
+  await expect(formRow(page).getByRole('button', { name: 'Xuất GeoJSON' })).toHaveCount(0);
   await expect(formRow(page).getByRole('button', { name: 'Xuất', exact: true })).toHaveCount(0);
 });
 

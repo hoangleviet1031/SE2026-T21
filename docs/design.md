@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.103 (2026-12-06)
+- **Phiên bản:** 0.5.104 (2026-12-07)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -137,6 +137,7 @@
 | 0.5.101 | 2026-12-06 | §5.1 (N35): push gửi song song tối đa 3 phiếu, op trong cùng một phiếu vẫn tuần tự theo `seq`; §11.2: đồng bộ 100 phiếu Slow 3G đo 71,2 s (trước 207,7 s), chỉ tiêu nới từ ≤ 10 s thành ≤ 90 s (Dương duyệt 2026-12-06; đạt 10 s phải gửi theo lô, đổi API §7, ngoài MVP). API, ADR, `threeWayMerge` giữ nguyên |
 | 0.5.102 | 2026-12-06 | Trang chủ nhiều biểu mẫu (Could, ngoài MVP, cắt được, Dương duyệt 2026-12-06, không ticket): §1 thêm dòng MoSCoW; §4.8 mục "Nhiều biểu mẫu": từ 3 biểu mẫu trang chủ chỉ hiện 2 thẻ có phiếu sửa gần nhất kèm "Xem tất cả (N) →" mở `#/forms` (dòng gọn, ô tìm không phân biệt dấu, "⋯" cho Sửa form và Xuất chỉ với giám sát viên và Owner). Chỉ client, đọc IndexedDB; không đổi API, mã lỗi, schema. Chữ mới trong ui.md màn hình 2b |
 | 0.5.103 | 2026-12-06 | Ô tìm tên phiếu và lọc theo biểu mẫu ở trang chủ (Could, ngoài MVP, cắt được, Dương duyệt nháp 2026-12-06, không ticket): §4.8 "Bộ lọc" có code phần ô tìm và lọc theo biểu mẫu khi dự án có từ 3 biểu mẫu; lọc theo người tạo vẫn chưa. Chỉ client, đọc IndexedDB; không đổi API, mã lỗi, schema. Chữ mới trong ui.md màn hình 2 |
+| 0.5.104 | 2026-12-07 | Xuất GeoJSON (Could, ngoài MVP, cắt được, Dương duyệt 2026-12-07, không ticket): §4.6 và §7 thêm `format=geojson` (mỗi phiếu có `gps` hợp lệ là một Point `[lng, lat]`, phiếu không có toạ độ bị bỏ; `properties` như CSV); §1 thêm dòng MoSCoW; nút [Xuất ▾] thêm lựa chọn "Xuất GeoJSON". Không đổi schema, không thêm mã lỗi (giá trị `format` lạ vẫn `400 invalid_body`). Chữ mới trong ui.md màn hình 2 |
 
 ## Mục lục
 
@@ -209,6 +210,7 @@ Mức theo MoSCoW: **Must** thiếu thì không đạt tiêu chí thành công d
 | Lịch sử sửa của phiếu (§4.1) | Nút ở màn hình 4 hiện phiếu đã sửa những lần nào: ai sửa, lúc nào, trường nào đổi. Cần mạng (đọc lịch sử trên server). | Could (Dương duyệt 2026-11-13, ngoài MVP, cắt được) |
 | Tóm tắt thay đổi khi lưu form (§4.1) | Sửa form đã có rồi bấm "Lưu bản mới" ở màn hình 5 thì hộp hỏi lại nêu bản mới khác bản đang dùng thế nào. | Could (Dương duyệt 2026-11-10, ngoài MVP, cắt được) |
 | Mẫu form có sẵn (§4.1) | Ở "Biểu mẫu mới" màn hình 5 chọn một mẫu đóng gói trong app để bắt đầu thay vì form trống, sửa tiếp rồi Lưu bản mới như thường. | Could (Dương duyệt 2026-11-13, ngoài MVP, cắt được) |
+| Xuất GeoJSON (§4.6) | Ngoài CSV và JSON, giám sát viên và Owner xuất mỗi phiếu có vị trí thành một điểm trong file `.geojson` để mở bằng QGIS hay geojson.io. | Could (Dương duyệt 2026-12-07, ngoài MVP, cắt được) |
 | Trang chủ nhiều biểu mẫu (§4.8) | Từ 3 biểu mẫu trang chủ chỉ hiện 2 thẻ gần dùng nhất và "Xem tất cả (N)" mở trang liệt kê gọn có ô tìm; ít hơn thì như cũ. | Could (Dương duyệt 2026-12-06, ngoài MVP, cắt được) |
 | Giao diện tối (ui.md "Hệ thống thiết kế", màn hình 8) | Mặc định theo máy: máy đặt chế độ tối thì app và trang quản trị tự dùng bảng màu tối, chữ vẫn đạt tương phản §11.3. Màn hình 8 chọn được Theo máy / Sáng / Tối, nhớ trên máy (2026-11-19). | Could (Dương duyệt 2026-11-16, chọn tay 2026-11-19; ngoài MVP, cắt được) |
 | Vận hành staging (§12, [deploy.md](deploy.md)) | Sao lưu hằng ngày CSDL và ảnh; quay lại bản trước có diễn tập. | Must (sao lưu hằng ngày, TV3-13); Should (quay lại bản trước, TV1-19) |
@@ -588,13 +590,14 @@ Khi sync engine nhận `409` và merge còn xung đột trường hoặc xung đ
 
 ### 4.6 Export
 
-`GET /api/projects/:projectId/export/:formId?format=csv|json&includeDeleted=0` (chỉ `supervisor` của dự án; `owner` cũng gọi được vì `requireMember('supervisor')` xét theo thứ hạng)
+`GET /api/projects/:projectId/export/:formId?format=csv|json|geojson&includeDeleted=0` (chỉ `supervisor` của dự án; `owner` cũng gọi được vì `requireMember('supervisor')` xét theo thứ hạng)
 
 - **CSV:** cột cố định `id, version, updatedAt, updatedBy, updatedByName, formVersion, deleted` (`updatedBy` là `userId`, `updatedByName` là tên để người đọc Excel dễ hiểu; rỗng nếu server không có tên) rồi một cột mỗi trường của phiên bản form mới nhất, theo thứ tự trong form (kể cả trường `hidden`; trường chỉ có ở phiên bản cũ thêm vào cuối). Multiselect nối bằng `"; "`, gps tách `<field>_lat`, `<field>_lng`, `<field>_accuracy`, photo là các URL tuyệt đối nối bằng `"; "` (gốc lấy từ `PUBLIC_BASE_URL`). Mở đầu bằng BOM UTF-8 để Excel đọc đúng tiếng Việt. Escape theo RFC 4180. Ô **chữ** bắt đầu bằng `= + - @` (thêm tab, CR theo OWASP) được thêm tiền tố `'` để tránh CSV injection; giá trị của trường số giữ nguyên (kể cả số âm) để Excel còn tính được. Dòng kết thúc CRLF.
 - **JSON:** `{ forms: FormSchema[], records: ServerRecord[] }`, gồm mọi phiên bản form đã dùng.
+- **GeoJSON** (Could, ngoài MVP, cắt được, Dương duyệt 2026-12-07; `server/src/lib/exportGeoJson.ts`): `format=geojson` trả `FeatureCollection` (`application/geo+json`, file `<formId>.geojson`) để mở thẳng bằng QGIS hay geojson.io. Mỗi phiếu có toạ độ là một `Feature` kiểu `Point`, toạ độ `[lng, lat]` theo RFC 7946; lấy từ trường `gps` đầu tiên (theo thứ tự form) có `lat` trong [-90, 90] và `lng` trong [-180, 180]; phiếu không có toạ độ hợp lệ thì **không có mặt** (Feature cần hình học). `properties` là cột như CSV (cố định + trường, ảnh là URL tuyệt đối nối bằng `"; "`) trừ `<field>_lat`, `<field>_lng` của trường đã làm hình học; `<field>_accuracy` giữ. Cùng quyền, cùng lọc dự án và `includeDeleted` như CSV; không thêm mã lỗi.
 - **Kèm ảnh:** ngoài phạm vi MVP (ADR 0002 cắt); nếu làm sau thì `format=zip` trả `data.csv` và thư mục `photos/<recordId>/<attachmentId>.jpg`, stream bằng `archiver`.
-- Client có nút [Xuất ▾] trong thẻ mỗi form ở trang chủ, bấm vào hiện hai lựa chọn "Xuất CSV" và "Xuất JSON" (TV1-12 b2; trước đó là hai nút riêng; mất mạng lúc đang mở thì đóng hẳn, có mạng lại không tự mở); chỉ supervisor và owner thấy; cần mạng (offline thì nút khoá kèm "Cần kết nối mạng để xuất").
-- **Có code (TV3-09):** `server/src/lib/csv.ts`, `server/src/lib/exportTable.ts` (hàm thuần), `server/src/routes/export.ts`. Không truyền `format` thì `csv`; giá trị khác `csv`/`json` → `400 invalid_body`; form không có trong dự án → `404 not_found`. URL ảnh trong CSV là API ảnh nên **cần đăng nhập** mới mở được (không có token thì `401`); bấm từ Excel không xem được ảnh.
+- Client có nút [Xuất ▾] trong thẻ mỗi form ở trang chủ, bấm vào hiện ba lựa chọn "Xuất CSV", "Xuất JSON" và "Xuất GeoJSON" (TV1-12 b2; trước đó là hai nút riêng; mất mạng lúc đang mở thì đóng hẳn, có mạng lại không tự mở); chỉ supervisor và owner thấy; cần mạng (offline thì nút khoá kèm "Cần kết nối mạng để xuất").
+- **Có code (TV3-09):** `server/src/lib/csv.ts`, `server/src/lib/exportTable.ts` (hàm thuần), `server/src/routes/export.ts`. Không truyền `format` thì `csv`; giá trị khác `csv`/`json`/`geojson` → `400 invalid_body`; form không có trong dự án → `404 not_found`. URL ảnh trong CSV là API ảnh nên **cần đăng nhập** mới mở được (không có token thì `401`); bấm từ Excel không xem được ảnh.
 
 **Tiêu chí chấp nhận**
 - File CSV mở bằng Excel không lỗi font tiếng Việt; số dòng bằng số phiếu chưa xoá của dự án.
@@ -996,7 +999,7 @@ Base `/api`, JSON. Mọi request trừ `/health` cần `Authorization: Bearer <t
 | PUT | `P/attachments/:id/chunks/:i` | Upload một chunk (`application/octet-stream`, ≤ 256 KB, `i` < 40). Chunk mới `201`, đã có `200` không ghi lại | thành viên | Có |
 | POST | `P/attachments/:id/complete` | `{ recordId, totalChunks, mimeType, sha256 }` → ghép, kiểm SHA-256 và magic bytes, `201 { id, recordId, mimeType, size, sha256 }`; gọi lại cùng hash `200` | thành viên (phiếu trong phạm vi) | Có |
 | GET | `P/attachments/:id` | Tải ảnh; client gọi khi mở phiếu mà máy chưa có blob (§5.6) | thành viên (trong phạm vi) | Có |
-| GET | `P/export/:formId?format=csv\|json&includeDeleted=` | Xuất CSV/JSON (§4.6) | supervisor, owner | Có |
+| GET | `P/export/:formId?format=csv\|json\|geojson&includeDeleted=` | Xuất CSV/JSON/GeoJSON (§4.6) | supervisor, owner | Có |
 
 **PUT /api/projects/:projectId/records/:id**
 

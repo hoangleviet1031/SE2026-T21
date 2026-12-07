@@ -14,6 +14,7 @@ import { useOnline } from '../useOnline';
 const FORMATS: { format: ExportFormat; label: string }[] = [
   { format: 'csv', label: 'Xuất CSV' },
   { format: 'json', label: 'Xuất JSON' },
+  { format: 'geojson', label: 'Xuất GeoJSON' },
 ];
 
 export function ExportButtons({

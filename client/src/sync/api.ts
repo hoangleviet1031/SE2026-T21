@@ -402,7 +402,7 @@ export async function fetchAttachmentFile(projectId: string, id: string): Promis
 }
 
 /** Định dạng xuất của `GET P/export/:formId` (design §4.6). */
-export type ExportFormat = 'csv' | 'json';
+export type ExportFormat = 'csv' | 'json' | 'geojson';
 
 /** Server từ chối xuất (vd. 403 forbidden khi vai trò không đủ), `code` là mã lỗi §7.1. */
 export class ExportError extends Error {
