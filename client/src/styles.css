@@ -306,6 +306,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-o
                border: 1px solid var(--edge); border-radius: 12px; box-shadow: 0 10px 24px rgba(31, 30, 27, .14); }
 .export-menu button { justify-content: flex-start; border: 0; box-shadow: none; background: none; border-radius: 8px; padding: 0 12px; }
 .export-menu button:hover { background: var(--sunken); }
+.export-range { display: grid; gap: 4px; padding: 8px 12px 6px; margin-top: 4px; border-top: 1px solid var(--edge); font-size: 14px; color: var(--muted); }
+.export-range input { min-height: 44px; }
 .export-note { font-size: 14px; color: var(--muted); }
 .export .field-error { flex-basis: 100%; }
 .attn { min-height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: var(--r-pill); box-shadow: none; background: var(--red-soft); color: var(--red);

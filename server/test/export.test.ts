@@ -187,6 +187,55 @@ describe('GeoJSON', () => {
   });
 });
 
+describe('khoảng thời gian from/to (design §4.6)', () => {
+  const ids = async (query: string, format = 'json') => {
+    const res = await call('GET', exportUrl(`?format=${format}${query}`), t.tokens.lan);
+    expect(res.status).toBe(200);
+    return ((await res.json()) as { records: { id: string }[] }).records.map((r) => r.id);
+  };
+  const enc = encodeURIComponent;
+
+  it('from gồm đúng thời điểm sửa cuối, to không gồm; không truyền thì lấy hết', async () => {
+    const all = (await (await call('GET', exportUrl('?format=json'), t.tokens.lan)).json()) as {
+      records: { id: string; updatedAt: string }[];
+    };
+    const at = all.records.find((r) => r.id === r1)?.updatedAt;
+    expect(at).toBeDefined();
+    expect(await ids(`&from=${enc(at ?? '')}`)).toContain(r1);
+    expect(await ids(`&to=${enc(at ?? '')}`)).not.toContain(r1);
+    expect(await ids('&from=2000-01-01T00:00:00Z&to=2100-01-01T00:00:00Z')).toEqual([r1, r2]);
+    expect(await ids('&from=2100-01-01T00:00:00Z')).toEqual([]);
+    expect(await ids('&to=2000-01-01T00:00:00Z')).toEqual([]);
+  });
+
+  it('múi giờ khác UTC được đổi về UTC trước khi so', async () => {
+    // 2100-01-01T07:00+07:00 = 2100-01-01T00:00Z: mọi phiếu đều trước mốc này
+    expect(await ids(`&to=${enc('2100-01-01T07:00:00+07:00')}`)).toEqual([r1, r2]);
+  });
+
+  it('áp dụng cho cả CSV và GeoJSON; includeDeleted vẫn đi cùng', async () => {
+    const csv = await csvText(await call('GET', exportUrl('?format=csv&from=2100-01-01T00:00:00Z'), t.tokens.lan));
+    expect(parseCsv(csv)).toHaveLength(1); // chỉ còn dòng tiêu đề
+    const geo = (await (await call('GET', exportUrl('?format=geojson&to=2000-01-01T00:00:00Z'), t.tokens.lan)).json()) as {
+      features: unknown[];
+    };
+    expect(geo.features).toEqual([]);
+    expect(await ids('&includeDeleted=1&from=2000-01-01T00:00:00Z')).toContain(r3);
+  });
+
+  it('giá trị không phải thời điểm ISO đầy đủ thì 400 invalid_body', async () => {
+    for (const bad of ['from=hom-qua', 'to=2026-12-01', 'from=2026-13-45T00:00:00Z', 'from=1700000000']) {
+      const res = await call('GET', exportUrl(`?format=json&${bad}`), t.tokens.lan);
+      expect(res.status, bad).toBe(400);
+      expect(await res.json()).toEqual({ error: 'invalid_body' });
+    }
+  });
+
+  it('surveyor vẫn 403, dự án khác không thấy phiếu', async () => {
+    expect((await call('GET', exportUrl('?from=2000-01-01T00:00:00Z'), t.tokens.minh)).status).toBe(403);
+  });
+});
+
 describe('quyền và lỗi (A3, design §7.1)', () => {
   it('surveyor nhận 403 forbidden; supervisor và owner xuất được', async () => {
     const asMinh = await call('GET', exportUrl(), t.tokens.minh);

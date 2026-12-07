@@ -69,6 +69,21 @@ test('supervisor bấm "Xuất GeoJSON": file .geojson là FeatureCollection', a
   expect(Array.isArray(body.features)).toBe(true);
 });
 
+test('chọn khoảng ngày: ngày bắt đầu sau ngày kết thúc thì báo, không tải; khoảng tương lai thì file không có phiếu', async ({ page }) => {
+  await loginSupervisorYte(page);
+  const row = formRow(page);
+  await row.getByRole('button', { name: 'Xuất', exact: true }).click();
+  await row.getByLabel('Từ ngày').fill('2099-01-10');
+  await row.getByLabel('Đến ngày').fill('2099-01-05');
+  await row.getByRole('button', { name: 'Xuất CSV' }).click();
+  await expect(row.getByRole('alert')).toHaveText('⚠ Ngày bắt đầu phải trước hoặc bằng ngày kết thúc');
+
+  await row.getByLabel('Đến ngày').fill('2099-01-20');
+  const [download] = await Promise.all([page.waitForEvent('download'), row.getByRole('button', { name: 'Xuất CSV' }).click()]);
+  const lines = readFileSync(await download.path(), 'utf8').split(/\r?\n/).filter((l) => l !== '');
+  expect(lines).toHaveLength(1); // chỉ có dòng tiêu đề
+});
+
 test('surveyor không thấy nút Xuất', async ({ page }) => {
   await login(page, 'minh');
   await expect(formRow(page).getByRole('button', { name: 'Tạo phiếu mới' })).toBeVisible();
