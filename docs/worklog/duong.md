@@ -11,6 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-07 | — | feat | Xuất GeoJSON (Could, ngoài MVP, Dương duyệt 2026-12-07): `format=geojson` ở `GET P/export/:formId`, hàm thuần `exportGeoJson.ts`, lựa chọn "Xuất GeoJSON" ở [Xuất ▾]; design 0.5.104, ui 0.2.67, requirements 0.42; unit + integration + E2E | PR #177 | chờ review |
 | 2026-12-06 | — | feat | Trang chủ nhiều biểu mẫu (Could, ngoài MVP): từ 3 biểu mẫu chỉ 2 thẻ gần dùng nhất + "Xem tất cả (N) →" mở trang `#/forms` (dòng gọn, ô tìm không dấu, "⋯" Sửa form/Xuất); ui.md 0.2.65, design 0.5.102 | nhánh `feat/trang-tat-ca-bieu-mau`, PR #175 | chờ merge |
 | 2026-12-06 | — | feat | PR #175 đã merge (5d5f2d3), tự deploy đạt | PR #175 | xong |
 | 2026-12-06 | — | feat | Danh sách phiếu từ 3 biểu mẫu có ô tìm tên (không dấu) và ô lọc theo biểu mẫu (Could, ngoài MVP, Dương duyệt nháp); ui.md 0.2.66, design 0.5.103, requirements 0.41 | nhánh `feat/loc-phieu-theo-bieu-mau`, PR #176 | chờ merge |

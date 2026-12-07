@@ -45,11 +45,11 @@ function fieldColumns(field: FieldDef): ExportColumn[] {
 }
 
 /**
- * Cột: cố định, rồi trường theo thứ tự của phiên bản form mới nhất (kể cả trường `hidden`), rồi trường
- * chỉ có ở bản cũ (bản mới hơn trước), theo thứ tự trong bản đó. Đổi form không đổi `id` hay `type`
- * của trường đã có (design §4.1), nên lấy định nghĩa ở bản mới nhất có trường đó là đủ.
+ * Trường của form theo thứ tự xuất: phiên bản form mới nhất trước (kể cả trường `hidden`), rồi trường
+ * chỉ có ở bản cũ. Đổi form không đổi `id` hay `type` của trường đã có (design §4.1), nên lấy định nghĩa
+ * ở bản mới nhất có trường đó là đủ.
  */
-export function exportColumns(forms: FormSchema[]): ExportColumn[] {
+export function exportFields(forms: FormSchema[]): FieldDef[] {
   const seen = new Set<string>();
   const fields: FieldDef[] = [];
   for (const form of [...forms].sort((a, b) => b.version - a.version)) {
@@ -59,7 +59,12 @@ export function exportColumns(forms: FormSchema[]): ExportColumn[] {
       fields.push(f);
     }
   }
-  return [...FIXED.map(fixedColumn), ...fields.flatMap(fieldColumns)];
+  return fields;
+}
+
+/** Cột: cố định, rồi các trường của `exportFields`; gps tách thành `_lat`, `_lng`, `_accuracy`. */
+export function exportColumns(forms: FormSchema[]): ExportColumn[] {
+  return [...FIXED.map(fixedColumn), ...exportFields(forms).flatMap(fieldColumns)];
 }
 
 export function exportTable(

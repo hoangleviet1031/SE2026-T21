@@ -2,11 +2,12 @@ import { Router, type Request } from 'express';
 import { getCtx } from '../auth';
 import type { Db } from '../db';
 import { toCsv } from '../lib/csv';
+import { exportGeoJson } from '../lib/exportGeoJson';
 import { exportTable } from '../lib/exportTable';
 import { listFormVersions } from '../repo/forms';
 import { listRecordsByForm } from '../repo/records';
 
-// GET P/export/:formId?format=csv|json&includeDeleted=0 (design §4.6). Gắn dưới
+// GET P/export/:formId?format=csv|json|geojson&includeDeleted=0 (design §4.6). Gắn dưới
 // /api/projects/:projectId sau requireMember('supervisor') nên supervisor và owner gọi được, surveyor
 // nhận 403 forbidden (A3). Chỉ dùng getCtx(req); phiếu và form đều lọc theo dự án.
 // Ảnh xuất dạng URL tuyệt đối (gốc là PUBLIC_BASE_URL, design §12); mở URL cần đăng nhập như mọi API ảnh.
@@ -18,7 +19,7 @@ export function exportRouter(db: Db, publicBaseUrl: string): Router {
   r.get('/:formId', (req: Request<{ formId: string }>, res) => {
     const ctx = getCtx(req);
     const format = req.query.format ?? 'csv';
-    if (format !== 'csv' && format !== 'json') return void res.status(400).json({ error: 'invalid_body' });
+    if (format !== 'csv' && format !== 'json' && format !== 'geojson') return void res.status(400).json({ error: 'invalid_body' });
     const includeDeleted = req.query.includeDeleted === '1';
     const formId = req.params.formId;
 
@@ -33,6 +34,9 @@ export function exportRouter(db: Db, publicBaseUrl: string): Router {
 
     const photoUrl = (id: string) =>
       `${base}/api/projects/${encodeURIComponent(ctx.projectId)}/attachments/${encodeURIComponent(id)}`;
+    if (format === 'geojson') {
+      return void res.type('application/geo+json; charset=utf-8').send(JSON.stringify(exportGeoJson(forms, records, photoUrl)));
+    }
     res.type('text/csv; charset=utf-8').send(toCsv(exportTable(forms, records, photoUrl)));
   });
 

@@ -162,6 +162,31 @@ describe('JSON', () => {
   });
 });
 
+describe('GeoJSON', () => {
+  it('mỗi phiếu có toạ độ là một Point; phiếu không có toạ độ và phiếu đã xoá không có mặt', async () => {
+    const res = await call('GET', exportUrl('?format=geojson'), t.tokens.lan);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('application/geo+json; charset=utf-8');
+    expect(res.headers.get('content-disposition')).toBe(`attachment; filename="${FORM}.geojson"`);
+    const body = (await res.json()) as {
+      type: string;
+      features: { geometry: { coordinates: number[] }; properties: Record<string, unknown> }[];
+    };
+    expect(body.type).toBe('FeatureCollection');
+    // r1 có vị trí; r2 không có; r3 đã xoá; phiếu dự án khác không lọt vào
+    expect(body.features).toHaveLength(1);
+    expect(body.features[0]?.geometry.coordinates).toEqual([106.25, 10.5]);
+    expect(body.features[0]?.properties.id).toBe(r1);
+    expect(body.features[0]?.properties.location_accuracy).toBe(12);
+  });
+
+  it('surveyor nhận 403 forbidden', async () => {
+    const res = await call('GET', exportUrl('?format=geojson'), t.tokens.minh);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'forbidden' });
+  });
+});
+
 describe('quyền và lỗi (A3, design §7.1)', () => {
   it('surveyor nhận 403 forbidden; supervisor và owner xuất được', async () => {
     const asMinh = await call('GET', exportUrl(), t.tokens.minh);
