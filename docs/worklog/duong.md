@@ -12,6 +12,7 @@ Quy ước ở [README.md](README.md).
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
 | 2026-12-07 | — | feat | PR #177 (xuất GeoJSON) đã merge (c275ae6) | PR #177 | xong |
+| 2026-12-07 | — | docs | Chụp lại `docs/images/user-guide/14-xuat.png` (menu Xuất có ba lựa chọn và hai ô ngày, 360×740 ×2, dữ liệu demo); PR #179 đã merge | PR #180 | chờ review |
 | 2026-12-07 | — | docs | Rà tài liệu sau xuất GeoJSON/khoảng ngày: `user-guide.md` §2.4 thêm Xuất GeoJSON và hai ô ngày; `test-report.md` 0.4.9 số test theo `62c3522` (1.154 unit và integration, 361 E2E trong 54 file); mọi file test được requirements/design/test-report trỏ tới đều còn tồn tại | PR #179 | chờ review |
 | 2026-12-07 | — | feat | Xuất theo khoảng ngày (Could, ngoài MVP, Dương duyệt 2026-12-07): `from`/`to` ISO lọc theo `updatedAt` ở `GET P/export/:formId` (cả 3 định dạng), `exportRange.ts` đổi ngày giờ máy thành thời điểm UTC, hai ô ngày ở [Xuất ▾]; design 0.5.105, ui 0.2.68, requirements 0.43; unit + integration + E2E | PR #178 | chờ review |
 | 2026-12-07 | — | feat | Xuất GeoJSON (Could, ngoài MVP, Dương duyệt 2026-12-07): `format=geojson` ở `GET P/export/:formId`, hàm thuần `exportGeoJson.ts`, lựa chọn "Xuất GeoJSON" ở [Xuất ▾]; design 0.5.104, ui 0.2.67, requirements 0.42; unit + integration + E2E | PR #177 | chờ review |
