@@ -15,7 +15,14 @@ import { displayState } from '../sync/displayState';
 import { staleWarnings } from '../sync/staleWarnings';
 import { SYNC_FAILURE_MESSAGE, type SyncFailure } from '../sync/syncFailureMessage';
 import { navigate } from '../useHashRoute';
-import { RECORD_FILTERS, matchesFilter, needsAttention, type RecordFilter } from '../recordFilter';
+import {
+  RECORD_FILTERS,
+  creatorOfRecord,
+  matchesFilter,
+  needsAttention,
+  recordCreators,
+  type RecordFilter,
+} from '../recordFilter';
 import { statusIcon } from '../statusIcon';
 import { HOME_FORM_LIMIT, formTone, homeForms, latestForms, matchesQuery } from '../formDisplay';
 import { RECORD_PAGE_SIZE, editedAtFormatter, groupKey, groupRecordsByForm, pageGroups, recordTitle } from '../recordList';
@@ -76,10 +83,18 @@ function ProjectHome({ db }: { db: ProjectDb }) {
   const manyForms = latestForms(forms).length > HOME_FORM_LIMIT;
   const byForm = manyForms ? formFilter : '';
   const byQuery = manyForms ? query : '';
+  // Giám sát viên và Owner thấy tên người tạo và lọc theo người tạo (§4.8); điều tra viên chỉ có phiếu của mình
+  const user = useLiveQuery(() => getAccountValue<MeResponse['user'] | null>('user', null), []);
+  const me = canManage && user ? { id: user.id, name: user.name } : null;
+  const creators = me ? recordCreators(rows.map((x) => x.r), me) : [];
+  const [creatorFilter, setCreatorFilter] = useState('');
+  // Người đang chọn không còn phiếu nào (đổi dự án, phiếu bị xoá) thì coi như "Tất cả", không để danh sách rỗng khó hiểu
+  const byCreator = creators.length > 1 && creators.some((c) => c.id === creatorFilter) ? creatorFilter : '';
   const shown = rows.filter(
     (x) =>
       matchesFilter(x.state.kind, filter) &&
       (byForm === '' || x.r.formId === byForm) &&
+      (byCreator === '' || (me !== null && creatorOfRecord(x.r, me).id === byCreator)) &&
       matchesQuery(recordTitle(x.r, forms), byQuery),
   );
   // Nhóm theo form sau khi lọc: số trong ngoặc là số phiếu khớp bộ lọc, form không còn phiếu khớp thì ẩn
@@ -88,7 +103,7 @@ function ProjectHome({ db }: { db: ProjectDb }) {
   // làm máy yếu chờ quá 1 s mỗi lần về trang chủ (design §11.2). Số trang đang mở gắn với dự án và bộ lọc
   // đang chọn: đổi một trong hai thì bỏ số trang đã mở ngay lúc render (không đợi effect), nên quay lại
   // bộ lọc cũ cũng về trang đầu.
-  const listKey = `${db.name}|${filter}|${byForm}|${byQuery}`;
+  const listKey = `${db.name}|${filter}|${byForm}|${byCreator}|${byQuery}`;
   const [opened, setOpened] = useState<{ key: string; limits: ReadonlyMap<string, number> }>({
     key: listKey,
     limits: NO_LIMITS,
@@ -240,6 +255,18 @@ function ProjectHome({ db }: { db: ProjectDb }) {
             </select>
           </div>
         )}
+        {creators.length > 1 && (
+          <div className="record-search">
+            <select aria-label="Người tạo" value={byCreator} onChange={(e) => setCreatorFilter(e.target.value)}>
+              <option value="">Người tạo: Tất cả</option>
+              {creators.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         {rows.length === 0 && (
           <p className="empty" data-testid="records-empty">
             <Icon name="form" />
@@ -249,7 +276,7 @@ function ProjectHome({ db }: { db: ProjectDb }) {
         {rows.length > 0 && groups.length === 0 && (
           <p className="empty" data-testid="no-records">
             <Icon name="inbox" />
-            {byForm !== '' || byQuery.trim() !== '' ? 'Không có phiếu nào khớp.' : 'Không có phiếu nào ở trạng thái này.'}
+            {byForm !== '' || byCreator !== '' || byQuery.trim() !== '' ? 'Không có phiếu nào khớp.' : 'Không có phiếu nào ở trạng thái này.'}
           </p>
         )}
         {groups.length > 0 && (
@@ -293,6 +320,11 @@ function ProjectHome({ db }: { db: ProjectDb }) {
                           <time dateTime={r.updatedAt} data-testid="edited-at">
                             {editedAt(r.updatedAt)}
                           </time>
+                          {me && (
+                            <span className="creator" data-testid="record-creator">
+                              Người tạo: {creatorOfRecord(r, me).name}
+                            </span>
+                          )}
                         </div>
                       </div>
                       {r.syncState === 'error' && <RecordErrorBox db={db} recordId={r.id} lastError={r.lastError} />}

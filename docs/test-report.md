@@ -286,7 +286,6 @@ Tại thời điểm viết, không có lỗi mở nào làm hỏng ca trong ma 
 | # | Vấn đề | Ảnh hưởng tới người dùng hoặc kiểm chứng | Ưu tiên | Người giữ |
 |---|---|---|---|---|
 | N13 | Chưa thử trên iPhone thật (VoiceOver, safe-area, kéo thả trên Safari) | Trùng phần M2 ở §7 | Vừa | Dương |
-| N6 | Danh sách phiếu chưa lọc theo người tạo, chưa có ô tìm | Supervisor khó tìm phiếu khi dự án lớn | Thấp | Hoàng |
 
 Nợ thấp còn lại không ảnh hưởng ca kiểm: N24 (địa chỉ cũ của phiếu đã xoá ra form trống, có ca E2E), N27 (ảnh mồ côi chưa gửi chưa dọn được), N31 (phiếu lớn ghi chậm), N32 (lưu ảnh dùng I/O đồng bộ).
 

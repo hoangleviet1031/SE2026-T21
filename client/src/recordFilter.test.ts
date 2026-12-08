@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RECORD_FILTERS, matchesFilter, needsAttention } from './recordFilter';
+import { RECORD_FILTERS, creatorOfRecord, matchesFilter, needsAttention, recordCreators } from './recordFilter';
 import type { DisplayKind } from './sync/displayState';
 
 // Bộ lọc trạng thái của danh sách phiếu (design §4.8): Tất cả, Cần xử lý, Chưa đồng bộ, Nháp, Lỗi.
@@ -33,5 +33,28 @@ describe('matchesFilter', () => {
 describe('needsAttention', () => {
   it('khớp với bộ lọc Cần xử lý', () => {
     for (const k of ALL_KINDS) expect(needsAttention(k)).toBe(matchesFilter(k, 'attention'));
+  });
+});
+
+describe('lọc theo người tạo', () => {
+  const me = { id: 'u_lan', name: 'Lan' };
+
+  it('phiếu chưa gửi (chưa có createdBy) là của người đang đăng nhập', () => {
+    expect(creatorOfRecord({}, me)).toEqual(me);
+  });
+
+  it('tên rỗng thì hiện userId', () => {
+    expect(creatorOfRecord({ createdBy: 'u_x', createdByName: '' }, me)).toEqual({ id: 'u_x', name: 'u_x' });
+  });
+
+  it('mỗi người một lần, xếp theo tên; phiếu chưa gửi gộp với phiếu đã gửi của mình', () => {
+    const records = [
+      { createdBy: 'u_minh', createdByName: 'Minh' },
+      {},
+      { createdBy: 'u_lan', createdByName: 'Lan' },
+      { createdBy: 'u_an', createdByName: 'Ân' },
+      { createdBy: 'u_minh', createdByName: 'Minh' },
+    ];
+    expect(recordCreators(records, me).map((c) => c.id)).toEqual(['u_an', 'u_lan', 'u_minh']);
   });
 });
