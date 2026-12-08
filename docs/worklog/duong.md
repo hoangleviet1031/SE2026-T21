@@ -11,6 +11,8 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-08 | — | docs | Bản kéo sao lưu về máy khác đổi sang 2 tuần một lần (deploy.md, design 0.5.107) | nhánh docs/nhip-keo-sao-luu | chờ review |
+| 2026-12-08 | TV2-18 | feat | PR #181 (lọc phiếu theo người tạo) đã merge (f2a0c5d) | PR #181 | xong |
 | 2026-12-08 | TV2-18 | feat | Nhận thay Hoàng (tech-debt N6): tên người tạo trên dòng phiếu và ô lọc "Người tạo" cho giám sát viên/Owner; tạo kiểu cho hàng lọc; design 0.5.106, ui 0.2.69, requirements 0.44 | PR #181 | chờ merge |
 | 2026-12-07 | — | docs | PR #180 (chụp lại ảnh menu Xuất) đã merge (9fe0596) | PR #180 | xong |
 | 2026-12-07 | — | feat | PR #177 (xuất GeoJSON) đã merge (c275ae6) | PR #177 | xong |
