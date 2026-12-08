@@ -11,7 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
-| 2026-12-08 | — | fix | Nợ N24: địa chỉ cũ của phiếu đã rời máy báo đã xoá thay vì form trống; design 0.5.109, ui 0.2.70, requirements 0.46 | `fix/n24-dia-chi-phieu-da-xoa` | chờ review |
+| 2026-12-08 | — | fix | Nợ N24: địa chỉ cũ của phiếu đã rời máy báo đã xoá thay vì form trống; design 0.5.109, ui 0.2.70, requirements 0.46 | PR #184 | chờ review |
 | 2026-12-08 | — | docs | Rà tài liệu với code: lịch sử requirements, "(đã rời dự án)" thành nợ N37, ghi chú TV1-13; design 0.5.108 | PR #183 | chờ review |
 | 2026-12-08 | — | docs | PR #182 (kéo sao lưu 2 tuần một lần) đã merge (49c9968) | PR #182 | xong |
 | 2026-12-08 | — | docs | Bản kéo sao lưu về máy khác đổi sang 2 tuần một lần (deploy.md, design 0.5.107) | PR #182 | chờ review |
