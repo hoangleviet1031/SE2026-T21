@@ -526,24 +526,45 @@ test('O10: op xoá bị 4xx: form khoá nhưng vẫn có [Thử lại], bấm th
   }
 });
 
-test('O10: địa chỉ cũ của phiếu đã rời máy ra form trống; nhập rồi Lưu thì app hỏi, server không tự bỏ xoá (N24)', async ({
+/** Địa chỉ cũ của phiếu đã rời máy: chỉ báo đã xoá, không có form, Lưu hay Xoá. */
+async function expectRemoved(page: Page) {
+  await expect(page.getByTestId('record-deleted')).toHaveText('Phiếu này đã bị xoá khỏi máy.');
+  await expect(page.getByTestId('record-form')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Lưu' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Xoá phiếu' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '← Quay lại' })).toBeVisible();
+}
+
+test('O10: địa chỉ cũ của phiếu đã rời máy báo đã xoá, không ra form trống, không tạo lại phiếu (N24)', async ({
   page,
   request,
 }) => {
   await login(page);
-  const name = uniq('Hộ O10 form trống');
+  const name = uniq('Hộ O10 rời máy');
   const id = await createSyncedWithPhoto(page, name);
   await deleteAndGoHome(page, name);
   await expect.poll(async () => (await records(page)).some((r) => r.id === id), { timeout: 15_000 }).toBe(false);
 
   await page.goto(fillUrl(id));
-  await expect(nameField(page)).toHaveValue('');
-  const typed = `${name} nhập lại`;
-  await nameField(page).fill(typed);
-  await page.getByRole('button', { name: 'Lưu' }).click();
+  await expectRemoved(page);
+  // Tải lại vẫn vậy: dấu nằm trên máy, không phải trong bộ nhớ trang
+  await page.reload();
+  await expectRemoved(page);
 
-  await expect(recordRow(page, typed).getByRole('link', { name: 'Cần xử lý xung đột' })).toBeVisible({ timeout: 15_000 });
+  expect((await records(page)).some((r) => r.id === id)).toBe(false);
   expect(await serverRecord(request, id)).toMatchObject({ deleted: true, data: { householdName: name } });
+});
+
+test('O10: phiếu chưa từng gửi đã xoá hẳn, mở địa chỉ cũ cũng báo đã xoá (N24)', async ({ page, context }) => {
+  await login(page);
+  await expect(page.getByRole('button', { name: 'Tạo phiếu mới' })).toBeVisible();
+  await context.setOffline(true);
+  const name = uniq('Hộ O10 chưa gửi');
+  const id = await createWithPhoto(page, name);
+  await deleteAndGoHome(page, name);
+
+  await page.goto(fillUrl(id));
+  await expectRemoved(page);
 });
 
 test('O10: tab kia xoá khi tab này đang gõ: tab này khoá, chữ vẫn trên màn hình', async ({ page, context }) => {

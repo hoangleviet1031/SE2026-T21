@@ -1,5 +1,6 @@
 import { validateRecord, type RecordData } from '@field-survey/shared';
 import { formKey, type LocalRecord, type OutboxOp, type ProjectDb } from '../db/projectDb';
+import { markRecordRemoved } from '../db/removedRecords';
 import { saveWouldUndelete } from '../recordLock';
 
 /**
@@ -121,7 +122,7 @@ export async function saveRecordLocally(
  * Phiếu đang `conflict` thì ném `RecordInConflictError`, không ghi gì (ADR 0001 quy tắc 7).
  */
 export async function deleteRecordLocally(db: ProjectDb, recordId: string): Promise<'removed' | 'queued' | 'missing'> {
-  return db.transaction('rw', db.records, db.outbox, db.attachments, async () => {
+  return db.transaction('rw', db.records, db.outbox, db.attachments, db.meta, async () => {
     const record = await db.records.get(recordId);
     if (!record) return 'missing';
     if (record.syncState === 'conflict') throw new RecordInConflictError(recordId);
@@ -136,6 +137,7 @@ export async function deleteRecordLocally(db: ProjectDb, recordId: string): Prom
       await db.outbox.bulkDelete(ops.map((op) => op.seq!));
       await db.attachments.where('recordId').equals(recordId).delete();
       await db.records.delete(recordId);
+      await markRecordRemoved(db, recordId);
       return 'removed';
     }
 

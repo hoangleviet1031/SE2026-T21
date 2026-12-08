@@ -1,6 +1,6 @@
 # Yêu cầu: user story, tiêu chí chấp nhận và truy vết
 
-- **Phiên bản:** 0.45 (2026-12-08)
+- **Phiên bản:** 0.46 (2026-12-08)
 - **Liên quan:** vấn đề, kết quả mong muốn và phạm vi ở [design.md §1](design.md#1-mục-tiêu-và-phạm-vi); người dùng, mâu thuẫn và kịch bản ở [§2](design.md#2-người-dùng-và-kịch-bản-chính); kịch bản chất lượng ở [§11.4](design.md#114-kịch-bản-chất-lượng); mã test ở [§10.1](design.md#101-ma-trận-e2e-bắt-buộc) và [ADR 0002](adr/0002-multi-tenancy.md#kiểm-chứng).
 
 File này nối **vấn đề → kết quả → story → tiêu chí → test → ticket/PR**, để mỗi người trả lời được "yêu cầu này vì sao có và repo chứng minh nó ở đâu" (Lecture 03). Spec chi tiết vẫn ở design.md; ở đây chỉ ghi hành vi người dùng thấy được.
@@ -88,6 +88,7 @@ Story viết **sau** khi phần lớn đã có code, để truy vết lại nh�
 - **Given** tôi xoá còn người khác sửa cùng phiếu (hoặc ngược lại), **when** đồng bộ, **then** app hỏi giữ hay xoá, nút Áp dụng khoá tới khi tôi trả lời.
 - **Given** tôi là điều tra viên, **when** mở phiếu người khác tạo, **then** không có nút Xoá.
 - **Given** phiếu đã xoá còn trên máy, **when** tôi mở lại bằng Back hay địa chỉ cũ, **then** app báo phiếu đã bị xoá, form khoá, không có Lưu và Xoá, phiếu không tự sống lại; phiếu đang xung đột vẫn đi màn hình xung đột.
+- **Given** phiếu đã xoá và không còn trên máy, **when** tôi mở lại bằng địa chỉ cũ, **then** app báo "Phiếu này đã bị xoá khỏi máy.", không ra form trống.
 
 ### US-07 · Tạo và sửa form an toàn · Must (xuất/nhập form: Could)
 
@@ -354,3 +355,4 @@ Commit của từng tiêu chí xem trong PR tương ứng (`gh pr view <số> --
 | 0.43 | 2026-12-07 | US-08 thêm dòng truy vết xuất theo khoảng ngày (Could, ngoài MVP; PR #178) |
 | 0.44 | 2026-12-08 | US-14 thêm tiêu chí và dòng truy vết lọc theo người tạo (Could, TV2-18, design 0.5.106) |
 | 0.45 | 2026-12-08 | Bổ sung hai dòng lịch sử 0.42, 0.43 còn thiếu. Không đổi story hay truy vết |
+| 0.46 | 2026-12-08 | US-06 thêm tiêu chí mở địa chỉ cũ của phiếu đã rời máy (nợ N24; ca O10 trong `delete.spec.ts`) |

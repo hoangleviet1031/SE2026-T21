@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.108 (2026-12-08)
+- **Phiên bản:** 0.5.109 (2026-12-08)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -142,6 +142,7 @@
 | 0.5.106 | 2026-12-08 | §4.8: tên người tạo trên dòng phiếu và lọc theo người tạo cho `supervisor`/`owner` (TV2-18, tech-debt N6, Could; Dương nhận làm 2026-12-08). "(đã rời dự án)" ghi là chưa làm |
 | 0.5.107 | 2026-12-08 | §12 và deploy.md: bản kéo tay về máy khác làm 2 tuần một lần thay vì hằng tuần (chốt 2026-12-05 khi làm N9). Không đổi code |
 | 0.5.108 | 2026-12-08 | Rà tài liệu với code: "(đã rời dự án)" ở §4.8, §6.2 ghi rõ chưa có code (tech-debt N37); §3 bỏ câu trỏ tới nhãn 🆕 không còn. Không đổi hành vi |
+| 0.5.109 | 2026-12-08 | Trả nợ N24: phiếu đã xoá và rời máy được ghi dấu `meta` `gone:<recordId>`, địa chỉ cũ báo "Phiếu này đã bị xoá khỏi máy." thay vì form trống (§4.2, §5.7, §10.1 O10). Chỉ client; không đổi API, schema Dexie. Dương cho phép 2026-12-08 |
 
 ## Mục lục
 
@@ -531,7 +532,7 @@ Dexie, định nghĩa trong `client/src/db/accountDb.ts` và `client/src/db/proj
 | `outbox` | `++seq`, unique `opId`, index `recordId`, `nextAttemptAt` | Thao tác chờ gửi (§5.2) |
 | `conflicts` | `recordId` | Bản server, lịch sử, kết quả merge chờ người dùng |
 | `attachments` | `id`, index `recordId`, `uploadState`, `nextAttemptAt` | Blob ảnh, chunk đã upload, trạng thái retry (§5.6) |
-| `meta` | `key` | `pull: { cursor, scope }` (§5.5); `typing:<recordId>: { formId, formVersion, data, base, savedAt }` bộ đệm đang nhập (§4.1, `savedAt` giờ thiết bị chỉ để hiển thị); `builder:<formId>` / `builder-new`: `{ formId, baseVersion, state, savedAt }` bản tự lưu của builder (§4.1 "Tự lưu bản đang sửa") |
+| `meta` | `key` | `pull: { cursor, scope }` (§5.5); `gone:<recordId>: true` phiếu đã xoá và rời máy (§5.7); `typing:<recordId>: { formId, formVersion, data, base, savedAt }` bộ đệm đang nhập (§4.1, `savedAt` giờ thiết bị chỉ để hiển thị); `builder:<formId>` / `builder-new`: `{ formId, baseVersion, state, savedAt }` bản tự lưu của builder (§4.1 "Tự lưu bản đang sửa") |
 
 - **Dự án đang chọn:** lưu trong `account` (`currentProjectId`). Chưa chọn lần nào, hoặc dự án đã chọn không còn active (đã rời), thì dùng dự án active đầu tiên trong `projects` (thứ tự `/me`); không có dự án active nào thì không mở CSDL dự án nào (`client/src/projects.ts`, `resolveCurrentProjectId`).
 - **Đổi dự án:** UI đóng CSDL cũ, mở CSDL của dự án mới; mọi `liveQuery` chỉ chạy trên CSDL đang mở, nên không thể hiển thị lẫn dữ liệu hai dự án.
@@ -823,7 +824,7 @@ Nút "Xoá phiếu" ở trang phiếu, luôn có hộp xác nhận "Xoá phiếu
 - **Code:** `deleteRecordLocally` trong `client/src/sync/outbox.ts` (TV2-13); nút "Xoá phiếu" ở trang phiếu hỏi bằng hộp xác nhận trong app `ConfirmDialog` (đúng câu chữ trên, TV1-13) rồi gọi hàm này. Phiếu thành `conflict` lúc hộp đang mở thì hộp đóng hẳn, hết xung đột cũng không tự hiện lại (TV1-12).
 - **Mở lại phiếu đã xoá:** phiếu `deleted` còn trên máy (op xoá chờ gửi, đã gửi mà mất response, bị `4xx`, hoặc tombstone pull về) mở bằng Back, địa chỉ cũ hay đang mở ở tab khác thì chỉ đọc: báo "Phiếu này đã bị xoá nên không sửa được nữa.", khoá ô nhập, không có Lưu và Xoá; phiếu có op bị `4xx` vẫn có "Thử lại", "Xuất JSON phiếu này" (§8). Phiếu đang `conflict` vẫn theo §4.5, không theo mục này. Đang mở mà phiếu rời máy (op xoá được xác nhận, tab khác xoá hẳn) thì vẫn chỉ đọc, chữ đang hiện giữ nguyên; không còn dữ liệu gì thì ẩn form.
 - **Không bỏ xoá khi Lưu:** `saveRecordLocally` ném `RecordDeletedError`, không ghi gì, nếu phiếu đã `deleted`. Server không chặn được việc này: `baseVersion` khớp thì ghi `deleted = 0`, và "Khôi phục" ở màn hình xung đột cũng đi đường đó.
-- **Lịch sử trình duyệt:** xoá xong thay mục lịch sử hiện tại (`navigateReplace`), nên Back không về lại phiếu. Giới hạn đã chấp nhận (tech-debt N24): phiếu đã rời máy thì không còn gì để phân biệt với phiếu mới, nên địa chỉ cũ và mục lịch sử cũ hơn ra form trống. Lưu ở đó thì server trả `409` và app hỏi như xoá vs sửa nếu server đã có tombstone; phiếu chưa từng lên server thì là phiếu mới.
+- **Lịch sử trình duyệt:** xoá xong thay mục lịch sử hiện tại (`navigateReplace`), nên Back không về lại phiếu. Lúc phiếu rời máy (xoá hẳn, hoặc op xoá được server xác nhận) máy ghi `meta` `gone:<recordId>` trong cùng transaction, nên địa chỉ cũ và mục lịch sử cũ hơn không bị coi là phiếu mới: báo "Phiếu này đã bị xoá khỏi máy.", không có form, Lưu và Xoá. Phiếu cùng id về lại máy qua pull (người khác khôi phục) thì mở như thường. Giới hạn: phiếu rời máy trước bản này, hoặc đã "Xoá dữ liệu trên máy" hay Đăng xuất (CSDL bị xoá), thì không còn dấu, địa chỉ cũ vẫn ra form trống và Lưu ở đó thì server trả `409` nếu có tombstone.
 - Khôi phục phiếu đã xoá (bỏ tombstone) ngoài phạm vi MVP, trừ trường hợp người dùng chọn "Khôi phục" trong màn hình xung đột.
 
 ## 6. Mô hình dữ liệu
@@ -1195,7 +1196,7 @@ Phạm vi đồ án giữ đơn giản:
 | O7 | Xoá phiếu chưa từng gửi (tạo khi offline): bấm "Huỷ" thì phiếu còn; xác nhận thì phiếu, op, ảnh biến khỏi máy, online lên không có request nào cho phiếu đó (§5.7) | Có (`delete.spec.ts`; hộp xác nhận trong app, kiểm cả Huỷ và Esc) |
 | O8 | Xoá phiếu đã đồng bộ: phiếu biến khỏi danh sách, server có `deleted: true`, máy khác pull thấy tombstone; phiếu bị xoá khỏi máy sau khi op xoá được xác nhận (§5.7) | Có (`delete.spec.ts`) |
 | O9 | Mở phiếu máy khác tạo: thấy ảnh thật (giải mã được), nhãn vẫn "Đã đồng bộ", không có request upload, không có op, đăng xuất không bị chặn; mở lại khi offline vẫn thấy; lần đầu offline báo cần mạng, có mạng thì tự tải; `404`, `5xx` báo đúng câu, không gọi lặp; ảnh ngoài phạm vi không tải được; ảnh chờ gửi của máy này không bị đè (§5.6) | Có (`photo-download.spec.ts`) |
-| O10 | Mở lại phiếu đã xoá: Back sau khi xoá không về lại phiếu; op chờ gửi, op mất response, op bị `4xx`, tombstone pull về, tab khác xoá thì form khoá, không có Lưu và Xoá, không tạo op, server vẫn `deleted: true`; bộ đệm chỉ có [Bỏ], bấm xong vẫn khoá; địa chỉ cũ của phiếu đã rời máy ra form trống, Lưu thì app hỏi (§5.7) | Có (`delete.spec.ts`, `typing-buffer.spec.ts`, `delete-conflict.spec.ts`; unit `recordLock.test.ts`; chưa có E2E cho lúc bấm Lưu đúng lúc phiếu vừa bị xoá) |
+| O10 | Mở lại phiếu đã xoá: Back sau khi xoá không về lại phiếu; op chờ gửi, op mất response, op bị `4xx`, tombstone pull về, tab khác xoá thì form khoá, không có Lưu và Xoá, không tạo op, server vẫn `deleted: true`; bộ đệm chỉ có [Bỏ], bấm xong vẫn khoá; địa chỉ cũ của phiếu đã rời máy (kể cả phiếu chưa từng gửi) báo đã xoá, không có form và Lưu (§5.7) | Có (`delete.spec.ts`, `typing-buffer.spec.ts`, `delete-conflict.spec.ts`; unit `recordLock.test.ts`; chưa có E2E cho lúc bấm Lưu đúng lúc phiếu vừa bị xoá) |
 | O11 | Dọn ảnh đã tải lên ở Cài đặt: Huỷ thì còn nguyên; xác nhận thì dòng ảnh `done` mất, phiếu và outbox không đổi, không có request upload hay PUT phiếu, nhãn vẫn "Đã đồng bộ"; mở lại phiếu thì ảnh tự tải về, offline thì báo cần mạng; ảnh chưa gửi còn nguyên và vẫn lên server đúng từng byte; ảnh tải về để xem và ảnh của phiếu đã bị xoá trên server cũng dọn được (§5.6) | Có (`photo-cleanup.spec.ts`; unit `client/src/photoCleanup.test.ts`; chưa có test cho ca một tổ chức lỗi lúc dọn) |
 | O12 | Xoá dữ liệu trên máy ở Cài đặt: Huỷ thì còn nguyên; xác nhận thì phiếu, biểu mẫu, cache `me`/`forms` mất, token, người dùng, danh sách tổ chức còn, vẫn đăng nhập; có mạng thì phiếu đã lên server tải lại; còn op chờ gửi hoặc phiếu nháp thì nút khoá, đọc kèm lý do, đồng bộ xong tự mở; đang hỏi mà tab khác lưu phiếu thì báo ⚠, không xoá gì (§4.2, §9) | Có (`wipe-data.spec.ts`; unit `client/src/wipeData.test.ts`; chưa có test cho ca IndexedDB lỗi lúc xoá) |
 

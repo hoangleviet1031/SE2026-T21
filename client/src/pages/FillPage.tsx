@@ -20,6 +20,7 @@ import { useOnline } from '../useOnline';
 import { formatEditedAt } from '../recordList';
 import { recordLock } from '../recordLock';
 import { keptFieldLine, mergeOnSave, needsBuffer, restorePlan, withoutEmpty, type RestorePlan } from '../typingBuffer';
+import { wasRecordRemoved } from '../db/removedRecords';
 import { deleteTypingBuffer, getTypingBuffer, putTypingBuffer, setTypingFlush } from '../db/typingBuffer';
 import { canCopyRecord, copyBuffer } from '../recordCopy';
 import { fieldSuggestions, type SuggestionSource } from '../fieldSuggestions';
@@ -63,6 +64,8 @@ export function FillPage({ formId, recordId }: { formId: string; recordId?: stri
   // Id phiếu biết là từng có trên máy: sau đó mà không còn thì là đã xoá, không phải phiếu mới (design §5.7)
   const [seenRecordId, setSeenRecordId] = useState<string>();
   if (record?.id === id && seenRecordId !== id) setSeenRecordId(id);
+  // Mở địa chỉ cũ của phiếu đã xoá khỏi máy: không còn gì để hiện, chỉ báo đã xoá (design §5.7)
+  const [removedId, setRemovedId] = useState<string>();
   // Trang này đang là bản sao vừa tạo, chưa Lưu (design §4.1 "Nhân bản phiếu")
   const [isCopy, setIsCopy] = useState(false);
   // Đang ghi để nhân bản: state khoá nút, ref chặn cả hai lần chạm tới trước khi React kịp vẽ lại
@@ -97,8 +100,12 @@ export function FillPage({ formId, recordId }: { formId: string; recordId?: stri
     setBase(null);
     setTypingPrompt(null);
     hasBuffer.current = false;
-    void Promise.all([db.records.get(id), getTypingBuffer(db, id)]).then(async ([rec, buffer]) => {
+    const reads = Promise.all([db.records.get(id), getTypingBuffer(db, id), wasRecordRemoved(db, id)]);
+    void reads.then(async ([rec, buffer, removed]) => {
       if (cancelled) return;
+      // Khoá như phiếu đã thấy trên máy rồi biến mất, không coi là phiếu mới
+      const gone = !rec && removed;
+      if (gone) setSeenRecordId(id);
       // Vừa bấm "Nhân bản phiếu": điền luôn, không hỏi. Tab khác đã Lưu phiếu này thì đi đường thường bên dưới.
       if (buffer?.fromCopy && !rec) {
         setData(buffer.data);
@@ -110,8 +117,11 @@ export function FillPage({ formId, recordId }: { formId: string; recordId?: stri
       const loaded = rec?.data ?? {};
       setData(loaded);
       setBase(loaded);
-      if (!buffer) return;
-      const plan = restorePlan(buffer, rec);
+      if (!buffer) {
+        if (gone) setRemovedId(id);
+        return;
+      }
+      const plan = gone ? ({ kind: 'gone' } as const) : restorePlan(buffer, rec);
       if (plan.kind === 'same') {
         await deleteTypingBuffer(db, id);
         return;
@@ -365,7 +375,7 @@ export function FillPage({ formId, recordId }: { formId: string; recordId?: stri
       {/* Dải "đã bị xoá…" của bộ đệm đang hiện thì không thêm dải thứ hai cùng ý */}
       {deletedNow && !removing && typingPrompt?.kind !== 'gone' && (
         <div className="ro-banner" data-testid="record-deleted">
-          <span>Phiếu này đã bị xoá nên không sửa được nữa.</span>
+          <span>{removedId === id ? 'Phiếu này đã bị xoá khỏi máy.' : 'Phiếu này đã bị xoá nên không sửa được nữa.'}</span>
         </div>
       )}
       {typingPrompt?.kind === 'ask' && (
