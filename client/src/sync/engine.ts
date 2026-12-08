@@ -12,6 +12,7 @@ import { accountDb, setAccountValue, type AccountProject } from '../db/accountDb
 import { classifySyncError } from './syncFailure';
 import type { SyncFailure } from './syncFailureMessage';
 import { getCurrentProjectId, openProjectDb } from '../db/current';
+import { markRecordRemoved } from '../db/removedRecords';
 import {
   formKey,
   getMeta,
@@ -382,7 +383,7 @@ function creatorOf(remote: ServerRecord): Pick<LocalRecord, 'createdBy' | 'creat
 }
 
 async function onPushed(db: ProjectDb, op: OutboxOp, saved: ServerRecord) {
-  await db.transaction('rw', db.outbox, db.records, db.attachments, async () => {
+  await db.transaction('rw', db.outbox, db.records, db.attachments, db.meta, async () => {
     await db.outbox.delete(op.seq!);
     const remaining = await db.outbox.where('recordId').equals(op.recordId).count();
     // Op xoá đã được server xác nhận và không còn gì chờ gửi: tombstone đã nằm trên server, máy
@@ -390,6 +391,7 @@ async function onPushed(db: ProjectDb, op: OutboxOp, saved: ServerRecord) {
     if (saved.deleted && remaining === 0) {
       await db.attachments.where('recordId').equals(op.recordId).delete();
       await db.records.delete(op.recordId);
+      await markRecordRemoved(db, op.recordId);
       return;
     }
     const record = await db.records.get(op.recordId);
