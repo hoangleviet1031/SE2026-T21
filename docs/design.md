@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.106 (2026-12-08)
+- **Phiên bản:** 0.5.107 (2026-12-08)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -140,6 +140,7 @@
 | 0.5.104 | 2026-12-07 | Xuất GeoJSON (Could, ngoài MVP, cắt được, Dương duyệt 2026-12-07, không ticket): §4.6 và §7 thêm `format=geojson` (mỗi phiếu có `gps` hợp lệ là một Point `[lng, lat]`, phiếu không có toạ độ bị bỏ; `properties` như CSV); §1 thêm dòng MoSCoW; nút [Xuất ▾] thêm lựa chọn "Xuất GeoJSON". Không đổi schema, không thêm mã lỗi (giá trị `format` lạ vẫn `400 invalid_body`). Chữ mới trong ui.md màn hình 2 |
 | 0.5.105 | 2026-12-07 | Xuất theo khoảng ngày (Could, ngoài MVP, cắt được, Dương duyệt 2026-12-07, không ticket): §4.6 và §7 thêm tham số `from`, `to` (ISO 8601 có múi giờ, lọc theo `updatedAt`, `from` gồm, `to` không gồm, sai định dạng `400 invalid_body`); §1 thêm dòng MoSCoW; nút [Xuất ▾] có hai ô ngày. Không đổi schema, không thêm mã lỗi. Chữ mới trong ui.md màn hình 2 |
 | 0.5.106 | 2026-12-08 | §4.8: tên người tạo trên dòng phiếu và lọc theo người tạo cho `supervisor`/`owner` (TV2-18, tech-debt N6, Could; Dương nhận làm 2026-12-08). "(đã rời dự án)" ghi là chưa làm |
+| 0.5.107 | 2026-12-08 | §12 và deploy.md: bản kéo tay về máy khác làm 2 tuần một lần thay vì hằng tuần (chốt 2026-12-05 khi làm N9). Không đổi code |
 
 ## Mục lục
 
@@ -1405,7 +1406,7 @@ Người dùng thường tự tạo tài khoản trên app; CLI để tạo admi
 
 - **Triển khai lại:** tự động khi `main` có commit CI xanh (timer `survey-autodeploy` trên máy staging, §10.2); deploy tay bằng `deploy.sh` vẫn dùng được. Dừng timer trước khi merge PR có migration kèm điều kiện dừng ([deploy.md](deploy.md) "Tạm dừng, gỡ").
 - **Log và theo dõi:** server ghi ra stdout, systemd giữ trong `journalctl -u survey-api`; middleware trong `app.ts` ghi mỗi request một dòng JSON gồm method, path không có query string, status, `durationMs` và `userId` (hoặc `null` nếu chưa xác thực). Không ghi token hay thân request. Lỗi không lường trước (`500 internal_error`, §7.1) ghi thêm một dòng JSON ra stderr: `level: "error"`, method, path, `message` và `stack` của lỗi, cũng không có header hay thân request. Có `GET /api/health` cho `deploy.sh` và kiểm tra sau deploy; chưa có hệ thống tổng hợp số liệu lỗi sau deploy.
-- **Sao lưu:** mỗi ngày `scripts/backup-daily.mjs` (systemd timer) tạo `backup/daily/<ngày giờ>/` gồm `survey.db` và `uploads/`; giữ 7 bản. CSDL chép trước bằng `VACUUM INTO`, ảnh đã ghép chép sau (bỏ chunk `.part`): server ghi file ảnh trước khi ghi dòng `attachments`, nên thứ tự này bảo đảm mọi ảnh bản sao CSDL nhắc tới đều có trong bản sao. Script kiểm từng ảnh đúng cỡ và SHA-256; không qua thì không tạo bản, bản cũ giữ nguyên. `deploy.sh` vẫn sao lưu riêng CSDL trước mỗi lần khởi động lại. Bản sao lưu nằm cùng ổ đĩa, bản ngoài máy là bản kéo tay hằng tuần ([tech-debt.md](tech-debt.md) N9). Cài và khôi phục: [deploy.md](deploy.md) "Sao lưu và khôi phục".
+- **Sao lưu:** mỗi ngày `scripts/backup-daily.mjs` (systemd timer) tạo `backup/daily/<ngày giờ>/` gồm `survey.db` và `uploads/`; giữ 7 bản. CSDL chép trước bằng `VACUUM INTO`, ảnh đã ghép chép sau (bỏ chunk `.part`): server ghi file ảnh trước khi ghi dòng `attachments`, nên thứ tự này bảo đảm mọi ảnh bản sao CSDL nhắc tới đều có trong bản sao. Script kiểm từng ảnh đúng cỡ và SHA-256; không qua thì không tạo bản, bản cũ giữ nguyên. `deploy.sh` vẫn sao lưu riêng CSDL trước mỗi lần khởi động lại. Bản sao lưu nằm cùng ổ đĩa, bản ngoài máy là bản kéo tay 2 tuần một lần ([tech-debt.md](tech-debt.md) N9). Cài và khôi phục: [deploy.md](deploy.md) "Sao lưu và khôi phục".
 - **Migration CSDL server:** đánh số trong `db.ts` (`PRAGMA user_version`), chỉ thêm cột/bảng, không sửa câu lệnh cũ. Ngoại lệ đã được nhóm chấp nhận: migration 2 (tạo lại bảng dữ liệu, ADR 0002) và migration 4 (tạo lại `memberships` có chép dữ liệu, ADR 0003 §5).
 - **Trang quản trị** `/admin/` được build cùng `client/dist` (`dist/admin/index.html`); Caddy phục vụ như file tĩnh qua khối `handle /admin/*` riêng (không `try_files`) cùng `redir /admin /admin/ 308`, đặt trước khối PWA: kiểm trên staging (Caddy 2.11.7) cho thấy `try_files {path} /index.html` đưa cả `/admin/` về `/index.html` của PWA dù `admin/index.html` có sẵn. Caddyfile ở [deploy.md](deploy.md) §7. Sau mỗi lần deploy kiểm theo [deploy.md](deploy.md) "Kiểm tra sau khi triển khai".
 

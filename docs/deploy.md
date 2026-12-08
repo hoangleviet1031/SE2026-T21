@@ -502,9 +502,9 @@ df -h /
 du -sh ~/backup/daily/*
 ```
 
-### Kéo bản sao lưu về máy khác (hằng tuần)
+### Kéo bản sao lưu về máy khác (2 tuần một lần)
 
-Người có khoá SSH (hiện là Dương) kéo bản hằng ngày mới nhất về máy mình mỗi tuần, giữ 4 bản gần nhất. Trên máy Windows (PowerShell):
+Người có khoá SSH (hiện là Dương) kéo bản hằng ngày mới nhất về máy mình 2 tuần một lần, giữ 4 bản gần nhất. Trên máy Windows (PowerShell):
 
 ```powershell
 $k = "$HOME\.ssh\se2026-staging_key.pem"; $h = "azureuser@se2026-t21.koreacentral.cloudapp.azure.com"
