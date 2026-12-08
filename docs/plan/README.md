@@ -106,7 +106,7 @@ Việc chưa ai nhận, chia theo mức MoSCoW ([design §1](../design.md#1-mụ
 | Ticket | Tên | Mức | Nợ trả | Trạng thái |
 |---|---|---|---|---|
 | TV1-19 | Vận hành staging: gỡ IP, diễn tập quay lại bản trước (QS5), bật sao lưu hằng ngày | Should | N3 (cùng TV3-13: N2) | ✅ phần 1 PR #63 (gỡ IP); phần 2 PR #64 (N3 + QS5); phần 3 PR #67 (sao lưu hằng ngày) |
-| TV2-18 | Danh sách phiếu: tìm kiếm, lọc theo người tạo, 2.000 phiếu · **Cắt được** | Could | N6 | ✅ `feat/n6-loc-nguoi-tao` |
+| TV2-18 | Danh sách phiếu: tìm kiếm, lọc theo người tạo, 2.000 phiếu · **Cắt được** | Could | N6 | ✅ PR #181 |
 | TV2-19 | Thân JSON hỏng trả `invalid_body`; log request | Should; log: Could | N1 | ✅ PR #118 |
 | TV3-13 | Sao lưu hằng ngày, `UPLOAD_DIR` ngoài repo | Must | N2 | ✅ PR #66 |
 | TV3-14 | E2E lấy GPS (US-03), điều tra viên thấy form sau đồng bộ (US-07) | Must | – | ✅ PR #83 |

@@ -325,7 +325,7 @@ Việc chưa ai nhận, chia theo mức MoSCoW ở [design §1](../design.md#1-m
 
 ## TV2-18 · Danh sách phiếu: tìm kiếm, lọc theo người tạo, 2.000 phiếu · **Cắt được**
 
-- **Trạng thái:** ✅ `feat/n6-loc-nguoi-tao` (Dương làm 2026-12-08). Ô tìm theo tiêu đề có từ PR #176 (hiện từ 3 biểu mẫu); số đo 2.000 phiếu đã có ở `docs/perf.md` (N33)
+- **Trạng thái:** ✅ PR #181 (Dương làm 2026-12-08). Ô tìm theo tiêu đề có từ PR #176 (hiện từ 3 biểu mẫu); số đo 2.000 phiếu đã có ở `docs/perf.md` (N33)
 - **Mức:** Could (lọc theo trạng thái là Must, đã có ở TV3-07)
 - **Tuần:** 5–6 (trễ thì cắt, không làm qua đóng băng giữa tuần 7) · **Phụ thuộc:** TV1-17 (`createdBy`, `createdByName`), TV3-07 (`recordFilter.ts`)
 - **Spec:** design §4.8, §11.2; [tech-debt](../tech-debt.md) N6

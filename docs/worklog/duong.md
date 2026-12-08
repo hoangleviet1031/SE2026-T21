@@ -11,7 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
-| 2026-12-08 | TV2-18 | feat | Nhận thay Hoàng (tech-debt N6): tên người tạo trên dòng phiếu và ô lọc "Người tạo" cho giám sát viên/Owner; tạo kiểu cho hàng lọc; design 0.5.106, ui 0.2.69, requirements 0.44 | nhánh `feat/n6-loc-nguoi-tao` | chờ merge |
+| 2026-12-08 | TV2-18 | feat | Nhận thay Hoàng (tech-debt N6): tên người tạo trên dòng phiếu và ô lọc "Người tạo" cho giám sát viên/Owner; tạo kiểu cho hàng lọc; design 0.5.106, ui 0.2.69, requirements 0.44 | PR #181 | chờ merge |
 | 2026-12-07 | — | docs | PR #180 (chụp lại ảnh menu Xuất) đã merge (9fe0596) | PR #180 | xong |
 | 2026-12-07 | — | feat | PR #177 (xuất GeoJSON) đã merge (c275ae6) | PR #177 | xong |
 | 2026-12-07 | — | docs | Chụp lại `docs/images/user-guide/14-xuat.png` (menu Xuất có ba lựa chọn và hai ô ngày, 360×740 ×2, dữ liệu demo); PR #179 đã merge | PR #180 | chờ review |
