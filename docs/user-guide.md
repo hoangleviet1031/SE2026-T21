@@ -76,6 +76,7 @@ Từ trên xuống:
 - **Tổ chức đang chọn** và vai trò của bạn. Thuộc nhiều tổ chức thì bấm vào để chuyển (chuyển được cả khi ngoại tuyến). **Tổ chức khác…** mở màn hình Tổ chức.
 - **Biểu mẫu:** mỗi biểu mẫu một thẻ có nút **Tạo phiếu mới**.
 - **Phiếu đã nhập:** nhóm theo biểu mẫu, mới sửa nhất ở trên. Bộ lọc **Tất cả / Cần xử lý / Chưa đồng bộ / Nháp / Lỗi**; nút đỏ **Cần xử lý (n)** bật nhanh bộ lọc phiếu cần bạn làm gì đó.
+- Giám sát viên và Owner thấy thêm **Người tạo: …** trên mỗi phiếu; khi có phiếu của từ hai người thì có ô **Người tạo** để chỉ xem phiếu của một người.
 
 **Menu** gồm Phiếu, Tổ chức, Thành viên (chỉ giám sát viên, Owner), Cài đặt. Trên máy tính menu luôn hiện ở bên trái.
 

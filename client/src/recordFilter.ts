@@ -29,3 +29,31 @@ export function matchesFilter(kind: DisplayKind, filter: RecordFilter): boolean 
 export function needsAttention(kind: DisplayKind): boolean {
   return matchesFilter(kind, 'attention');
 }
+
+// Lọc theo người tạo, cho giám sát viên và Owner (design §4.8, TV2-18).
+
+export interface Creator {
+  id: string;
+  name: string;
+}
+
+type Authored = { createdBy?: string; createdByName?: string };
+
+/**
+ * Phiếu chưa được server nhận thì chưa có createdBy: chỉ có thể do người đang đăng nhập tạo trên máy này.
+ * Server không tìm thấy tài khoản thì tên rỗng, hiện userId thay vào (shared `createdByName`).
+ */
+export function creatorOfRecord(record: Authored, me: Creator): Creator {
+  if (record.createdBy === undefined) return me;
+  return { id: record.createdBy, name: record.createdByName || record.createdBy };
+}
+
+/** Những người có phiếu trong danh sách, mỗi người một lần, xếp theo tên. */
+export function recordCreators(records: Authored[], me: Creator): Creator[] {
+  const byId = new Map<string, Creator>();
+  for (const record of records) {
+    const creator = creatorOfRecord(record, me);
+    byId.set(creator.id, creator);
+  }
+  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+}
