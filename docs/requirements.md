@@ -1,6 +1,6 @@
 # Yêu cầu: user story, tiêu chí chấp nhận và truy vết
 
-- **Phiên bản:** 0.44 (2026-12-08)
+- **Phiên bản:** 0.45 (2026-12-08)
 - **Liên quan:** vấn đề, kết quả mong muốn và phạm vi ở [design.md §1](design.md#1-mục-tiêu-và-phạm-vi); người dùng, mâu thuẫn và kịch bản ở [§2](design.md#2-người-dùng-và-kịch-bản-chính); kịch bản chất lượng ở [§11.4](design.md#114-kịch-bản-chất-lượng); mã test ở [§10.1](design.md#101-ma-trận-e2e-bắt-buộc) và [ADR 0002](adr/0002-multi-tenancy.md#kiểm-chứng).
 
 File này nối **vấn đề → kết quả → story → tiêu chí → test → ticket/PR**, để mỗi người trả lời được "yêu cầu này vì sao có và repo chứng minh nó ở đâu" (Lecture 03). Spec chi tiết vẫn ở design.md; ở đây chỉ ghi hành vi người dùng thấy được.
@@ -350,4 +350,7 @@ Commit của từng tiêu chí xem trong PR tương ứng (`gh pr view <số> --
 | 0.39 | 2026-11-24 | Thêm US-16 "Giao diện tối" (Could, đã có code và test từ #143, #144, #149 nhưng chưa có story): 3 tiêu chí và dòng truy vết tới `dark-mode.spec.ts`, `theme.test.ts`, `themeChoice.test.ts`. Không đổi hành vi |
 | 0.40 | 2026-11-24 | US-07 thêm tiêu chí form phải có ít nhất một trường không ẩn và dòng truy vết (tech-debt N15, design 0.5.98) |
 | 0.41 | 2026-12-06 | US-14 thêm tiêu chí ô tìm tên phiếu và lọc theo biểu mẫu khi có từ 3 biểu mẫu (Could, design 0.5.103) |
+| 0.42 | 2026-12-07 | US-08 thêm dòng truy vết Xuất GeoJSON (Could, ngoài MVP; PR #177) |
+| 0.43 | 2026-12-07 | US-08 thêm dòng truy vết xuất theo khoảng ngày (Could, ngoài MVP; PR #178) |
 | 0.44 | 2026-12-08 | US-14 thêm tiêu chí và dòng truy vết lọc theo người tạo (Could, TV2-18, design 0.5.106) |
+| 0.45 | 2026-12-08 | Bổ sung hai dòng lịch sử 0.42, 0.43 còn thiếu. Không đổi story hay truy vết |
