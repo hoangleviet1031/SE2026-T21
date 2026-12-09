@@ -1,6 +1,6 @@
 # Yêu cầu: user story, tiêu chí chấp nhận và truy vết
 
-- **Phiên bản:** 0.46 (2026-12-08)
+- **Phiên bản:** 0.47 (2026-12-09)
 - **Liên quan:** vấn đề, kết quả mong muốn và phạm vi ở [design.md §1](design.md#1-mục-tiêu-và-phạm-vi); người dùng, mâu thuẫn và kịch bản ở [§2](design.md#2-người-dùng-và-kịch-bản-chính); kịch bản chất lượng ở [§11.4](design.md#114-kịch-bản-chất-lượng); mã test ở [§10.1](design.md#101-ma-trận-e2e-bắt-buộc) và [ADR 0002](adr/0002-multi-tenancy.md#kiểm-chứng).
 
 File này nối **vấn đề → kết quả → story → tiêu chí → test → ticket/PR**, để mỗi người trả lời được "yêu cầu này vì sao có và repo chứng minh nó ở đâu" (Lecture 03). Spec chi tiết vẫn ở design.md; ở đây chỉ ghi hành vi người dùng thấy được.
@@ -182,6 +182,7 @@ Story viết **sau** khi phần lớn đã có code, để truy vết lại nh�
 - (Could) **Given** dự án có từ 3 biểu mẫu và đã có phiếu, **when** gõ vào ô "Tìm tên…" hoặc chọn một biểu mẫu ở danh sách phiếu, **then** chỉ còn phiếu khớp tên (không phân biệt dấu) và đúng biểu mẫu, cùng bộ lọc trạng thái; không khớp thì "Không có phiếu nào khớp."; có 1–2 biểu mẫu thì không có hai ô này.
 
 - (Could) **Given** tôi là giám sát viên hoặc Owner và danh sách có phiếu của từ 2 người, **when** chọn một người ở ô "Người tạo", **then** chỉ còn phiếu của người đó, mỗi dòng ghi "Người tạo: <tên>"; điều tra viên không có ô này và dòng này.
+- (Could) **Given** tôi là giám sát viên hoặc Owner, một người có phiếu đã bị rút khỏi dự án, **when** tôi mở màn Thành viên rồi quay lại danh sách phiếu, **then** dòng phiếu của người đó ghi "Người tạo: <tên> (đã rời dự án)"; máy chưa mở màn Thành viên lần nào thì chỉ ghi tên.
 
 ### US-15 · Xem lịch sử sửa phiếu · Could
 
@@ -295,6 +296,7 @@ Mỗi dòng: tiêu chí (theo thứ tự gạch đầu dòng trong story) → te
 | US-14 | Nhóm hơn 200 phiếu: 200 đầu + [Xem thêm phiếu], đếm đủ, nhóm sau không bị che, đổi bộ lọc về trang đầu | `record-list-paging.spec.ts`; unit `pageGroups` (`recordList.test.ts`); số đo `perf/pull.spec.ts` | không ticket, tech-debt N33 (#159) |
 | US-14 | Từ 3 biểu mẫu: 2 thẻ gần dùng nhất + "Xem tất cả (N)", trang riêng có ô tìm, "⋯" chỉ cho giám sát viên, dùng được offline; danh sách phiếu có ô tìm tên và lọc biểu mẫu; 2 biểu mẫu thì giữ thẻ (Could) | `forms-all.spec.ts`; unit `homeForms`, `filterForms`, `matchesQuery` (`formDisplay.test.ts`), `currentNavId` (`navMenu.test.ts`) | không ticket |
 | US-14 | Giám sát viên/Owner: tên người tạo trên dòng, lọc theo người tạo; điều tra viên không có (Could) | `record-creator.spec.ts`; unit `creatorOfRecord`, `recordCreators` (`recordFilter.test.ts`) | TV2-18, tech-debt N6 |
+| US-14 | Người tạo đã bị rút ghi "(đã rời dự án)" sau khi màn Thành viên tải danh sách; chưa tải thì không ghi (Could) | `record-creator.spec.ts` (ca "(đã rời dự án)"); unit `creatorLabel` (`recordFilter.test.ts`) | không ticket, tech-debt N37 |
 | US-14 | Phiếu đã xoá không hiện, trừ khi đang xung đột | `delete.spec.ts` (O7, O8, xoá mềm); `conflict.spec.ts` (ca xoá vs sửa hiện ở "Cần xử lý") | TV2-13 (#35), TV1-13 (#42), TV3-08 (#47) |
 | US-15 | Xem lịch sử sửa: mỗi lần ghi một mục, mới trước, ai, lúc nào, trường nào đổi (Could) | `record-history.spec.ts`; unit `buildHistoryView` (`client/src/recordHistory.test.ts`) | không ticket (#139) |
 | US-15 | Không có nút ở phiếu chưa lên server (Could) | `record-history.spec.ts` | không ticket (#139) |
@@ -356,3 +358,4 @@ Commit của từng tiêu chí xem trong PR tương ứng (`gh pr view <số> --
 | 0.44 | 2026-12-08 | US-14 thêm tiêu chí và dòng truy vết lọc theo người tạo (Could, TV2-18, design 0.5.106) |
 | 0.45 | 2026-12-08 | Bổ sung hai dòng lịch sử 0.42, 0.43 còn thiếu. Không đổi story hay truy vết |
 | 0.46 | 2026-12-08 | US-06 thêm tiêu chí mở địa chỉ cũ của phiếu đã rời máy (nợ N24; ca O10 trong `delete.spec.ts`) |
+| 0.47 | 2026-12-09 | US-14 thêm tiêu chí và dòng truy vết "(đã rời dự án)" (nợ N37, design 0.5.110) |

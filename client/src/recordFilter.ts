@@ -48,6 +48,15 @@ export function creatorOfRecord(record: Authored, me: Creator): Creator {
   return { id: record.createdBy, name: record.createdByName || record.createdBy };
 }
 
+/**
+ * Tên người tạo trên dòng phiếu (design §4.8, §6.2). Không có trong danh sách thành viên đã lưu thì thêm
+ * "(đã rời dự án)". Chưa có danh sách (chưa mở màn Thành viên trên máy này) thì không đoán, chỉ hiện tên.
+ */
+export function creatorLabel(creator: Creator, memberIds: readonly string[] | null): string {
+  if (memberIds === null || memberIds.includes(creator.id)) return creator.name;
+  return `${creator.name} (đã rời dự án)`;
+}
+
 /** Những người có phiếu trong danh sách, mỗi người một lần, xếp theo tên. */
 export function recordCreators(records: Authored[], me: Creator): Creator[] {
   const byId = new Map<string, Creator>();
