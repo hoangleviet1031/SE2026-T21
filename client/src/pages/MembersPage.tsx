@@ -7,6 +7,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Icon } from '../components/Icon';
 import { getAccountValue, type AccountProject } from '../db/accountDb';
 import { useCurrentProject } from '../db/current';
+import { saveMemberIds } from '../db/memberIds';
 import {
   MAX_ADD_NAMES,
   MEMBER_ERROR_TEXT,
@@ -109,6 +110,12 @@ function Members({ project, myUserId }: { project: AccountProject; myUserId: str
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Mỗi lần có danh sách mới từ server thì lưu mã thành viên xuống máy: trang Phiếu (offline) dùng để ghi
+  // "(đã rời dự án)" sau tên người tạo (design §6.2, nợ N37).
+  useEffect(() => {
+    if (members !== null) void saveMemberIds(project.id, members.map((m) => m.userId));
+  }, [members, project.id]);
 
   /**
    * Chạy một thao tác ghi. Thành công thì nạp lại danh sách; thao tác làm mình mất quyền thì đồng bộ

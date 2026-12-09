@@ -17,6 +17,7 @@ import { SYNC_FAILURE_MESSAGE, type SyncFailure } from '../sync/syncFailureMessa
 import { navigate } from '../useHashRoute';
 import {
   RECORD_FILTERS,
+  creatorLabel,
   creatorOfRecord,
   matchesFilter,
   needsAttention,
@@ -28,6 +29,7 @@ import { HOME_FORM_LIMIT, formTone, homeForms, latestForms, matchesQuery } from 
 import { RECORD_PAGE_SIZE, editedAtFormatter, groupKey, groupRecordsByForm, pageGroups, recordTitle } from '../recordList';
 import { Icon } from '../components/Icon';
 import { listTypingBuffers } from '../db/typingBuffer';
+import { getMemberIds } from '../db/memberIds';
 import { unsavedNewRecords } from '../typingBuffer';
 
 export function HomePage() {
@@ -87,6 +89,8 @@ function ProjectHome({ db }: { db: ProjectDb }) {
   const user = useLiveQuery(() => getAccountValue<MeResponse['user'] | null>('user', null), []);
   const me = canManage && user ? { id: user.id, name: user.name } : null;
   const creators = me ? recordCreators(rows.map((x) => x.r), me) : [];
+  // Danh sách thành viên lần gần nhất màn Thành viên tải được, để ghi "(đã rời dự án)" (§6.2); chưa có thì null
+  const memberIds = useLiveQuery(() => getMemberIds(db), [db]) ?? null;
   const [creatorFilter, setCreatorFilter] = useState('');
   // Người đang chọn không còn phiếu nào (đổi dự án, phiếu bị xoá) thì coi như "Tất cả", không để danh sách rỗng khó hiểu
   const byCreator = creators.length > 1 && creators.some((c) => c.id === creatorFilter) ? creatorFilter : '';
@@ -322,7 +326,7 @@ function ProjectHome({ db }: { db: ProjectDb }) {
                           </time>
                           {me && (
                             <span className="creator" data-testid="record-creator">
-                              Người tạo: {creatorOfRecord(r, me).name}
+                              Người tạo: {creatorLabel(creatorOfRecord(r, me), memberIds)}
                             </span>
                           )}
                         </div>

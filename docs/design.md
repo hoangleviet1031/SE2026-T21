@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.109 (2026-12-08)
+- **Phiên bản:** 0.5.110 (2026-12-09)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -143,6 +143,7 @@
 | 0.5.107 | 2026-12-08 | §12 và deploy.md: bản kéo tay về máy khác làm 2 tuần một lần thay vì hằng tuần (chốt 2026-12-05 khi làm N9). Không đổi code |
 | 0.5.108 | 2026-12-08 | Rà tài liệu với code: "(đã rời dự án)" ở §4.8, §6.2 ghi rõ chưa có code (tech-debt N37); §3 bỏ câu trỏ tới nhãn 🆕 không còn. Không đổi hành vi |
 | 0.5.109 | 2026-12-08 | Trả nợ N24: phiếu đã xoá và rời máy được ghi dấu `meta` `gone:<recordId>`, địa chỉ cũ báo "Phiếu này đã bị xoá khỏi máy." thay vì form trống (§4.2, §5.7, §10.1 O10). Chỉ client; không đổi API, schema Dexie. Dương cho phép 2026-12-08 |
+| 0.5.110 | 2026-12-09 | Trả nợ N37: "(đã rời dự án)" sau tên người tạo ở danh sách phiếu (§4.8), theo danh sách thành viên màn Thành viên tải được lần gần nhất, lưu ở `meta` `memberIds` (§6.2). Chỉ client; không đổi API, schema Dexie. Dương cho phép 2026-12-09, chọn cách lưu khi mở màn Thành viên |
 
 ## Mục lục
 
@@ -652,7 +653,7 @@ Theo ADR 0002, phần tài khoản và vai trò theo ADR 0003. Mọi mục dư�
 Trang chủ của dự án đang chọn. Đọc từ IndexedDB (`liveQuery`), không gọi API.
 
 - **Nhóm theo form**, mỗi form một mục có số phiếu; trong mục, phiếu sắp theo `updatedAt` cục bộ mới nhất trước. Mục theo thứ tự thẻ form; phiếu có form không còn trên máy gom vào mục cuối "Biểu mẫu chưa có trên máy". Khi bộ lọc đang bật, số phiếu đếm theo bộ lọc và mục không còn phiếu khớp thì ẩn.
-- **Mỗi dòng:** tiêu đề phiếu (giá trị trường `text` đầu tiên không ẩn, rỗng thì "Phiếu chưa có tên"), nhãn trạng thái hiển thị (§5.1, §5.6), giờ sửa cuối. Với `supervisor`/`owner` thêm tên người tạo (`createdByName`, kèm "(đã rời dự án)" nếu cần; phần "(đã rời dự án)" chưa làm, tech-debt N37).
+- **Mỗi dòng:** tiêu đề phiếu (giá trị trường `text` đầu tiên không ẩn, rỗng thì "Phiếu chưa có tên"), nhãn trạng thái hiển thị (§5.1, §5.6), giờ sửa cuối. Với `supervisor`/`owner` thêm tên người tạo (`createdByName`, kèm "(đã rời dự án)" nếu cần, cách xác định ở §6.2).
   - Có code (tech-debt N10, N11; `client/src/recordList.ts`): "không ẩn" theo `hidden` của đúng bản form của phiếu (§4.1), máy thiếu bản đó thì theo bản mới nhất cùng form (id trường không đổi giữa các bản); không có form thì "Phiếu chưa có tên". Giờ sửa theo giờ máy, chỉ để hiển thị (dạng chữ ở ui.md màn hình 2). Tên người tạo: chưa có code (TV2-18).
 - **Bộ lọc:** trạng thái ("Tất cả", "Cần xử lý", "Chưa đồng bộ", "Nháp", "Lỗi"); với `supervisor` thêm lọc theo người tạo (cần `createdBy`, §6.2). Ô tìm kiếm theo tiêu đề phiếu. Bộ lọc chạy trên index `syncState` và lọc trong bộ nhớ, đủ cho 2.000 phiếu (§11.2).
   - Có code (TV3-07, `client/src/recordFilter.ts`): lọc theo nhãn hiển thị (§5.6) chứ không theo `syncState` thô. "Cần xử lý" = xung đột, lỗi, lỗi ảnh; "Chưa đồng bộ" = chờ đồng bộ, đang tải ảnh; "Nháp"; "Lỗi" = lỗi, lỗi ảnh. Số "Cần xử lý (n)" đầu danh sách, bấm vào thì bật bộ lọc đó. Có code (TV2-18, tech-debt N6; `creatorOfRecord`, `recordCreators` ở `client/src/recordFilter.ts`): với `supervisor`/`owner` mỗi dòng có "Người tạo: <tên>", và khi danh sách có phiếu của từ 2 người thì thêm ô chọn "Người tạo: Tất cả", áp cùng các bộ lọc khác. Phiếu chưa được server nhận (chưa có `createdBy`) tính là của người đang đăng nhập; tên rỗng thì hiện `userId`. `surveyor` không có hai thứ này. "(đã rời dự án)" chưa làm: máy không có danh sách thành viên khi offline. Có code (Could, Dương duyệt 2026-12-06; `matchesQuery` ở `client/src/formDisplay.ts`): từ 3 biểu mẫu thêm ô tìm theo tiêu đề phiếu (không phân biệt dấu, hoa thường) và ô chọn biểu mẫu, cùng áp dụng với bộ lọc trạng thái; đổi một trong ba thì các nhóm về trang đầu.
@@ -883,7 +884,7 @@ interface RecordHistoryEntry {
 ```
 
 - **Vì sao gửi kèm tên:** màn hình xung đột cần hiện "**Lan** đã sửa…" (§4.5) ngay cả khi offline, và surveyor không được gọi `GET P/members`. Server ghép tên từ bảng `users` lúc trả response; client lưu theo bản ghi nên đọc được khi offline. Tên đổi sau đó thì bản đã tải về vẫn hiện tên cũ tới lần pull kế tiếp, chấp nhận được.
-- **"(đã rời dự án)":** client tự thêm khi `createdBy` không có trong danh sách thành viên mà supervisor tải được; surveyor không cần (chỉ thấy phiếu của chính mình). Chưa có code (tech-debt N37).
+- **"(đã rời dự án)":** client tự thêm khi `createdBy` không có trong danh sách thành viên mà supervisor tải được; surveyor không cần (chỉ thấy phiếu của chính mình). Có code (trả nợ N37; `client/src/db/memberIds.ts`, `creatorLabel` ở `client/src/recordFilter.ts`): danh sách thành viên là bản màn Thành viên (§4.7) tải được lần gần nhất trên máy này, lưu mã thành viên vào `meta` `memberIds` của CSDL dự án (không đổi schema Dexie); trang Phiếu đọc bản này nên dùng được khi offline. Máy chưa mở màn Thành viên của dự án lần nào thì chưa có danh sách và không ghi "(đã rời dự án)" (không đoán); người bị rút sau lần tải gần nhất chỉ được ghi sau khi mở lại màn Thành viên.
 - `updatedAt` là ISO 8601 UTC; UI hiển thị theo múi giờ của máy, chỉ để đọc, không dùng để so thứ tự (bất biến 4).
 - Có code (TV1-17 phần 1): server ghép tên bằng LEFT JOIN `users` ở mọi response có `ServerRecord`/`RecordHistoryEntry` (pull, PUT, `409`, `GET history`); không tìm thấy tài khoản thì tên là chuỗi rỗng, client hiện userId thay vào. Response PUT đã lưu theo `Idempotency-Key` khi replay trả tên tại lần ghi đầu. Có code (TV1-17 phần 2): client lưu `createdBy`, `createdByName` vào phiếu mỗi khi nhận bản server (push, pull, tự gộp, giải quyết xung đột), không đổi schema Dexie; response cũ thiếu trường thì giữ giá trị đang có. Phiếu tải về trước đó chưa có người tạo tới khi được ghi lại (không pull lại toàn bộ). Màn hình xung đột hiện `updatedByName` của lần sửa cuối, tên rỗng hoặc bản xung đột cũ thì hiện userId.
 

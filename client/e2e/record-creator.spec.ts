@@ -74,3 +74,20 @@ test('điều tra viên: không có ô lọc và tên người tạo', async ({ 
   await expect(page.getByRole('combobox', { name: 'Người tạo' })).toHaveCount(0);
   await expect(page.getByTestId('record-creator')).toHaveCount(0);
 });
+
+test('giám sát viên: người tạo đã bị rút ghi "(đã rời dự án)" sau khi mở màn Thành viên', async ({ page, request }) => {
+  const s = await seed(request, ['lan', 'minh']);
+  await openProject(page, 'lan', s.name);
+  const minhRow = page.getByTestId('record-creator').filter({ hasText: /minh/i });
+  await expect(minhRow).toHaveCount(1);
+
+  // Minh bị rút khỏi dự án; máy chưa tải danh sách thành viên mới thì không đoán là đã rời (design §6.2)
+  await setMembership(request, s.id, 'u_minh', null);
+  await expect(page.getByText('(đã rời dự án)')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Thành viên' }).click();
+  await expect(page.getByTestId('members')).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('link', { name: 'Phiếu', exact: true }).click();
+  await expect(minhRow).toHaveText(/\(đã rời dự án\)$/, { timeout: 10_000 });
+  await expect(page.getByTestId('record-creator').filter({ hasText: '(đã rời dự án)' })).toHaveCount(1);
+});
