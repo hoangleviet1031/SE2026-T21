@@ -384,6 +384,40 @@ describe('/api/admin/users', () => {
     expect(await again.json()).toEqual({ revokedSessions: 0 });
   });
 
+  it('enable: mở khoá, đăng nhập lại bằng mật khẩu cũ; phiên đã thu hồi lúc khoá không quay lại; gọi lại vẫn 200', async () => {
+    const hoa = await newAccount();
+    expect((await call('POST', `/admin/users/${hoa.id}/disable`, t.tokens.admin)).status).toBe(200);
+
+    const res = await call('POST', `/admin/users/${hoa.id}/enable`, t.tokens.admin);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({});
+    expect(t.db.prepare(`SELECT disabled FROM users WHERE id = ?`).get(hoa.id)).toEqual({ disabled: 0 });
+    expect((await search(hoa.username))[0]?.disabled).toBe(false);
+    for (const token of hoa.tokens) expect((await call('GET', '/me', token)).status).toBe(401);
+    expect(await loginStatus(hoa.username, PASSWORD)).toBe(200);
+
+    const again = await call('POST', `/admin/users/${hoa.id}/enable`, t.tokens.admin);
+    expect(again.status).toBe(200);
+    expect(t.db.prepare(`SELECT disabled FROM users WHERE id = ?`).get(hoa.id)).toEqual({ disabled: 0 });
+  });
+
+  it('enable: id không có → 404 not_found; người thường (kể cả Owner) → 403, tài khoản vẫn khoá', async () => {
+    const missing = await call('POST', '/admin/users/u_khongco/enable', t.tokens.admin);
+    expect(missing.status).toBe(404);
+    expect((await missing.json()).error).toBe('not_found');
+
+    const hoa = await newAccount();
+    expect((await call('POST', `/admin/users/${hoa.id}/disable`, t.tokens.admin)).status).toBe(200);
+    for (const token of [t.tokens.lan, t.tokens.chu]) {
+      const res = await call('POST', `/admin/users/${hoa.id}/enable`, token);
+      expect(res.status).toBe(403);
+      expect((await res.json()).error).toBe('forbidden');
+    }
+    expect((await call('POST', `/admin/users/${hoa.id}/enable`)).status).toBe(401);
+    expect(t.db.prepare(`SELECT disabled FROM users WHERE id = ?`).get(hoa.id)).toEqual({ disabled: 1 });
+    expect(await loginStatus(hoa.username, PASSWORD)).toBe(401);
+  });
+
   it('revoke-sessions: mọi phiên hết hiệu lực, tài khoản vẫn đăng nhập lại được', async () => {
     const hoa = await newAccount();
     const res = await call('POST', `/admin/users/${hoa.id}/revoke-sessions`, t.tokens.admin);

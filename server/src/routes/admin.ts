@@ -4,7 +4,7 @@ import { getUser } from '../auth';
 import type { Db } from '../db';
 import { assignOwner, listProjects, setProjectArchived } from '../repo/projects';
 import { decideProjectRequest, listProjectRequestsForAdmin } from '../repo/projectRequests';
-import { disableUserAccount, resetUserPassword, revokeUserSessions, searchUsers } from '../repo/users';
+import { disableUserAccount, enableUserAccount, resetUserPassword, revokeUserSessions, searchUsers } from '../repo/users';
 
 // /api/admin: duyệt yêu cầu mở tổ chức, khoá/mở tổ chức, chỉ định Owner, quản lý tài khoản (A3). Chỉ admin (requireAdmin gắn
 // ở app.ts). Admin không tạo tổ chức trực tiếp và không bao giờ là thành viên tổ chức nào, nên không
@@ -75,6 +75,12 @@ export function adminRouter(db: Db): Router {
     const revokedSessions = disableUserAccount(db, req.params.id);
     if (revokedSessions === undefined) return void res.status(404).json({ error: 'not_found' });
     res.json({ revokedSessions });
+  });
+
+  // Admin đang đăng nhập thì không thể đang bị khoá, nên không cần chặn tự mở khoá.
+  r.post('/users/:id/enable', (req, res) => {
+    if (!enableUserAccount(db, req.params.id)) return void res.status(404).json({ error: 'not_found' });
+    res.json({});
   });
 
   r.post('/users/:id/revoke-sessions', (req, res) => {
