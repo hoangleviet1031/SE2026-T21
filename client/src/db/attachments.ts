@@ -1,7 +1,8 @@
-import { NO_PHOTOS, addTotals, sumPhotos, type PhotoTotals } from '../photoCleanup';
+import { NO_CLEANUP, addCleanupTotals, findOrphanPhotos, sumPhotos, type CleanupTotals } from '../photoCleanup';
 import { accountDb } from './accountDb';
 import { openProjectDb, projectDbExists } from './current';
-import type { ProjectDb } from './projectDb';
+import type { LocalAttachment, ProjectDb } from './projectDb';
+import { listTypingBuffers } from './typingBuffer';
 
 // Ghi ảnh vào bảng attachments của dự án (design §4.4, §5.6). Component gọi qua đây,
 // không ghi thẳng db.attachments (client/CLAUDE.md).
@@ -48,28 +49,44 @@ export async function addPhoto(db: ProjectDb, input: { recordId: string; fieldId
   return id;
 }
 
-// Dọn ảnh đã tải lên (design §5.6 "Dọn ảnh trên máy", nút ở Cài đặt). Chỉ ảnh `done`: server đã có file, nên
-// xoá trên máy không mất gì. Ảnh `pending`, `uploading`, `failed` không bao giờ bị đụng, kể cả ảnh không còn
-// phiếu nào tham chiếu: ảnh vừa chọn ở form đang mở chưa bấm Lưu cũng ở dạng đó (CLAUDE.md bất biến 1).
+// Dọn ảnh trên máy (design §5.6 "Dọn ảnh trên máy", nút ở Cài đặt): ảnh `done` (server đã có file, xoá trên máy
+// không mất gì) và ảnh chưa gửi mồ côi (nợ N27): `pending`/`failed`, chọn từ hơn một giờ trước, không còn phiếu,
+// op, xung đột hay bộ đệm đang nhập nào tham chiếu (`findOrphanPhotos`). Người dùng đã xác nhận với câu ghi
+// riêng số ảnh chưa gửi (CLAUDE.md bất biến 1). Ảnh chưa gửi của phiếu đang dùng không bao giờ bị đụng.
 
 const uploadedPhotos = (db: ProjectDb) => db.attachments.where('uploadState').equals('done');
 
-/** Số ảnh server đã có còn nằm trên máy và dung lượng blob của chúng. */
-export async function uploadedPhotoStats(db: ProjectDb): Promise<PhotoTotals> {
-  return sumPhotos(await uploadedPhotos(db).toArray());
+/** Mọi chỗ có thể giữ id ảnh: phiếu chưa xoá (phiếu đã xoá mà còn op hay xung đột thì nằm ở hai bảng kia). */
+async function orphanPhotos(db: ProjectDb, now: number): Promise<LocalAttachment[]> {
+  const unsent = await db.attachments.where('uploadState').anyOf('pending', 'failed').toArray();
+  if (unsent.length === 0) return [];
+  const records = await db.records.filter((r) => !r.deleted).toArray();
+  const sources = [records, await db.outbox.toArray(), await db.conflicts.toArray(), await listTypingBuffers(db)];
+  return findOrphanPhotos(unsent, sources, now);
+}
+
+async function cleanupTotals(db: ProjectDb, now: number): Promise<{ rows: LocalAttachment[]; totals: CleanupTotals }> {
+  const orphans = await orphanPhotos(db, now);
+  const rows = [...(await uploadedPhotos(db).toArray()), ...orphans];
+  return { rows, totals: { ...sumPhotos(rows), unsent: orphans.length } };
+}
+
+/** Số ảnh sẽ dọn và dung lượng blob của chúng. */
+export async function cleanupPhotoStats(db: ProjectDb): Promise<CleanupTotals> {
+  return (await cleanupTotals(db, Date.now())).totals;
 }
 
 /**
  * Xoá cả dòng chứ không chỉ blob: không còn dòng thì ô ảnh coi như "máy chưa có blob" và tự tải lại khi mở
- * phiếu (sync/photoDownload.ts), nhãn phiếu và khoá Đăng xuất không đổi vì chúng chỉ xét dòng chưa `done`.
- * Một transaction chỉ trên `attachments`: không đụng phiếu, không tạo op. Không cần khoá vòng đồng bộ, vì ảnh
- * đang gửi chưa `done` nên không nằm trong tập bị xoá. Trả số thật đã xoá, có thể khác số lúc hỏi xác nhận.
+ * phiếu (sync/photoDownload.ts). Một transaction đọc lại mọi chỗ tham chiếu rồi xoá: không đụng phiếu, không
+ * tạo op. Nơi gọi giữ khoá vòng đồng bộ để không có op hay ảnh nào đổi trạng thái giữa chừng. Trả số thật đã
+ * xoá, có thể khác số lúc hỏi xác nhận.
  */
-export async function deleteUploadedPhotos(db: ProjectDb): Promise<PhotoTotals> {
-  return db.transaction('rw', db.attachments, async () => {
-    const rows = await uploadedPhotos(db).toArray();
+export async function deleteCleanupPhotos(db: ProjectDb): Promise<CleanupTotals> {
+  return db.transaction('rw', [db.attachments, db.records, db.outbox, db.conflicts, db.meta], async () => {
+    const { rows, totals } = await cleanupTotals(db, Date.now());
     await db.attachments.bulkDelete(rows.map((row) => row.id));
-    return sumPhotos(rows);
+    return totals;
   });
 }
 
@@ -86,9 +103,9 @@ async function activeProjectDbs(): Promise<ProjectDb[]> {
 }
 
 /** Tổng trên mọi tổ chức đang tham gia: dòng "Đã dùng" ở Cài đặt cũng là của cả máy. */
-export async function uploadedPhotoStatsOnDevice(): Promise<PhotoTotals> {
-  let totals = NO_PHOTOS;
-  for (const db of await activeProjectDbs()) totals = addTotals(totals, await uploadedPhotoStats(db));
+export async function cleanupPhotoStatsOnDevice(): Promise<CleanupTotals> {
+  let totals = NO_CLEANUP;
+  for (const db of await activeProjectDbs()) totals = addCleanupTotals(totals, await cleanupPhotoStats(db));
   return totals;
 }
 
@@ -96,12 +113,12 @@ export async function uploadedPhotoStatsOnDevice(): Promise<PhotoTotals> {
  * Dọn từng tổ chức, mỗi tổ chức một transaction. Một tổ chức lỗi thì vẫn dọn các tổ chức còn lại và báo
  * `failed`, kèm số thật đã dọn: màn hình hiện cả hai, không báo "đã dọn" sai số (design §8).
  */
-export async function deleteUploadedPhotosOnDevice(): Promise<{ cleaned: PhotoTotals; failed: boolean }> {
-  let cleaned = NO_PHOTOS;
+export async function deleteCleanupPhotosOnDevice(): Promise<{ cleaned: CleanupTotals; failed: boolean }> {
+  let cleaned = NO_CLEANUP;
   let failed = false;
   for (const db of await activeProjectDbs()) {
     try {
-      cleaned = addTotals(cleaned, await deleteUploadedPhotos(db));
+      cleaned = addCleanupTotals(cleaned, await deleteCleanupPhotos(db));
     } catch (e) {
       console.warn('không dọn được ảnh của tổ chức', db.projectId, e);
       failed = true;

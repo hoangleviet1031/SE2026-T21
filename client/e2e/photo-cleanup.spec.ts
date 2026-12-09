@@ -4,7 +4,7 @@ import { API, PROJECT, TOKENS, answerConfirm, authHeaders, login, makeImage, rea
 
 // O11 (design §4.2, §5.6, §8; ui.md màn hình 8; requirements US-03): nút "Dọn ảnh đã tải lên" ở Cài đặt chỉ
 // xoá ảnh server đã có (`done`), xoá cả dòng nên mở lại phiếu thì ảnh tự tải về như ảnh của máy khác (O9).
-// Ảnh chưa gửi không bị đụng. minh là điều tra viên, lan là giám sát viên ở dự án Y tế xã.
+// Ảnh chưa gửi của phiếu đang dùng không bị đụng; ảnh chưa gửi mồ côi quá một giờ thì dọn sau khi xác nhận (N27). minh là điều tra viên, lan là giám sát viên ở dự án Y tế xã.
 
 const DB = `field-survey-p-${PROJECT}`;
 const TEST_API = 'http://localhost:3001/api/__test';
@@ -339,4 +339,84 @@ test('O11: ảnh tải về để xem cũng dọn được, kể cả ảnh củ
   await openRecord(page, keptName);
   await expectDecodedImage(page);
   expect((await storedPhoto(page, kept.photoId))?.sha256).toBe(sha256(kept.image));
+});
+
+/** Lùi giờ chọn của mọi ảnh trên máy `ms` (giờ thiết bị), để không phải chờ thật một giờ. */
+function agePhotos(page: Page, ms: number): Promise<void> {
+  return page.evaluate(
+    ({ dbName, ms }) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open(dbName);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('attachments', 'readwrite');
+          const store = tx.objectStore('attachments');
+          const all = store.getAll();
+          all.onsuccess = () => {
+            for (const row of all.result as { createdAt?: number }[]) store.put({ ...row, createdAt: (row.createdAt ?? Date.now()) - ms });
+          };
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    { dbName: DB, ms },
+  );
+}
+
+test('N27: ảnh chưa gửi đã bỏ khỏi phiếu, chọn hơn một giờ trước, được dọn sau khi xác nhận; ảnh của phiếu đang dùng giữ nguyên', async ({
+  page,
+  context,
+  request,
+}) => {
+  await login(page);
+  await expect(page.getByText('Khảo sát hộ gia đình', { exact: true })).toBeVisible();
+  await context.setOffline(true);
+  await expect(page.getByTestId('network-status')).toHaveText('Ngoại tuyến');
+
+  const keptName = uniqueName('Ảnh giữ');
+  const keptId = await createRecordWithPhoto(page, keptName);
+  const droppedName = uniqueName('Ảnh bỏ');
+  const droppedId = await createRecordWithPhoto(page, droppedName);
+  await openRecord(page, droppedName);
+  await page.getByRole('button', { name: 'Bỏ ảnh 1' }).click();
+  await expect(page.getByTestId('photo-thumb')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Lưu' }).click();
+  await expect(recordRow(page, droppedName)).toHaveCount(1);
+  const dropped = await storedPhoto(page, droppedId);
+  const kept = await storedPhoto(page, keptId);
+  expect(dropped?.uploadState).toBe('pending');
+
+  // Ảnh vừa chọn chưa tới một giờ: chưa dọn (có thể đang nằm ở form mở ở tab khác)
+  await openSettings(page);
+  await expect(cleanupButton(page)).toBeDisabled();
+
+  // Ghi thẳng IndexedDB nên liveQuery của app không hay: rời trang Cài đặt rồi mở lại để đếm lại
+  await agePhotos(page, 2 * 60 * 60 * 1000);
+  await page.goto('/#/');
+  await expect(recordRow(page, keptName)).toHaveCount(1);
+  await openSettings(page);
+  await expect(cleanupButton(page)).toBeEnabled();
+  const unsentConfirm = `Xoá 1 ảnh khỏi máy này (${sizeText(dropped?.size ?? 0)})? Trong đó 1 ảnh chưa gửi đã bị bỏ khỏi phiếu hoặc thuộc phiếu đã xoá: xoá rồi không lấy lại được. Ảnh đã tải lên vẫn còn trên máy chủ. Ảnh chưa gửi của phiếu đang dùng được giữ nguyên.`;
+  await cleanupButton(page).click();
+  await answerConfirm(page, unsentConfirm, 'Huỷ');
+  expect((await storedPhotos(page)).map((p) => p.id).sort()).toEqual([droppedId, keptId].sort());
+
+  await cleanupButton(page).click();
+  await answerConfirm(page, unsentConfirm, 'Dọn ảnh');
+  await expect(page.getByTestId('cleanup-photos-done')).toHaveText(doneText(1, dropped?.size ?? 0));
+  expect((await storedPhotos(page)).map((p) => p.id)).toEqual([keptId]);
+  await expect(cleanupButton(page)).toBeDisabled();
+
+  // Có mạng: hai phiếu lên server, ảnh của phiếu đang dùng lên đúng từng byte, ảnh đã dọn không bao giờ được gửi
+  await context.setOffline(false);
+  await page.goto('/');
+  await expect(recordRow(page, keptName).getByTestId('sync-state')).toHaveText('Đã đồng bộ', { timeout: 30_000 });
+  await expect(recordRow(page, droppedName).getByTestId('sync-state')).toHaveText('Đã đồng bộ', { timeout: 30_000 });
+  const res = await request.get(`${API}/attachments/${keptId}`, { headers: authHeaders(TOKENS.minh) });
+  expect(res.status()).toBe(200);
+  expect(sha256(Buffer.from(await res.body()))).toBe(kept?.sha256);
+  expect(uploadCalls(await requestLog(request), droppedId)).toEqual([]);
 });

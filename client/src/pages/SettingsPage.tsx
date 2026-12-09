@@ -15,11 +15,11 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Icon } from '../components/Icon';
 import { UsernameActions } from '../components/UsernameActions';
 import { getAccountValue } from '../db/accountDb';
-import { deleteUploadedPhotosOnDevice, uploadedPhotoStatsOnDevice } from '../db/attachments';
+import { cleanupPhotoStatsOnDevice, deleteCleanupPhotosOnDevice } from '../db/attachments';
 import { getCurrentProjectId, openProjectDb, projectDbExists, useCurrentProject } from '../db/current';
 import { deviceStatus } from '../deviceStatus';
 import { formatBytes, storageNearlyFull, usagePercent } from '../formatBytes';
-import { logout, projectsBlockingLogout, wipeDeviceData } from '../logout';
+import { logout, projectsBlockingLogout, wipeDeviceData, withSyncLock } from '../logout';
 import {
   CLEANUP_BUTTON,
   CLEANUP_CONFIRM_LABEL,
@@ -27,7 +27,7 @@ import {
   CLEANUP_FAILED_MSG,
   cleanupConfirmText,
   cleanupDoneText,
-  type PhotoTotals,
+  type CleanupTotals,
 } from '../photoCleanup';
 import { apiFailure, changePassword } from '../sync/api';
 import { requestSync } from '../sync/engine';
@@ -282,11 +282,11 @@ export function SettingsPage() {
  * nên offline vẫn dùng được. Đếm bằng liveQuery: ảnh vừa lên server xong thì nút tự bật.
  */
 function PhotoCleanup({ onCleaned }: { onCleaned: () => Promise<void> }) {
-  const totals = useLiveQuery(uploadedPhotoStatsOnDevice, []);
+  const totals = useLiveQuery(cleanupPhotoStatsOnDevice, []);
   // Con số chốt lúc bấm nút: hộp đang mở mà vòng đồng bộ gửi thêm ảnh thì câu hỏi không tự đổi dưới tay người dùng
-  const [asking, setAsking] = useState<PhotoTotals | null>(null);
+  const [asking, setAsking] = useState<CleanupTotals | null>(null);
   const [busy, setBusy] = useState(false);
-  const [cleaned, setCleaned] = useState<PhotoTotals | null>(null);
+  const [cleaned, setCleaned] = useState<CleanupTotals | null>(null);
   const [failed, setFailed] = useState(false);
   const emptyId = useId();
   const empty = totals !== undefined && totals.count === 0;
@@ -297,7 +297,8 @@ function PhotoCleanup({ onCleaned }: { onCleaned: () => Promise<void> }) {
     setCleaned(null);
     setFailed(false);
     try {
-      const result = await deleteUploadedPhotosOnDevice();
+      // Trong khoá vòng đồng bộ: ảnh chưa gửi mồ côi xét theo op và phiếu, không được đổi giữa chừng (nợ N27)
+      const result = await withSyncLock(deleteCleanupPhotosOnDevice);
       // Số thật đã xoá, có thể khác số trong hộp; không xoá được ảnh nào thì không báo "đã dọn"
       if (result.cleaned.count > 0) setCleaned(result.cleaned);
       setFailed(result.failed);
