@@ -1,6 +1,6 @@
 # Yêu cầu: user story, tiêu chí chấp nhận và truy vết
 
-- **Phiên bản:** 0.48 (2026-12-09)
+- **Phiên bản:** 0.49 (2026-12-09)
 - **Liên quan:** vấn đề, kết quả mong muốn và phạm vi ở [design.md §1](design.md#1-mục-tiêu-và-phạm-vi); người dùng, mâu thuẫn và kịch bản ở [§2](design.md#2-người-dùng-và-kịch-bản-chính); kịch bản chất lượng ở [§11.4](design.md#114-kịch-bản-chất-lượng); mã test ở [§10.1](design.md#101-ma-trận-e2e-bắt-buộc) và [ADR 0002](adr/0002-multi-tenancy.md#kiểm-chứng).
 
 File này nối **vấn đề → kết quả → story → tiêu chí → test → ticket/PR**, để mỗi người trả lời được "yêu cầu này vì sao có và repo chứng minh nó ở đâu" (Lecture 03). Spec chi tiết vẫn ở design.md; ở đây chỉ ghi hành vi người dùng thấy được.
@@ -57,6 +57,7 @@ Story viết **sau** khi phần lớn đã có code, để truy vết lại nh�
 - **Given** ảnh chụp 4–6 MB, **when** lưu vào phiếu, **then** ảnh sau nén ≤ 600 KB (trừ ảnh quá nhiều chi tiết, vẫn được lưu).
 - **Given** phiếu do máy khác tạo có ảnh đã lên server, **when** tôi mở phiếu lúc có mạng, **then** ảnh hiện ra, nhãn vẫn "Đã đồng bộ", không có op mới và ảnh không bị gửi lại; mở lại khi offline vẫn thấy. Lần đầu không có mạng thì báo "Cần kết nối để xem ảnh này", có mạng thì tải được; ảnh chưa lên server thì báo "Ảnh chưa được tải lên"; chưa thấy ảnh thì không bỏ được ảnh đó.
 - **Given** máy có ảnh đã lên server (ảnh tôi chụp đã gửi xong, ảnh tải về để xem), **when** tôi bấm [Dọn ảnh đã tải lên] ở Cài đặt, **then** app hỏi lại kèm số ảnh và dung lượng; Huỷ thì không đổi gì; đồng ý thì các ảnh đó rời máy, phiếu và nhãn không đổi, không có op mới, ảnh chưa gửi còn nguyên và vẫn lên server; mở lại phiếu khi có mạng thì ảnh tự tải về. Không có ảnh nào để dọn thì nút khoá kèm lý do.
+- (Could) **Given** tôi đã bỏ một ảnh chưa gửi khỏi phiếu (hoặc phiếu của nó đã xoá xong) từ hơn một giờ trước, **when** bấm [Dọn ảnh đã tải lên], **then** hộp hỏi lại ghi riêng số ảnh chưa gửi sẽ mất; đồng ý thì ảnh đó rời máy và không bao giờ được gửi, ảnh chưa gửi của phiếu đang dùng còn nguyên và vẫn lên server.
 - **Given** đang offline, **when** bấm "Lấy vị trí" rồi Lưu, **then** phiếu có toạ độ; có mạng thì server nhận đúng toạ độ đó.
 - **Given** chưa cho phép quyền vị trí (hoặc máy không lấy được vị trí trong 30 s), **when** bấm "Lấy vị trí", **then** thấy câu hướng dẫn (design §8) và giá trị trường không đổi.
 
@@ -231,6 +232,7 @@ Mỗi dòng: tiêu chí (theo thứ tự gạch đầu dòng trong story) → te
 | US-03 | Ảnh sau nén ≤ 600 KB | `photo.spec.ts`; unit `fitWithin` (`client/src/media/compress.test.ts`) | TV3-03 (#31) |
 | US-03 | Xem ảnh của phiếu máy khác tạo | O9 `photo-download.spec.ts`; unit `client/src/sync/photoDownloadRules.test.ts` | Không ticket (#122) |
 | US-03 | Dọn ảnh đã tải lên ở Cài đặt, ảnh chưa gửi không bị đụng | O11 `photo-cleanup.spec.ts`; unit `client/src/photoCleanup.test.ts`; `settings.spec.ts` (câu cảnh báo gần đầy trỏ tới nút) | Không ticket (#141) |
+| US-03 | Dọn ảnh chưa gửi mồ côi (bỏ khỏi phiếu, quá một giờ) sau khi xác nhận; ảnh của phiếu đang dùng giữ nguyên (Could) | `photo-cleanup.spec.ts` (ca N27); unit `findOrphanPhotos`, `cleanupConfirmText` (`photoCleanup.test.ts`) | không ticket, tech-debt N27 |
 | US-03 | Lấy GPS khi offline | `gps-offline.spec.ts`; unit luật `gps` trong `recordValidation.test.ts` | TV1-05 (#7, #17); TV3-14 (#83) |
 | US-03 | Không lấy được vị trí → câu hướng dẫn | `gps-errors.spec.ts`; unit `client/src/gps.test.ts` | TV1-12 (#69, b2 p1 #70) |
 | US-04 | 500 hai lần → một bản ghi | R1 `offline.spec.ts` | TV2-09 (#16) |
@@ -361,3 +363,4 @@ Commit của từng tiêu chí xem trong PR tương ứng (`gh pr view <số> --
 | 0.46 | 2026-12-08 | US-06 thêm tiêu chí mở địa chỉ cũ của phiếu đã rời máy (nợ N24; ca O10 trong `delete.spec.ts`) |
 | 0.47 | 2026-12-09 | US-14 thêm tiêu chí và dòng truy vết "(đã rời dự án)" (nợ N37, design 0.5.110) |
 | 0.48 | 2026-12-09 | US-12 thêm tiêu chí mở khoá tài khoản ở A3 (Could, design 0.5.111); dòng truy vết A3 thêm ca mở khoá |
+| 0.49 | 2026-12-09 | US-03 thêm tiêu chí và dòng truy vết dọn ảnh chưa gửi mồ côi (nợ N27, design 0.5.112) |

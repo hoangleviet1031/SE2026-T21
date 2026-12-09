@@ -55,8 +55,11 @@ export async function clearLocalAccountData(): Promise<void> {
   });
 }
 
-/** Chạy trong SYNC_LOCK như vòng đồng bộ; trình duyệt thiếu Web Locks thì engine cũng chạy không khoá (engine.ts). */
-async function withSyncLock(run: () => Promise<BlockedProject[]>): Promise<BlockedProject[]> {
+/**
+ * Chạy trong SYNC_LOCK như vòng đồng bộ; trình duyệt thiếu Web Locks thì engine cũng chạy không khoá (engine.ts).
+ * Dùng cả cho dọn ảnh mồ côi ở Cài đặt (nợ N27): xét "còn ai tham chiếu" lúc vòng đồng bộ không chạy.
+ */
+export async function withSyncLock<T>(run: () => Promise<T>): Promise<T> {
   if (!('locks' in navigator)) return run();
   return navigator.locks.request(SYNC_LOCK, run);
 }
