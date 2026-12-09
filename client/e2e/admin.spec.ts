@@ -328,7 +328,7 @@ async function apiLogin(request: APIRequestContext, username: string, password: 
 const userRow = (page: Page, username: string) => page.getByTestId(`user-row-${username}`);
 
 const lockMessage = (username: string) =>
-  `Khoá tài khoản "${username}"? Mọi phiên đăng nhập bị thu hồi, người này không đăng nhập được nữa. Trang này không mở khoá được.`;
+  `Khoá tài khoản "${username}"? Mọi phiên đăng nhập bị thu hồi, người này không đăng nhập được nữa.`;
 
 test('Q10 A3: tìm tài khoản; cấp lại mật khẩu (có xác nhận) hiện mật khẩu tạm một lần; thu hồi phiên; khoá (có xác nhận)', async ({
   page,
@@ -386,16 +386,31 @@ test('Q10 A3: tìm tài khoản; cấp lại mật khẩu (có xác nhận) hi�
   const third = await apiLogin(request, username, temp);
   expect(third.status).toBe(200);
 
-  // Khoá: hỏi lại bằng nút đỏ; xong dòng còn trạng thái, hết nút, focus về dòng kết quả
+  // Khoá: hỏi lại bằng nút đỏ; xong dòng còn trạng thái và chỉ nút [Mở khoá], focus về dòng kết quả
   await row.getByRole('button', { name: 'Khoá' }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Khoá', exact: true })).toHaveClass(/danger/);
   await answerConfirm(page, lockMessage(username), 'Khoá');
   await expect(page.getByTestId('admin-notice')).toHaveText(`Đã khoá: ${username}`);
   await expect(page.getByTestId('admin-notice')).toBeFocused();
   await expect(row.getByTestId('user-status')).toHaveText('Đã khoá');
-  await expect(row.getByRole('button')).toHaveCount(0);
+  await expect(row.getByRole('button')).toHaveText(['Mở khoá']);
   expect(await meStatus(request, third.token)).toBe(401);
   expect((await apiLogin(request, username, temp)).status).toBe(401);
+
+  // Mở khoá: hỏi lại (nút thường, không đỏ); Huỷ thì vẫn khoá; xác nhận thì đăng nhập lại được bằng mật khẩu cũ,
+  // phiên đã thu hồi lúc khoá không quay lại
+  const unlockMsg = `Mở khoá tài khoản "${username}"? Người này đăng nhập lại được bằng mật khẩu cũ.`;
+  await row.getByRole('button', { name: 'Mở khoá' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Mở khoá' })).not.toHaveClass(/danger/);
+  await answerConfirm(page, unlockMsg, 'Huỷ');
+  await expect(row.getByTestId('user-status')).toHaveText('Đã khoá');
+  await row.getByRole('button', { name: 'Mở khoá' }).click();
+  await answerConfirm(page, unlockMsg, 'Mở khoá');
+  await expect(page.getByTestId('admin-notice')).toHaveText(`Đã mở khoá: ${username}`);
+  await expect(row.getByTestId('user-status')).toHaveText('Đang dùng');
+  await expect(row.getByRole('button', { name: 'Khoá', exact: true })).toBeVisible();
+  expect(await meStatus(request, third.token)).toBe(401);
+  expect((await apiLogin(request, username, temp)).status).toBe(200);
 
   await page.getByLabel('Tìm theo tên đăng nhập').fill('khong-co-ai-ten-nay');
   await page.getByRole('button', { name: 'Tìm' }).click();

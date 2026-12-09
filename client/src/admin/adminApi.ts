@@ -187,9 +187,14 @@ export function searchUsers(token: string, q: string): Promise<AdminResult<Admin
   return adminCall(token, 'GET', `/users${query}`);
 }
 
-/** A3: khoá tài khoản, server thu hồi mọi phiên cùng lúc. Không có mở khoá (design §7) */
+/** A3: khoá tài khoản, server thu hồi mọi phiên cùng lúc (design §7) */
 export function disableUser(token: string, userId: string): Promise<AdminResult<{ revokedSessions: number }>> {
   return adminCall(token, 'POST', `/users/${encodeURIComponent(userId)}/disable`);
+}
+
+/** A3: mở khoá; mật khẩu giữ nguyên, người dùng tự đăng nhập lại (design §7) */
+export function enableUser(token: string, userId: string): Promise<AdminResult<Record<string, never>>> {
+  return adminCall(token, 'POST', `/users/${encodeURIComponent(userId)}/enable`);
 }
 
 /** A3: thu hồi mọi phiên, tài khoản vẫn đăng nhập lại được */

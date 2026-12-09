@@ -294,7 +294,8 @@ Mở là thấy tối đa 50 tài khoản; gõ một phần tên đăng nhập r
 |---|---|---|
 | **Cấp lại mật khẩu** | Người dùng quên mật khẩu | Có hỏi lại. Mật khẩu tạm hiện **một lần** ngay dưới dòng, gửi riêng cho người đó và dặn họ đổi ở Cài đặt. Các máy đang đăng nhập vẫn dùng tiếp |
 | **Thu hồi phiên** | Người dùng mất máy, lộ mật khẩu | Không hỏi lại. Mọi máy phải đăng nhập lại; phiếu trên các máy đó không mất |
-| **Khoá** | Tài khoản bị lạm dụng, người đã nghỉ | Có hỏi lại. Thu hồi mọi phiên, không đăng nhập được nữa. **Trang này không mở khoá được** |
+| **Khoá** | Tài khoản bị lạm dụng, người đã nghỉ | Có hỏi lại. Thu hồi mọi phiên, không đăng nhập được nữa |
+| **Mở khoá** (chỉ ở tài khoản đã khoá) | Khoá nhầm, người đã quay lại | Có hỏi lại. Người đó đăng nhập lại bằng mật khẩu cũ |
 
 Không tự khoá hay tự thu hồi phiên của chính mình được.
 

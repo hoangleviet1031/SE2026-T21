@@ -134,6 +134,19 @@ export function disableUserAccount(db: Db, userId: string): number | undefined {
   });
 }
 
+/**
+ * Mở khoá tài khoản (màn hình A3, design §7). Chỉ bỏ cờ khoá: mật khẩu giữ nguyên, phiên đã thu hồi lúc khoá
+ * không quay lại, người dùng tự đăng nhập lại. Mở khoá tài khoản đang dùng thì không đổi gì.
+ * Trả `false` nếu không có tài khoản.
+ */
+export function enableUserAccount(db: Db, userId: string): boolean {
+  return tx(db, () => {
+    if (!userIdExists(db, userId)) return false;
+    db.prepare(`UPDATE users SET disabled = 0 WHERE id = ?`).run(userId);
+    return true;
+  });
+}
+
 const SEARCH_LIMIT = 50;
 
 interface AdminUserRow {
