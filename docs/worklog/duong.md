@@ -11,7 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
-| 2026-12-09 | — | fix | Nợ N37: "(đã rời dự án)" sau tên người tạo ở danh sách phiếu, theo danh sách màn Thành viên lưu ở `meta` `memberIds`; design 0.5.110, ui 0.2.71, requirements 0.47 | PR #? | chờ review |
+| 2026-12-09 | — | fix | Nợ N37: "(đã rời dự án)" sau tên người tạo ở danh sách phiếu, theo danh sách màn Thành viên lưu ở `meta` `memberIds`; design 0.5.110, ui 0.2.71, requirements 0.47 | PR #185 | chờ review |
 | 2026-12-08 | — | fix | PR #184 (N24 địa chỉ cũ của phiếu đã xoá) đã merge (6eb8fd4) | PR #184 | xong |
 | 2026-12-08 | — | docs | PR #183 (rà tài liệu với code) đã merge (46bf839) | PR #183 | xong |
 | 2026-12-08 | — | fix | Nợ N24: địa chỉ cũ của phiếu đã rời máy báo đã xoá thay vì form trống; design 0.5.109, ui 0.2.70, requirements 0.46 | PR #184 | chờ review |
