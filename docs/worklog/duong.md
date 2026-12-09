@@ -11,7 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
-| 2026-12-09 | — | feat | Mở khoá tài khoản ở A3 (Could, ngoài MVP): `POST /admin/users/:id/enable`, nút [Mở khoá]; design 0.5.111, ui 0.2.72, requirements 0.48, user-guide | PR #? | chờ review |
+| 2026-12-09 | — | feat | Mở khoá tài khoản ở A3 (Could, ngoài MVP): `POST /admin/users/:id/enable`, nút [Mở khoá]; design 0.5.111, ui 0.2.72, requirements 0.48, user-guide | PR #186 | chờ review |
 | 2026-12-09 | — | fix | PR #185 (N37 "(đã rời dự án)") đã merge (2d3cb8c) | PR #185 | xong |
 | 2026-12-09 | — | fix | Nợ N37: "(đã rời dự án)" sau tên người tạo ở danh sách phiếu, theo danh sách màn Thành viên lưu ở `meta` `memberIds`; design 0.5.110, ui 0.2.71, requirements 0.47 | PR #185 | chờ review |
 | 2026-12-08 | — | fix | PR #184 (N24 địa chỉ cũ của phiếu đã xoá) đã merge (6eb8fd4) | PR #184 | xong |
