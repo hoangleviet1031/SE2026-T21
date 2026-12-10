@@ -11,7 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
-| 2026-12-10 | — | fix | Nợ N32: lưu ảnh bằng I/O bất đồng bộ, ghép chunk ra file tạm vừa ghép vừa băm, hàng đợi theo ảnh cho PUT chunk/complete, lịch dọn qua `UploadStore`; design 0.5.115, tech-debt | PR #? | chờ review |
+| 2026-12-10 | — | fix | Nợ N32: lưu ảnh bằng I/O bất đồng bộ, ghép chunk ra file tạm vừa ghép vừa băm, hàng đợi theo ảnh cho PUT chunk/complete, lịch dọn qua `UploadStore`; design 0.5.115, tech-debt | PR #190 | chờ review |
 | 2026-12-10 | — | fix | PR #189 (N31 giới hạn thân JSON 512 KB) đã merge (388ab62) | PR #189 | xong |
 | 2026-12-10 | — | fix | Nợ N31: giới hạn thân JSON 2 MB → 512 KB (Dương chốt cách hạ giới hạn); design 0.5.114, tech-debt | PR #189 | chờ review |
 | 2026-12-10 | — | feat | PR #188 (xoá tài khoản A3) đã merge (e7c3682) | PR #188 | xong |
