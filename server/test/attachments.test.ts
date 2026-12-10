@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { cleanupStaleChunks, detectImageType, MAX_CHUNK_BYTES } from '../src/uploads';
+import { cleanupStaleChunks, createUploadStore, detectImageType, MAX_CHUNK_BYTES } from '../src/uploads';
 import { createTestServer, type TestServer } from './fixtures';
 
 // Upload ảnh theo chunk: design §4.4, §5.6, §7, §7.1, §9 (Upload). Ticket TV3-05.
@@ -165,6 +165,73 @@ describe('upload đủ chunk', () => {
     expect((await putChunk(t.projects.yte, t.tokens.minh, id, 0, jpeg(3000))).status).toBe(200);
     const got = await fetch(attUrl(t.projects.yte, id), { headers: auth(t.tokens.minh) });
     expect(Buffer.from(await got.arrayBuffer()).equals(file)).toBe(true);
+  });
+});
+
+describe('ghép ảnh bất đồng bộ (nợ N32)', () => {
+  it('hai lần complete cùng ảnh gửi cùng lúc: một 201, một 200 cùng kết quả, một dòng ảnh, không sót file tạm', async () => {
+    const id = randomUUID();
+    const file = jpeg(3 * MAX_CHUNK_BYTES + 10);
+    const parts = chunksOf(file);
+    for (const [i, part] of parts.entries()) {
+      expect((await putChunk(t.projects.yte, t.tokens.minh, id, i, part)).status).toBe(201);
+    }
+    const body = { recordId: recordOfMinh, totalChunks: parts.length, mimeType: 'image/jpeg', sha256: sha256(file) };
+    const [a, b] = await Promise.all([
+      complete(t.projects.yte, t.tokens.minh, id, body),
+      complete(t.projects.yte, t.tokens.minh, id, body),
+    ]);
+    expect([a.status, b.status].sort()).toEqual([200, 201]);
+    expect(await a.json()).toEqual(await b.json());
+    expect(t.db.prepare(`SELECT COUNT(*) AS n FROM attachments WHERE id = ?`).get(id)).toEqual({ n: 1 });
+    expect(readdirSync(join(t.uploadDir, t.projects.yte, id))).toEqual(['file']);
+    const got = await fetch(attUrl(t.projects.yte, id), { headers: auth(t.tokens.minh) });
+    expect(Buffer.from(await got.arrayBuffer()).equals(file)).toBe(true);
+  });
+
+  it('gửi lại chunk cùng lúc với complete của chính ảnh đó: chunk 200, complete 201, chỉ còn file ảnh', async () => {
+    const id = randomUUID();
+    const file = jpeg(MAX_CHUNK_BYTES + 10);
+    const parts = chunksOf(file);
+    for (const [i, part] of parts.entries()) {
+      expect((await putChunk(t.projects.yte, t.tokens.minh, id, i, part)).status).toBe(201);
+    }
+    const done = complete(t.projects.yte, t.tokens.minh, id, {
+      recordId: recordOfMinh,
+      totalChunks: parts.length,
+      mimeType: 'image/jpeg',
+      sha256: sha256(file),
+    });
+    const late = putChunk(t.projects.yte, t.tokens.minh, id, 0, parts[0] as Buffer);
+    expect((await done).status).toBe(201);
+    expect((await late).status).toBe(200);
+    expect(readdirSync(join(t.uploadDir, t.projects.yte, id))).toEqual(['file']);
+  });
+});
+
+describe('UploadStore.assemble', () => {
+  it('ghép đúng cỡ, SHA-256, byte đầu; quá giới hạn thì trả too_large, bỏ file tạm, giữ chunk', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'field-survey-assemble-'));
+    try {
+      const store = createUploadStore(root);
+      const id = randomUUID();
+      const file = png(25);
+      // Chunk nhỏ hơn 12 byte: byte đầu để nhận loại ảnh phải gom qua nhiều chunk.
+      const parts = [file.subarray(0, 5), file.subarray(5, 9), file.subarray(9)];
+      for (const [i, part] of parts.entries()) expect(await store.writeChunk('p', id, i, part)).toBe(true);
+
+      const ok = await store.assemble('p', id, 3, 25);
+      expect(ok).toEqual({ size: 25, sha256: sha256(file), head: file.subarray(0, 12) });
+      expect(ok !== 'too_large' && detectImageType(ok.head)).toBe('image/png');
+
+      expect(await store.assemble('p', id, 3, 24)).toBe('too_large');
+      expect(readdirSync(join(root, 'p', id)).sort()).toEqual(['0.part', '1.part', '2.part']);
+
+      await store.removeChunks('p', id);
+      expect(existsSync(join(root, 'p', id))).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 
@@ -357,6 +424,22 @@ describe('cleanupStaleChunks (dọn rác §5.6)', () => {
       expect(existsSync(join(root, 'demo-yte/old-upload'))).toBe(false);
       expect(existsSync(join(root, 'demo-yte/new-upload/0.part'))).toBe(true);
       expect(readFileSync(join(root, 'demo-yte/done/file'), 'utf8')).toBe('x');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('ghép dở (server tắt giữa chừng, chỉ còn file.tmp) cũng được dọn khi quá 7 ngày (N32)', () => {
+    const root = mkdtempSync(join(tmpdir(), 'field-survey-cleanup-'));
+    try {
+      const now = new Date('2026-10-15T00:00:00Z');
+      const old = new Date(now.getTime() - 8 * 24 * 3600 * 1000);
+      const path = join(root, 'demo-yte/ghep-do/file.tmp');
+      mkdirSync(join(path, '..'), { recursive: true });
+      writeFileSync(path, 'x');
+      utimesSync(path, old, old);
+      expect(cleanupStaleChunks(root, now)).toBe(1);
+      expect(existsSync(join(root, 'demo-yte/ghep-do'))).toBe(false);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

@@ -1,5 +1,4 @@
 import express, { Router, type ErrorRequestHandler, type Request } from 'express';
-import { createHash } from 'node:crypto';
 import { getCtx } from '../auth';
 import { tx, type Db } from '../db';
 import { createAttachment, getAttachmentAccess } from '../repo/attachments';
@@ -45,12 +44,29 @@ function isCompleteBody(body: unknown): body is CompleteBody {
 
 const isImageType = (s: string): s is ImageType => (IMAGE_TYPES as readonly string[]).includes(s);
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const sha256Hex = (buf: Buffer) => createHash('sha256').update(buf).digest('hex');
 
 const NOT_FOUND = { error: 'not_found' };
 
 export function attachmentsRouter(db: Db, store: UploadStore): Router {
   const r = Router();
+
+  // I/O ảnh bất đồng bộ (nợ N32) nên hai request cùng một ảnh có thể chen nhau giữa các bước (vd. hai lần complete
+  // cùng lúc khi client gửi lại vì mất response). Mỗi ảnh một hàng đợi: PUT chunk và complete của cùng ảnh chạy lần lượt.
+  const queues = new Map<string, Promise<unknown>>();
+  function serialized<T>(projectId: string, id: string, work: () => Promise<T>): Promise<T> {
+    const key = `${projectId}/${id}`;
+    const result = (queues.get(key) ?? Promise.resolve()).then(work, work);
+    const tail = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    queues.set(key, tail);
+    // Hết việc thì bỏ khỏi Map để không giữ khoá của mọi ảnh từng tải lên.
+    void tail.then(() => {
+      if (queues.get(key) === tail) queues.delete(key);
+    });
+    return result;
+  }
 
   // Id ghép vào đường dẫn file nên phải là UUID trước khi làm bất cứ việc gì (chống path traversal).
   r.param('id', (req, res, next, id: string) => {
@@ -58,20 +74,20 @@ export function attachmentsRouter(db: Db, store: UploadStore): Router {
     next();
   });
 
-  r.get('/:id/status', (req: Request<{ id: string }>, res) => {
+  r.get('/:id/status', async (req: Request<{ id: string }>, res) => {
     const ctx = getCtx(req);
     const access = getAttachmentAccess(ctx, db, req.params.id);
     if (access.kind === 'hidden') return void res.status(404).json(NOT_FOUND);
     // Ảnh đã ghép: báo đủ mọi chunk để client không gửi lại.
     if (access.kind === 'visible') return void res.json({ received: range(access.totalChunks) });
-    res.json({ received: store.listChunks(ctx.projectId, req.params.id) });
+    res.json({ received: await store.listChunks(ctx.projectId, req.params.id) });
   });
 
   r.put(
     '/:id/chunks/:index',
     // Nhận mọi Content-Type: chunk là byte thô, loại ảnh kiểm bằng magic bytes lúc complete.
     express.raw({ type: () => true, limit: MAX_CHUNK_BYTES }),
-    (req: Request<{ id: string; index: string }>, res) => {
+    async (req: Request<{ id: string; index: string }>, res) => {
       const ctx = getCtx(req);
       const { id, index: rawIndex } = req.params;
       if (!/^\d+$/.test(rawIndex)) return void res.status(400).json({ error: 'invalid_body' });
@@ -81,17 +97,21 @@ export function attachmentsRouter(db: Db, store: UploadStore): Router {
         return void res.status(400).json({ error: 'invalid_body' });
       }
 
-      const access = getAttachmentAccess(ctx, db, id);
-      if (access.kind === 'hidden') return void res.status(404).json(NOT_FOUND);
-      // Ảnh đã ghép xong: coi như chunk đã có, không đụng tới file.
-      if (access.kind === 'visible') return void res.status(200).json({ index });
-
-      const written = store.writeChunk(ctx.projectId, id, index, req.body);
-      res.status(written ? 201 : 200).json({ index });
+      const data = req.body;
+      // Kiểm quyền trong hàng đợi: complete chạy trước có thể vừa ghép xong ảnh này.
+      const status = await serialized(ctx.projectId, id, async () => {
+        const access = getAttachmentAccess(ctx, db, id);
+        if (access.kind === 'hidden') return 404;
+        // Ảnh đã ghép xong: coi như chunk đã có, không đụng tới file.
+        if (access.kind === 'visible') return 200;
+        return (await store.writeChunk(ctx.projectId, id, index, data)) ? 201 : 200;
+      });
+      if (status === 404) return void res.status(404).json(NOT_FOUND);
+      res.status(status).json({ index });
     },
   );
 
-  r.post('/:id/complete', (req: Request<{ id: string }>, res) => {
+  r.post('/:id/complete', async (req: Request<{ id: string }>, res) => {
     const ctx = getCtx(req);
     const { id } = req.params;
     const body: unknown = req.body;
@@ -100,49 +120,56 @@ export function attachmentsRouter(db: Db, store: UploadStore): Router {
     const mimeType = body.mimeType;
     if (!isImageType(mimeType)) return void res.status(415).json({ error: 'unsupported_media_type' });
 
-    const access = getAttachmentAccess(ctx, db, id);
-    if (access.kind === 'hidden') return void res.status(404).json(NOT_FOUND);
-    if (access.kind === 'visible') {
-      // Gọi lại complete (vd. mất response lần trước): cùng nội dung thì trả lại kết quả cũ.
-      if (access.attachment.sha256 === body.sha256) return void res.status(200).json(access.attachment);
-      return void res.status(422).json({ error: 'checksum_mismatch' });
-    }
-    if (getRecordAccess(ctx, db, body.recordId).kind !== 'visible') return void res.status(404).json(NOT_FOUND);
+    const reply = await serialized(ctx.projectId, id, async (): Promise<{ status: number; json: unknown }> => {
+      const access = getAttachmentAccess(ctx, db, id);
+      if (access.kind === 'hidden') return { status: 404, json: NOT_FOUND };
+      if (access.kind === 'visible') {
+        // Gọi lại complete (vd. mất response lần trước): cùng nội dung thì trả lại kết quả cũ.
+        if (access.attachment.sha256 === body.sha256) return { status: 200, json: access.attachment };
+        return { status: 422, json: { error: 'checksum_mismatch' } };
+      }
+      if (getRecordAccess(ctx, db, body.recordId).kind !== 'visible') return { status: 404, json: NOT_FOUND };
 
-    const have = new Set(store.listChunks(ctx.projectId, id));
-    const missing = range(body.totalChunks).filter((i) => !have.has(i));
-    if (missing.length > 0) return void res.status(409).json({ error: 'missing_chunks', details: missing });
+      const have = new Set(await store.listChunks(ctx.projectId, id));
+      const missing = range(body.totalChunks).filter((i) => !have.has(i));
+      if (missing.length > 0) return { status: 409, json: { error: 'missing_chunks', details: missing } };
 
-    const file = store.readChunks(ctx.projectId, id, body.totalChunks);
-    // Các lỗi dưới đây không sửa được bằng cách gửi tiếp chunk: xoá chunk để client gửi lại từ đầu (§5.6).
-    if (file.length > MAX_IMAGE_BYTES) {
-      store.removeChunks(ctx.projectId, id);
-      return void res.status(413).json({ error: 'payload_too_large' });
-    }
-    if (sha256Hex(file) !== body.sha256) {
-      store.removeChunks(ctx.projectId, id);
-      return void res.status(422).json({ error: 'checksum_mismatch' });
-    }
-    if (detectImageType(file) !== mimeType) {
-      store.removeChunks(ctx.projectId, id);
-      return void res.status(415).json({ error: 'unsupported_media_type' });
-    }
+      // Ghép ra file tạm, vừa ghép vừa băm: không nạp cả ảnh vào RAM (nợ N32).
+      const file = await store.assemble(ctx.projectId, id, body.totalChunks, MAX_IMAGE_BYTES);
+      // Các lỗi dưới đây không sửa được bằng cách gửi tiếp chunk: xoá chunk để client gửi lại từ đầu (§5.6).
+      if (file === 'too_large') {
+        await store.removeChunks(ctx.projectId, id);
+        return { status: 413, json: { error: 'payload_too_large' } };
+      }
+      const rejected =
+        file.sha256 !== body.sha256
+          ? { status: 422, json: { error: 'checksum_mismatch' } }
+          : detectImageType(file.head) !== mimeType
+            ? { status: 415, json: { error: 'unsupported_media_type' } }
+            : null;
+      if (rejected) {
+        await store.removeChunks(ctx.projectId, id);
+        return rejected;
+      }
 
-    const info = { id, recordId: body.recordId, mimeType, size: file.length, sha256: body.sha256 };
-    // Ghi file trước rồi mới ghi DB: DB có dòng thì file chắc chắn đã có.
-    store.saveFile(ctx.projectId, id, file);
-    tx(db, () => createAttachment(ctx, db, { ...info, totalChunks: body.totalChunks }, new Date().toISOString()));
-    store.removeChunks(ctx.projectId, id);
-    res.status(201).json(info);
+      const info = { id, recordId: body.recordId, mimeType, size: file.size, sha256: body.sha256 };
+      // Ghi file trước rồi mới ghi DB: DB có dòng thì file chắc chắn đã có.
+      await store.commitFile(ctx.projectId, id);
+      tx(db, () => createAttachment(ctx, db, { ...info, totalChunks: body.totalChunks }, new Date().toISOString()));
+      await store.removeChunks(ctx.projectId, id);
+      return { status: 201, json: info };
+    });
+    res.status(reply.status).json(reply.json);
   });
 
-  r.get('/:id', (req: Request<{ id: string }>, res) => {
+  r.get('/:id', async (req: Request<{ id: string }>, res) => {
     const ctx = getCtx(req);
     const access = getAttachmentAccess(ctx, db, req.params.id);
     if (access.kind !== 'visible') return void res.status(404).json(NOT_FOUND);
     // nosniff: trình duyệt không được đoán lại loại file, chỉ hiển thị như ảnh.
+    const file = await store.readFile(ctx.projectId, req.params.id);
     res.set('X-Content-Type-Options', 'nosniff');
-    res.type(access.attachment.mimeType).send(store.readFile(ctx.projectId, req.params.id));
+    res.type(access.attachment.mimeType).send(file);
   });
 
   // express.raw báo chunk quá giới hạn bằng lỗi 'entity.too.large'; trả đúng mã của §7.1.
