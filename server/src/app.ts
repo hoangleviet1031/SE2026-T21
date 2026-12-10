@@ -60,7 +60,9 @@ export function createApp(
   app.set('trust proxy', 'loopback');
   app.use(requestLogger);
   app.use(cors());
-  app.use(express.json({ limit: '2mb' }));
+  // 512 KB: mỗi PUT phiếu ghi `data` ba lần trong một transaction đồng bộ (records, record_history, idempotency),
+  // phiếu càng lớn càng giữ event loop lâu và CSDL phình gấp ba (nợ N31, design §7.1). Ảnh đi đường chunk riêng.
+  app.use(express.json({ limit: '512kb' }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
@@ -102,7 +104,7 @@ export function createApp(
     requireMember('supervisor'),
     exportRouter(db, opts.publicBaseUrl ?? 'http://localhost:3001'),
   );
-  // JSON hỏng → 400 invalid_body, thân quá 2 MB → 413 payload_too_large, còn lại 500 internal_error.
+  // JSON hỏng → 400 invalid_body, thân quá 512 KB → 413 payload_too_large, còn lại 500 internal_error.
   app.use(finalErrorHandler);
   return app;
 }

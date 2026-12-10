@@ -107,6 +107,19 @@ describe('PUT /api/projects/:projectId/records/:id', () => {
     expect(res.status).toBe(400);
     expect((await res.json()).error).toBe('invalid_body');
   });
+
+  it('N31: phiếu gần 512 KB vẫn ghi được; quá 512 KB trả 413 payload_too_large, không ghi gì', async () => {
+    const near = 'x'.repeat(500 * 1024);
+    const ok = await push(t.projects.yte, t.tokens.lan, 'r-lon', { baseVersion: 0, data: { householdName: near } }, 'k-lon');
+    expect(ok.status).toBe(201);
+
+    const over = 'x'.repeat(512 * 1024);
+    const res = await push(t.projects.yte, t.tokens.lan, 'r-qua-lon', { baseVersion: 0, data: { householdName: over } }, 'k-qua-lon');
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ error: 'payload_too_large' });
+    expect(t.db.prepare(`SELECT COUNT(*) AS n FROM records WHERE id = 'r-qua-lon'`).get()).toEqual({ n: 0 });
+    expect(t.db.prepare(`SELECT COUNT(*) AS n FROM idempotency WHERE key = 'k-qua-lon'`).get()).toEqual({ n: 0 });
+  });
 });
 
 describe('xác thực và thành viên', () => {

@@ -11,6 +11,8 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-10 | — | fix | Nợ N31: giới hạn thân JSON 2 MB → 512 KB (Dương chốt cách hạ giới hạn); design 0.5.114, tech-debt | PR #? | chờ review |
+| 2026-12-10 | — | feat | PR #188 (xoá tài khoản A3) đã merge (e7c3682) | PR #188 | xong |
 | 2026-12-10 | — | feat | Xoá tài khoản ở A3 (Could, ngoài MVP): `DELETE /admin/users/:id`, chỉ tài khoản đã khoá, không tổ chức, không dữ liệu; mã mới `user_not_disabled`, `user_has_projects`, `user_has_data`; nút [Xoá]; design 0.5.113, ui 0.2.74, requirements 0.50, user-guide | PR #188 | chờ review |
 | 2026-12-10 | — | fix | PR #187 (N27 dọn ảnh chưa gửi mồ côi) đã merge (7703ffc) | PR #187 | xong |
 | 2026-12-09 | — | fix | Nợ N27: nút "Dọn ảnh đã tải lên" dọn thêm ảnh chưa gửi mồ côi (quá một giờ, không còn ai tham chiếu), hộp xác nhận ghi riêng số ảnh chưa gửi; design 0.5.112, ui 0.2.73, requirements 0.49 | PR #187 | chờ review |

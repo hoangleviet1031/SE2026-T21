@@ -51,11 +51,11 @@ describe('middleware trong app', () => {
     }
   });
 
-  it('N28: thân JSON quá 2 MB trả 413 payload_too_large dạng JSON', async () => {
+  it('N28, N31: thân JSON quá 512 KB trả 413 payload_too_large dạng JSON', async () => {
     const res = await fetch(`${t.base}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: 'lan', password: 'x'.repeat(2 * 1024 * 1024 + 1) }),
+      body: JSON.stringify({ username: 'lan', password: 'x'.repeat(512 * 1024) }),
     });
     expect(res.status).toBe(413);
     expect(res.headers.get('content-type')).toContain('application/json');
