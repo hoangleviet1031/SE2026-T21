@@ -11,7 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
-| 2026-12-10 | — | docs | Rà docs cuối kỳ: `CLAUDE.md` chú thích `npm test` có cả client; release-notes ghi tới 4bf661c; kiểm 91 file test được nhắc trong requirements/test-report/design đều có, link `.md` trong docs không gãy | nhánh `docs/ra-soat-cuoi-ky` | chờ merge |
+| 2026-12-10 | — | docs | Rà docs cuối kỳ: `CLAUDE.md` chú thích `npm test` có cả client; release-notes ghi tới 4bf661c; kiểm 91 file test được nhắc trong requirements/test-report/design đều có, link `.md` trong docs không gãy | PR #193 | chờ merge |
 | 2026-12-10 | — | docs | PR #192 (ghi chú phát hành) đã merge (4bf661c) | PR #192 | xong |
 | 2026-12-10 | — | docs | Ghi chú phát hành `docs/release-notes.md` 0.1: gom PR #1–#191 theo 5 đợt, bản hiện tại, giới hạn đã biết (vai Release) | PR #192 | chờ merge |
 | 2026-12-10 | — | docs | user-guide: thêm tính năng mới (Xem tất cả biểu mẫu, tìm/lọc phiếu, gợi ý giá trị, Lịch sử sửa, khối Cài đặt: cảnh báo bộ nhớ, Dọn ảnh, Dữ liệu trên máy, Giao diện, Xoá dữ liệu trên máy; builder: mẫu có sẵn, nhân bản trường, tóm tắt khi lưu, tự lưu bản đang sửa) | PR #191 | chờ merge |
