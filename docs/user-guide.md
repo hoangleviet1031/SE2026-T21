@@ -168,7 +168,7 @@ Trang **Cài đặt** (từ Menu) có:
 - **Dữ liệu trên máy:** số biểu mẫu và số thay đổi chờ gửi của tổ chức đang chọn.
 - **Giao diện:** **Theo máy** (mặc định), **Sáng** hoặc **Tối**. Chọn là đổi ngay, chỉ nhớ trên máy này.
 - **Cài lên màn hình chính** (như [1.1](#11-cài-ứng-dụng-lên-điện-thoại)).
-- **Xoá dữ liệu trên máy:** xoá biểu mẫu, phiếu và ảnh của mọi tổ chức khỏi máy nhưng **vẫn đăng nhập**; có mạng thì ứng dụng tải lại từ máy chủ. Dùng khi máy đầy hoặc dữ liệu trên máy có vấn đề. Chỉ bấm được khi không còn dữ liệu chưa gửi (cùng điều kiện với Đăng xuất); phần đang nhập dở chưa lưu cũng bị xoá.
+- **Xoá dữ liệu trên máy:** xoá biểu mẫu, phiếu và ảnh của mọi tổ chức khỏi máy nhưng **vẫn đăng nhập**; có mạng thì ứng dụng tải lại từ máy chủ. Dùng để lấy lại chỗ hoặc làm sạch dữ liệu trên máy. Chỉ bấm được khi không còn dữ liệu chưa gửi (cùng điều kiện với Đăng xuất); phần đang nhập dở chưa lưu cũng bị xoá.
 - **Đăng xuất.**
 
 ### 1.9 Khi nào an toàn để đổi máy hoặc đăng xuất
@@ -178,6 +178,7 @@ Trang **Cài đặt** (từ Menu) có:
 - **An toàn** khi mọi phiếu đều **Đã đồng bộ** ở **mọi tổ chức** của bạn (không còn Nháp, Chờ đồng bộ, Đang tải ảnh, Lỗi, Cần xử lý xung đột). Cách kiểm nhanh: vào **Cài đặt**, nếu nút **Đăng xuất** bấm được là đã an toàn.
 - Nút Đăng xuất **bị khoá** kèm câu "Còn dữ liệu chưa gửi ở dự án … Đồng bộ xong mới đăng xuất được.": tìm chỗ có mạng, bấm Đồng bộ, xử lý phiếu Nháp / Lỗi / xung đột, rồi kiểm lại. **Nhớ kiểm cả phiếu Nháp**: nháp không tự gửi.
 - Đăng xuất xoá mọi phiếu và ảnh của bạn khỏi máy này (đã có trên máy chủ). Đăng nhập lại cần có mạng.
+- **Phiếu và ảnh trên máy không được mã hoá.** Ai cầm máy đã mở khoá màn hình là xem được. Trả máy, cho mượn máy thì **Đăng xuất**; Xoá dữ liệu trên máy ([1.8](#18-tài-khoản-đổi-mật-khẩu-đăng-xuất)) vẫn giữ đăng nhập nên mở ứng dụng là tải lại dữ liệu.
 - **Sang máy mới:** đăng nhập tài khoản cũ, bấm Đồng bộ là thấy lại phiếu của mình (điều tra viên thấy phiếu mình tạo; ảnh tải về khi mở phiếu).
 - **Máy dùng chung, người khác muốn đăng nhập** trong khi máy còn phiếu chưa gửi của bạn: ứng dụng từ chối và ghi "Máy này còn N phiếu chưa gửi của <tên bạn>…". Đăng nhập lại bằng tài khoản của bạn để gửi cho xong; hoặc bấm **Xuất JSON** để giữ bản sao rồi gửi file cho giám sát viên.
 - **Bị rút khỏi tổ chức** khi còn phiếu chưa gửi: trang chủ hiện "Bạn không còn thuộc dự án X. N phiếu chưa gửi được" với **Xuất JSON** (giữ bản sao) và **Xoá khỏi máy** (mất hẳn, có hỏi lại).
