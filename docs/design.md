@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.113 (2026-12-10)
+- **Phiên bản:** 0.5.114 (2026-12-10)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -145,6 +145,7 @@
 | 0.5.109 | 2026-12-08 | Trả nợ N24: phiếu đã xoá và rời máy được ghi dấu `meta` `gone:<recordId>`, địa chỉ cũ báo "Phiếu này đã bị xoá khỏi máy." thay vì form trống (§4.2, §5.7, §10.1 O10). Chỉ client; không đổi API, schema Dexie. Dương cho phép 2026-12-08 |
 | 0.5.110 | 2026-12-09 | Trả nợ N37: "(đã rời dự án)" sau tên người tạo ở danh sách phiếu (§4.8), theo danh sách thành viên màn Thành viên tải được lần gần nhất, lưu ở `meta` `memberIds` (§6.2). Chỉ client; không đổi API, schema Dexie. Dương cho phép 2026-12-09, chọn cách lưu khi mở màn Thành viên |
 | 0.5.111 | 2026-12-09 | Mở khoá tài khoản ở A3 (Could, ngoài MVP, Dương cho phép 2026-12-09): `POST /admin/users/:id/enable` (§7), nút [Mở khoá] ở tài khoản đã khoá, câu xác nhận khoá bỏ "Trang này không mở khoá được." (§4.9). Không đổi schema, không mã lỗi mới, không sửa ADR 0003 (§8 chỉ liệt kê API tối thiểu cho A3) |
+| 0.5.114 | 2026-12-10 | Trả nợ N31 (Dương chốt 2026-12-10 cách hạ giới hạn, không đụng ADR 0001): thân JSON tối đa 512 KB thay 2 MB (`express.json` ở `server/src/app.ts`), quá thì `413 payload_too_large` như cũ (§7.1). Lý do: mỗi PUT phiếu ghi `data` ba lần trong một transaction đồng bộ (records, record_history, idempotency), phiếu 2 MB giữ event loop ~70–100 ms. Ảnh không đổi (đi đường chunk) |
 | 0.5.113 | 2026-12-10 | Xoá tài khoản ở A3 (Could, ngoài MVP, Dương cho phép 2026-12-09): `DELETE /admin/users/:id` (§7) chỉ xoá tài khoản đã khoá, không thuộc tổ chức nào (kể cả đã lưu trữ) và tên chưa có trong dữ liệu tổ chức (phiếu tạo/sửa, lịch sử sửa, ảnh, phiên bản form, người thêm thành viên, người xử lý yêu cầu); xoá cùng phiên và yêu cầu mở tổ chức của người đó. Mã mới `409 user_not_disabled`, `user_has_projects`, `user_has_data` (§7.1). Nút [Xoá] ở tài khoản đã khoá (§4.9). Không đổi schema, không sửa ADR 0003 |
 | 0.5.112 | 2026-12-09 | Trả nợ N27 (phần còn lại, Could, Dương cho phép 2026-12-09 theo đề xuất A): nút "Dọn ảnh đã tải lên" dọn thêm ảnh chưa gửi mồ côi (§5.6: `pending`/`failed`, chọn hơn một giờ, không còn phiếu chưa xoá, op, xung đột hay bộ đệm tham chiếu; trong khoá vòng đồng bộ), hộp xác nhận ghi riêng số ảnh chưa gửi (§4.2); §10.1 O11 thêm ca. Chỉ client; không đổi API, schema |
 
@@ -1122,7 +1123,7 @@ Dạng chung: `{ "error": "<mã>", "message"?: "<mô tả cho người phát tri
 | 409 | `self_action` | Admin tự khoá hoặc tự thu hồi phiên của chính mình (`/admin/users/:id/…`) | hiện lỗi ở A3 |
 | 409 | `version_conflict` | `baseVersion` lệch | merge (§5.3) |
 | 409 | `missing_chunks` | `complete` khi còn thiếu chunk (`details`: chỉ số thiếu) | upload phần thiếu |
-| 413 | `payload_too_large` | Chunk hoặc ảnh quá giới hạn; thân JSON quá 2 MB | ảnh `failed`; phiếu: op `failed` |
+| 413 | `payload_too_large` | Chunk hoặc ảnh quá giới hạn; thân JSON quá 512 KB (phiếu, form, mọi API JSON; nợ N31) | ảnh `failed`; phiếu: op `failed` |
 | 415 | `unsupported_media_type` | Không phải JPEG/PNG/WebP | ảnh `failed` |
 | 422 | `idempotency_key_reused` | Xem trên | op `failed` (lỗi lập trình) |
 | 422 | `checksum_mismatch` | SHA-256 không khớp | upload lại từ đầu một lần, sau đó `failed` |
