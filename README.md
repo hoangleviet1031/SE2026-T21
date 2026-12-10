@@ -8,7 +8,7 @@ PWA thu thập phiếu khảo sát khi mất mạng, tự đồng bộ khi có k
 - Nhiều tổ chức (multi-tenancy): [docs/adr/0002-multi-tenancy.md](docs/adr/0002-multi-tenancy.md)
 - Tài khoản và vai Owner: [docs/adr/0003-accounts-and-owner-role.md](docs/adr/0003-accounts-and-owner-role.md)
 - User story, truy vết test: [docs/requirements.md](docs/requirements.md)
-- Staging, sao lưu: [docs/deploy.md](docs/deploy.md); nợ kỹ thuật: [docs/tech-debt.md](docs/tech-debt.md)
+- Staging, sao lưu: [docs/deploy.md](docs/deploy.md); nợ kỹ thuật: [docs/tech-debt.md](docs/tech-debt.md); ghi chú phát hành: [docs/release-notes.md](docs/release-notes.md)
 - Ticket theo từng thành viên: [docs/plan/](docs/plan/README.md)
 
 ## Làm việc với AI
@@ -92,5 +92,5 @@ client/   React PWA; src/db (Dexie), src/sync (outbox, sync engine), src/pages, 
 docs/     design.md (spec), ui.md (phác thảo màn hình), requirements.md (user story, truy vết), adr/ (quyết định),
           plan/ (ticket), worklog/ (nhật ký từng người), deploy.md (staging), tech-debt.md (nợ kỹ thuật),
           user-guide.md (hướng dẫn sử dụng), vibe-coding.md (quy trình), team-plan.md (phân công),
-          perf.md, test-report.md, sync-internals.md
+          perf.md, test-report.md, sync-internals.md, release-notes.md (ghi chú phát hành)
 ```

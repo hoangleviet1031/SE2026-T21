@@ -11,6 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-10 | — | docs | Ghi chú phát hành `docs/release-notes.md` 0.1: gom PR #1–#191 theo 5 đợt, bản hiện tại, giới hạn đã biết (vai Release) | PR #192 | chờ merge |
 | 2026-12-10 | — | docs | user-guide: thêm tính năng mới (Xem tất cả biểu mẫu, tìm/lọc phiếu, gợi ý giá trị, Lịch sử sửa, khối Cài đặt: cảnh báo bộ nhớ, Dọn ảnh, Dữ liệu trên máy, Giao diện, Xoá dữ liệu trên máy; builder: mẫu có sẵn, nhân bản trường, tóm tắt khi lưu, tự lưu bản đang sửa) | PR #191 | chờ merge |
 | 2026-12-10 | — | fix | PR #190 (N32 lưu ảnh bất đồng bộ) đã merge (9fcf733) | PR #190 | xong |
 | 2026-12-10 | — | fix | Nợ N32: lưu ảnh bằng I/O bất đồng bộ, ghép chunk ra file tạm vừa ghép vừa băm, hàng đợi theo ảnh cho PUT chunk/complete, lịch dọn qua `UploadStore`; design 0.5.115, tech-debt | PR #190 | chờ review |
