@@ -386,14 +386,14 @@ test('Q10 A3: tìm tài khoản; cấp lại mật khẩu (có xác nhận) hi�
   const third = await apiLogin(request, username, temp);
   expect(third.status).toBe(200);
 
-  // Khoá: hỏi lại bằng nút đỏ; xong dòng còn trạng thái và chỉ nút [Mở khoá], focus về dòng kết quả
+  // Khoá: hỏi lại bằng nút đỏ; xong dòng còn trạng thái và chỉ [Mở khoá], [Xoá], focus về dòng kết quả
   await row.getByRole('button', { name: 'Khoá' }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Khoá', exact: true })).toHaveClass(/danger/);
   await answerConfirm(page, lockMessage(username), 'Khoá');
   await expect(page.getByTestId('admin-notice')).toHaveText(`Đã khoá: ${username}`);
   await expect(page.getByTestId('admin-notice')).toBeFocused();
   await expect(row.getByTestId('user-status')).toHaveText('Đã khoá');
-  await expect(row.getByRole('button')).toHaveText(['Mở khoá']);
+  await expect(row.getByRole('button')).toHaveText(['Mở khoá', 'Xoá']);
   expect(await meStatus(request, third.token)).toBe(401);
   expect((await apiLogin(request, username, temp)).status).toBe(401);
 
@@ -415,6 +415,45 @@ test('Q10 A3: tìm tài khoản; cấp lại mật khẩu (có xác nhận) hi�
   await page.getByLabel('Tìm theo tên đăng nhập').fill('khong-co-ai-ten-nay');
   await page.getByRole('button', { name: 'Tìm' }).click();
   await expect(page.getByText('Không tìm thấy tài khoản nào')).toBeVisible();
+});
+
+test('Q10 A3: xoá tài khoản đã khoá (có xác nhận nút đỏ); xoá xong mất khỏi danh sách, không đăng nhập được', async ({
+  page,
+  request,
+}) => {
+  // IP giả riêng để không tốn lượt đăng ký 5/giờ của 127.0.0.1 (như change-password.spec.ts)
+  const headers = { 'X-Forwarded-For': '10.0.3.7' };
+  const username = `xoa${suffix()}`.slice(0, 32);
+  const reg = await request.post(`${BASE}/auth/register`, {
+    data: { username, name: 'Người xoá', password: 'mat-khau-xoa' },
+    headers,
+  });
+  expect(reg.status()).toBe(201);
+
+  await openAdmin(page);
+  await page.getByRole('link', { name: 'Tài khoản' }).click();
+  await page.getByLabel('Tìm theo tên đăng nhập').fill(username);
+  await page.getByRole('button', { name: 'Tìm' }).click();
+  const row = userRow(page, username);
+  // Tài khoản đang dùng không có nút Xoá: phải khoá trước
+  await expect(row.getByRole('button', { name: 'Xoá' })).toHaveCount(0);
+  await row.getByRole('button', { name: 'Khoá' }).click();
+  await answerConfirm(page, lockMessage(username), 'Khoá');
+  await expect(row.getByTestId('user-status')).toHaveText('Đã khoá');
+
+  const deleteMsg = `Xoá hẳn tài khoản "${username}"? Không lấy lại được; người khác đăng ký lại được tên đăng nhập này.`;
+  await row.getByRole('button', { name: 'Xoá' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Xoá' })).toHaveClass(/danger/);
+  await answerConfirm(page, deleteMsg, 'Huỷ');
+  await expect(row.getByTestId('user-status')).toHaveText('Đã khoá');
+
+  await row.getByRole('button', { name: 'Xoá' }).click();
+  await answerConfirm(page, deleteMsg, 'Xoá');
+  await expect(page.getByTestId('admin-notice')).toHaveText(`Đã xoá: ${username}`);
+  await expect(row).toHaveCount(0);
+  await expect(page.getByText('Không tìm thấy tài khoản nào')).toBeVisible();
+  const login = await request.post(`${BASE}/auth/login`, { data: { username, password: 'mat-khau-xoa' }, headers });
+  expect(login.status()).toBe(401);
 });
 
 test('Q10 A3: admin tự khoá hay tự thu hồi phiên của mình thì báo lỗi, vẫn giữ đăng nhập', async ({ page, request }) => {

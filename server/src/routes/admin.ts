@@ -4,7 +4,7 @@ import { getUser } from '../auth';
 import type { Db } from '../db';
 import { assignOwner, listProjects, setProjectArchived } from '../repo/projects';
 import { decideProjectRequest, listProjectRequestsForAdmin } from '../repo/projectRequests';
-import { disableUserAccount, enableUserAccount, resetUserPassword, revokeUserSessions, searchUsers } from '../repo/users';
+import { deleteUserAccount, disableUserAccount, enableUserAccount, resetUserPassword, revokeUserSessions, searchUsers } from '../repo/users';
 
 // /api/admin: duyệt yêu cầu mở tổ chức, khoá/mở tổ chức, chỉ định Owner, quản lý tài khoản (A3). Chỉ admin (requireAdmin gắn
 // ở app.ts). Admin không tạo tổ chức trực tiếp và không bao giờ là thành viên tổ chức nào, nên không
@@ -81,6 +81,14 @@ export function adminRouter(db: Db): Router {
   r.post('/users/:id/enable', (req, res) => {
     if (!enableUserAccount(db, req.params.id)) return void res.status(404).json({ error: 'not_found' });
     res.json({});
+  });
+
+  // Xoá hẳn tài khoản: chỉ tài khoản đã khoá nên admin đang đăng nhập không tự xoá được mình.
+  // Không xoá được thì trả lý do để A3 báo cho admin (design §7.1).
+  r.delete('/users/:id', (req, res) => {
+    const result = deleteUserAccount(db, req.params.id);
+    if (result === 'deleted') return void res.json({});
+    res.status(result === 'not_found' ? 404 : 409).json({ error: result });
   });
 
   r.post('/users/:id/revoke-sessions', (req, res) => {

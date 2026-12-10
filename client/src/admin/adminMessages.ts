@@ -23,6 +23,12 @@ export function adminErrorMessage(code: AdminErrorCode): string {
       return 'Thông tin chưa hợp lệ, kiểm tra lại';
     case 'self_action':
       return 'Không tự khoá hay tự thu hồi phiên của chính mình được';
+    case 'user_not_disabled':
+      return 'Chỉ xoá được tài khoản đã khoá';
+    case 'user_has_projects':
+      return 'Không xoá được: tài khoản còn thuộc tổ chức (kể cả tổ chức đã khoá)';
+    case 'user_has_data':
+      return 'Không xoá được: tài khoản đã có phiếu, ảnh hoặc thao tác trong tổ chức. Giữ ở trạng thái khoá';
   }
 }
 

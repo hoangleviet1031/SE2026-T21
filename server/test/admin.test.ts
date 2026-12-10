@@ -418,6 +418,128 @@ describe('/api/admin/users', () => {
     expect(await loginStatus(hoa.username, PASSWORD)).toBe(401);
   });
 
+  async function disabledAccount(prefix = 'xoa') {
+    const acc = await newAccount(prefix);
+    expect((await call('POST', `/admin/users/${acc.id}/disable`, t.tokens.admin)).status).toBe(200);
+    return acc;
+  }
+
+  const userRow = (id: string) => t.db.prepare(`SELECT id FROM users WHERE id = ?`).get(id);
+
+  it('delete: tài khoản đã khoá, không tổ chức, không dữ liệu → xoá hẳn cùng phiên và yêu cầu mở tổ chức', async () => {
+    const hoa = await disabledAccount();
+    const ins = t.db.prepare(
+      `INSERT INTO project_requests (id, user_id, name, status, created_at, decided_by) VALUES (?, ?, 'HTX', ?, 'now', ?)`,
+    );
+    ins.run(`req-${hoa.id}-1`, hoa.id, 'rejected', DEMO_USER_IDS.admin);
+    ins.run(`req-${hoa.id}-2`, hoa.id, 'cancelled', hoa.id);
+    insertSession(t.db, hoa.id, newSessionToken(), 'now');
+
+    const res = await call('DELETE', `/admin/users/${hoa.id}`, t.tokens.admin);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({});
+    expect(userRow(hoa.id)).toBeUndefined();
+    expect(t.db.prepare(`SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?`).get(hoa.id)).toEqual({ n: 0 });
+    expect(t.db.prepare(`SELECT COUNT(*) AS n FROM project_requests WHERE user_id = ?`).get(hoa.id)).toEqual({ n: 0 });
+    expect(await search(hoa.username)).toEqual([]);
+    expect(await loginStatus(hoa.username, PASSWORD)).toBe(401);
+
+    const again = await call('DELETE', `/admin/users/${hoa.id}`, t.tokens.admin);
+    expect(again.status).toBe(404);
+    expect((await again.json()).error).toBe('not_found');
+  });
+
+  it('delete: tài khoản chưa khoá → 409 user_not_disabled (kể cả chính admin), không xoá gì', async () => {
+    const hoa = await newAccount('xoa');
+    for (const id of [hoa.id, DEMO_USER_IDS.admin]) {
+      const res = await call('DELETE', `/admin/users/${id}`, t.tokens.admin);
+      expect(res.status).toBe(409);
+      expect((await res.json()).error).toBe('user_not_disabled');
+      expect(userRow(id)).toBeDefined();
+    }
+    expect((await call('GET', '/me', hoa.tokens[0])).status).toBe(200);
+  });
+
+  it('delete: còn là thành viên tổ chức, kể cả tổ chức đã lưu trữ → 409 user_has_projects', async () => {
+    insertProject('xoa-luu-tru', 'Đã lưu trữ', { archived: true });
+    const hoa = await disabledAccount();
+    t.db
+      .prepare(`INSERT INTO memberships (project_id, user_id, role, added_at) VALUES ('xoa-luu-tru', ?, 'surveyor', 'now')`)
+      .run(hoa.id);
+    const res = await call('DELETE', `/admin/users/${hoa.id}`, t.tokens.admin);
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('user_has_projects');
+    expect(userRow(hoa.id)).toBeDefined();
+  });
+
+  it('delete: tên còn trong dữ liệu tổ chức (phiếu, lịch sử, ảnh, form, người thêm, người duyệt) → 409 user_has_data', async () => {
+    const project = 'demo-yte';
+    const other = DEMO_USER_IDS.lan;
+    const insertRecord = (id: string, createdBy: string, updatedBy: string) =>
+      t.db
+        .prepare(
+          `INSERT INTO records (id, project_id, form_id, form_version, data, version, deleted, created_by, updated_at, updated_by, seq)
+           VALUES (?, ?, 'f', 1, '{}', 1, 0, ?, 'now', ?, 0)`,
+        )
+        .run(id, project, createdBy, updatedBy);
+    const traces: Array<(userId: string) => void> = [
+      (u) => insertRecord(`r-tao-${u}`, u, other),
+      (u) => insertRecord(`r-sua-${u}`, other, u),
+      (u) => {
+        insertRecord(`r-ls-${u}`, other, other);
+        t.db
+          .prepare(
+            `INSERT INTO record_history (record_id, project_id, version, data, deleted, updated_at, updated_by) VALUES (?, ?, 1, '{}', 0, 'now', ?)`,
+          )
+          .run(`r-ls-${u}`, project, u);
+      },
+      (u) => {
+        insertRecord(`r-anh-${u}`, other, other);
+        t.db
+          .prepare(
+            `INSERT INTO attachments (id, project_id, record_id, mime_type, size, sha256, total_chunks, created_by, created_at, completed_at)
+             VALUES (?, ?, ?, 'image/jpeg', 1, 'x', 1, ?, 'now', 'now')`,
+          )
+          .run(`a-${u}`, project, `r-anh-${u}`, u);
+      },
+      (u) =>
+        t.db
+          .prepare(`INSERT INTO forms (project_id, id, version, schema, created_at, created_by) VALUES (?, ?, 1, '{}', 'now', ?)`)
+          .run(project, `f-${u}`, u),
+      async (u) => {
+        const member = await newAccount('tv');
+        t.db
+          .prepare(`INSERT INTO memberships (project_id, user_id, role, added_at, added_by) VALUES (?, ?, 'surveyor', 'now', ?)`)
+          .run(project, member.id, u);
+      },
+      async (u) => {
+        const requester = await newAccount('gui');
+        t.db
+          .prepare(`INSERT INTO project_requests (id, user_id, name, status, created_at, decided_by) VALUES (?, ?, 'X', 'rejected', 'now', ?)`)
+          .run(`req-duyet-${u}`, requester.id, u);
+      },
+    ];
+    for (const addTrace of traces) {
+      const hoa = await disabledAccount();
+      await addTrace(hoa.id);
+      const res = await call('DELETE', `/admin/users/${hoa.id}`, t.tokens.admin);
+      expect(res.status).toBe(409);
+      expect((await res.json()).error).toBe('user_has_data');
+      expect(userRow(hoa.id)).toBeDefined();
+    }
+  });
+
+  it('delete: người thường (kể cả Owner) → 403, không token → 401, tài khoản còn nguyên', async () => {
+    const hoa = await disabledAccount();
+    for (const token of [t.tokens.lan, t.tokens.chu]) {
+      const res = await call('DELETE', `/admin/users/${hoa.id}`, token);
+      expect(res.status).toBe(403);
+      expect((await res.json()).error).toBe('forbidden');
+    }
+    expect((await call('DELETE', `/admin/users/${hoa.id}`)).status).toBe(401);
+    expect(userRow(hoa.id)).toBeDefined();
+  });
+
   it('revoke-sessions: mọi phiên hết hiệu lực, tài khoản vẫn đăng nhập lại được', async () => {
     const hoa = await newAccount();
     const res = await call('POST', `/admin/users/${hoa.id}/revoke-sessions`, t.tokens.admin);
