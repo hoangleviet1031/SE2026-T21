@@ -11,6 +11,8 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-10 | — | feat | Xoá tài khoản ở A3 (Could, ngoài MVP): `DELETE /admin/users/:id`, chỉ tài khoản đã khoá, không tổ chức, không dữ liệu; mã mới `user_not_disabled`, `user_has_projects`, `user_has_data`; nút [Xoá]; design 0.5.113, ui 0.2.74, requirements 0.50, user-guide | PR #? | chờ review |
+| 2026-12-10 | — | fix | PR #187 (N27 dọn ảnh chưa gửi mồ côi) đã merge (7703ffc) | PR #187 | xong |
 | 2026-12-09 | — | fix | Nợ N27: nút "Dọn ảnh đã tải lên" dọn thêm ảnh chưa gửi mồ côi (quá một giờ, không còn ai tham chiếu), hộp xác nhận ghi riêng số ảnh chưa gửi; design 0.5.112, ui 0.2.73, requirements 0.49 | PR #187 | chờ review |
 | 2026-12-09 | — | feat | PR #186 (mở khoá tài khoản A3) đã merge (8541427) | PR #186 | xong |
 | 2026-12-09 | — | feat | Mở khoá tài khoản ở A3 (Could, ngoài MVP): `POST /admin/users/:id/enable`, nút [Mở khoá]; design 0.5.111, ui 0.2.72, requirements 0.48, user-guide | PR #186 | chờ review |

@@ -118,7 +118,10 @@ export type AdminErrorCode =
   | 'not_found'
   | 'admin_account'
   | 'invalid_body'
-  | 'self_action';
+  | 'self_action'
+  | 'user_not_disabled'
+  | 'user_has_projects'
+  | 'user_has_data';
 
 const ADMIN_ERROR_CODES: readonly AdminErrorCode[] = [
   'request_decided',
@@ -127,6 +130,9 @@ const ADMIN_ERROR_CODES: readonly AdminErrorCode[] = [
   'admin_account',
   'invalid_body',
   'self_action',
+  'user_not_disabled',
+  'user_has_projects',
+  'user_has_data',
 ];
 
 export type AdminResult<T> = { ok: true; value: T } | { ok: false; error: AdminErrorCode };
@@ -195,6 +201,11 @@ export function disableUser(token: string, userId: string): Promise<AdminResult<
 /** A3: mở khoá; mật khẩu giữ nguyên, người dùng tự đăng nhập lại (design §7) */
 export function enableUser(token: string, userId: string): Promise<AdminResult<Record<string, never>>> {
   return adminCall(token, 'POST', `/users/${encodeURIComponent(userId)}/enable`);
+}
+
+/** A3: xoá hẳn tài khoản đã khoá, không tổ chức, không dữ liệu; không xoá được thì trả lý do (design §7) */
+export function deleteUser(token: string, userId: string): Promise<AdminResult<Record<string, never>>> {
+  return adminCall(token, 'DELETE', `/users/${encodeURIComponent(userId)}`);
 }
 
 /** A3: thu hồi mọi phiên, tài khoản vẫn đăng nhập lại được */

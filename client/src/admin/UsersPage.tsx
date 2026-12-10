@@ -2,13 +2,13 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { AdminUser } from '@field-survey/shared';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Icon } from '../components/Icon';
-import { disableUser, enableUser, resetUserPassword, revokeUserSessions, searchUsers, type AdminResult } from './adminApi';
+import { deleteUser, disableUser, enableUser, resetUserPassword, revokeUserSessions, searchUsers, type AdminResult } from './adminApi';
 import { adminErrorMessage, formatShortTime, userLimitHint } from './adminMessages';
 import { Notice, useNoticeFocus, type NoticeValue } from './Notice';
 
 const COLUMNS = 5;
 
-type Confirming = { action: 'disable' | 'enable' | 'reset'; user: AdminUser };
+type Confirming = { action: 'disable' | 'enable' | 'delete' | 'reset'; user: AdminUser };
 
 // Câu hỏi lại và nhãn nút xác nhận của từng thao tác (design §4.9 A3)
 const CONFIRM: Record<Confirming['action'], { message: (username: string) => string; label: string }> = {
@@ -20,6 +20,10 @@ const CONFIRM: Record<Confirming['action'], { message: (username: string) => str
     message: (u) => `Mở khoá tài khoản "${u}"? Người này đăng nhập lại được bằng mật khẩu cũ.`,
     label: 'Mở khoá',
   },
+  delete: {
+    message: (u) => `Xoá hẳn tài khoản "${u}"? Không lấy lại được; người khác đăng ký lại được tên đăng nhập này.`,
+    label: 'Xoá',
+  },
   reset: {
     message: (u) => `Cấp mật khẩu tạm cho "${u}"? Mật khẩu cũ hết dùng được; các máy đang đăng nhập vẫn giữ phiên.`,
     label: 'Cấp lại mật khẩu',
@@ -27,7 +31,7 @@ const CONFIRM: Record<Confirming['action'], { message: (username: string) => str
 };
 
 // A3. Tài khoản (design §4.9, ui.md A3): hỗ trợ người dùng mất mật khẩu hay mất máy, thay cho CLI user:*.
-// Tài khoản đã khoá chỉ còn nút [Mở khoá]: chưa mở thì cấp mật khẩu hay thu hồi phiên đều vô nghĩa.
+// Tài khoản đã khoá chỉ còn [Mở khoá] và [Xoá]: chưa mở thì cấp mật khẩu hay thu hồi phiên đều vô nghĩa.
 export function UsersPage({ token, onError }: { token: string; onError: (err: unknown) => string | null }) {
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   // Lần tải đầu lỗi: danh sách vẫn chưa có nhưng không còn đang chờ, chỉ hiện dòng lỗi; [Tìm] tải lại (không kẹt "Đang tải…")
@@ -119,6 +123,8 @@ export function UsersPage({ token, onError }: { token: string; onError: (err: un
       void run(() => disableUser(token, user.id), () => `Đã khoá: ${user.username}`);
     } else if (action === 'enable') {
       void run(() => enableUser(token, user.id), () => `Đã mở khoá: ${user.username}`);
+    } else if (action === 'delete') {
+      void run(() => deleteUser(token, user.id), () => `Đã xoá: ${user.username}`);
     } else {
       void run(() => resetUserPassword(token, user.id), ({ password }) => {
         setTempPassword({ userId: user.id, password });
@@ -206,6 +212,15 @@ export function UsersPage({ token, onError }: { token: string; onError: (err: un
                             >
                               Mở khoá
                             </button>
+                            {/* Server mới biết có xoá được không (tổ chức đã lưu trữ, dữ liệu cũ); không xoá được thì báo lý do */}
+                            <button
+                              type="button"
+                              className="danger-outline"
+                              disabled={busy}
+                              onClick={() => setConfirming({ action: 'delete', user: u })}
+                            >
+                              Xoá
+                            </button>
                           </div>
                         )}
                         {!u.disabled && (
@@ -260,7 +275,7 @@ export function UsersPage({ token, onError }: { token: string; onError: (err: un
         <ConfirmDialog
           message={CONFIRM[confirming.action].message(confirming.user.username)}
           confirmLabel={CONFIRM[confirming.action].label}
-          danger={confirming.action === 'disable'}
+          danger={confirming.action === 'disable' || confirming.action === 'delete'}
           onCancel={() => setConfirming(null)}
           onConfirm={() => confirmed(confirming)}
         />

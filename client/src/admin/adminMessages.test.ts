@@ -12,6 +12,11 @@ describe('adminErrorMessage', () => {
     expect(adminErrorMessage('admin_account')).toBe('Không chỉ định được tài khoản quản trị');
     expect(adminErrorMessage('invalid_body')).toBe('Thông tin chưa hợp lệ, kiểm tra lại');
     expect(adminErrorMessage('self_action')).toBe('Không tự khoá hay tự thu hồi phiên của chính mình được');
+    expect(adminErrorMessage('user_not_disabled')).toBe('Chỉ xoá được tài khoản đã khoá');
+    expect(adminErrorMessage('user_has_projects')).toBe('Không xoá được: tài khoản còn thuộc tổ chức (kể cả tổ chức đã khoá)');
+    expect(adminErrorMessage('user_has_data')).toBe(
+      'Không xoá được: tài khoản đã có phiếu, ảnh hoặc thao tác trong tổ chức. Giữ ở trạng thái khoá',
+    );
   });
 });
 

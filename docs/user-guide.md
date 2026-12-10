@@ -296,6 +296,7 @@ Mở là thấy tối đa 50 tài khoản; gõ một phần tên đăng nhập r
 | **Thu hồi phiên** | Người dùng mất máy, lộ mật khẩu | Không hỏi lại. Mọi máy phải đăng nhập lại; phiếu trên các máy đó không mất |
 | **Khoá** | Tài khoản bị lạm dụng, người đã nghỉ | Có hỏi lại. Thu hồi mọi phiên, không đăng nhập được nữa |
 | **Mở khoá** (chỉ ở tài khoản đã khoá) | Khoá nhầm, người đã quay lại | Có hỏi lại. Người đó đăng nhập lại bằng mật khẩu cũ |
+| **Xoá** (chỉ ở tài khoản đã khoá) | Tài khoản tạo nhầm, chưa dùng | Có hỏi lại, không lấy lại được. Chỉ xoá được tài khoản không thuộc tổ chức nào và chưa có phiếu, ảnh hay thao tác trong tổ chức; không thì trang báo lý do, cứ để khoá |
 
 Không tự khoá hay tự thu hồi phiên của chính mình được.
 

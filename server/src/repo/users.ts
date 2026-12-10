@@ -147,6 +147,38 @@ export function enableUserAccount(db: Db, userId: string): boolean {
   });
 }
 
+export type DeleteUserResult = 'deleted' | 'not_found' | 'user_not_disabled' | 'user_has_projects' | 'user_has_data';
+
+// Tên người này còn được nhắc ở đâu trong dữ liệu tổ chức. Các cột này không có FK tới users nên xoá được,
+// nhưng xoá thì lịch sử sửa, ảnh hay danh sách thành viên mất tên người làm (bất biến 1).
+const USER_TRACES = [
+  `SELECT 1 FROM records WHERE created_by = ?1 OR updated_by = ?1 LIMIT 1`,
+  `SELECT 1 FROM record_history WHERE updated_by = ?1 LIMIT 1`,
+  `SELECT 1 FROM attachments WHERE created_by = ?1 LIMIT 1`,
+  `SELECT 1 FROM forms WHERE created_by = ?1 LIMIT 1`,
+  `SELECT 1 FROM memberships WHERE added_by = ?1 LIMIT 1`,
+  `SELECT 1 FROM project_requests WHERE decided_by = ?1 AND user_id <> ?1 LIMIT 1`,
+];
+
+/**
+ * Xoá hẳn tài khoản (màn hình A3, design §7). Chỉ xoá tài khoản tạo nhầm hay bỏ đi: đã khoá, không thuộc tổ chức
+ * nào (kể cả tổ chức đã lưu trữ) và chưa để lại dấu vết nào trong dữ liệu tổ chức. Xoá cùng phiên và yêu cầu mở
+ * tổ chức của chính người đó trong một transaction. Tên đăng nhập được giải phóng, người khác đăng ký lại được.
+ */
+export function deleteUserAccount(db: Db, userId: string): DeleteUserResult {
+  return tx(db, () => {
+    const row = db.prepare(`SELECT disabled FROM users WHERE id = ?`).get(userId) as { disabled: number } | undefined;
+    if (!row) return 'not_found';
+    if (row.disabled !== 1) return 'user_not_disabled';
+    if (db.prepare(`SELECT 1 FROM memberships WHERE user_id = ? LIMIT 1`).get(userId)) return 'user_has_projects';
+    if (USER_TRACES.some((sql) => db.prepare(sql).get(userId))) return 'user_has_data';
+    db.prepare(`DELETE FROM sessions WHERE user_id = ?`).run(userId);
+    db.prepare(`DELETE FROM project_requests WHERE user_id = ?`).run(userId);
+    db.prepare(`DELETE FROM users WHERE id = ?`).run(userId);
+    return 'deleted';
+  });
+}
+
 const SEARCH_LIMIT = 50;
 
 interface AdminUserRow {
