@@ -11,7 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
-| 2026-12-10 | TV3-11 | docs | test-report 0.4.10 (làm thay Đại): chạy lại số theo `f5c9b81` (1.177 unit và integration, 368 E2E), số liệu CI tới 10/12, §8.1 chỉ còn N13; chưa thử điện thoại thật | PR (chờ số) | chờ merge |
+| 2026-12-10 | TV3-11 | docs | test-report 0.4.10 (làm thay Đại): chạy lại số theo `f5c9b81` (1.177 unit và integration, 368 E2E), số liệu CI tới 10/12, §8.1 chỉ còn N13; chưa thử điện thoại thật | PR #194 | chờ merge |
 | 2026-12-10 | — | docs | PR #193 (rà docs cuối kỳ) đã merge (f5c9b81) | PR #193 | xong |
 | 2026-12-10 | — | docs | Rà docs cuối kỳ: `CLAUDE.md` chú thích `npm test` có cả client; release-notes ghi tới 4bf661c; kiểm 91 file test được nhắc trong requirements/test-report/design đều có, link `.md` trong docs không gãy | PR #193 | chờ merge |
 | 2026-12-10 | — | docs | PR #192 (ghi chú phát hành) đã merge (4bf661c) | PR #192 | xong |
