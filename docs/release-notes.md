@@ -6,7 +6,7 @@ Người giữ: Dương (vai Product & Release, [team-plan.md](team-plan.md)). T
 
 ## Bản hiện tại
 
-- **Commit:** `9efc38c` (2026-12-10), design 0.5.115.
+- **Ghi tới commit:** `4bf661c` (2026-12-10), design 0.5.115.
 - **Nợ kỹ thuật còn mở:** N13, chưa thử trên iPhone thật ([tech-debt.md](tech-debt.md)).
 - **Chưa làm:** thử với người dùng thật ([user-test.md](user-test.md)), kiểm thử trên điện thoại thật theo [device-test-plan.md](device-test-plan.md).
 
@@ -68,3 +68,4 @@ Người giữ: Dương (vai Product & Release, [team-plan.md](team-plan.md)). T
 | Bản | Ngày | Thay đổi |
 |---|---|---|
 | 0.1 | 2026-12-10 | Bản đầu: gom các PR #1–#191 theo đợt, giới hạn đã biết |
+| 0.2 | 2026-12-10 | Ghi tới commit 4bf661c (PR #192) |
