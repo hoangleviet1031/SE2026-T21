@@ -17,7 +17,7 @@ Dự án: PWA khảo sát thực địa offline-first, nhiều tổ chức (mult
 npm install
 npm run dev          # API :3001 + web :5173
 npm run typecheck    # bắt buộc xanh trước khi báo xong
-npm test             # unit (shared) + integration (server)
+npm test             # unit (shared, client) + integration (server)
 npm run test:e2e     # Playwright trên bản build; tắt `npm run dev` trước khi chạy
 npm test -w shared   # chỉ một workspace
 ```
