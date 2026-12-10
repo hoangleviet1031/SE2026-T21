@@ -92,5 +92,5 @@ client/   React PWA; src/db (Dexie), src/sync (outbox, sync engine), src/pages, 
 docs/     design.md (spec), ui.md (phác thảo màn hình), requirements.md (user story, truy vết), adr/ (quyết định),
           plan/ (ticket), worklog/ (nhật ký từng người), deploy.md (staging), tech-debt.md (nợ kỹ thuật),
           user-guide.md (hướng dẫn sử dụng), vibe-coding.md (quy trình), team-plan.md (phân công),
-          perf.md, test-report.md, sync-internals.md
+          perf.md, test-report.md, sync-internals.md, release-notes.md (ghi chú phát hành)
 ```
