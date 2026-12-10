@@ -78,6 +78,11 @@ Từ trên xuống:
 - **Phiếu đã nhập:** nhóm theo biểu mẫu, mới sửa nhất ở trên. Bộ lọc **Tất cả / Cần xử lý / Chưa đồng bộ / Nháp / Lỗi**; nút đỏ **Cần xử lý (n)** bật nhanh bộ lọc phiếu cần bạn làm gì đó.
 - Giám sát viên và Owner thấy thêm **Người tạo: …** trên mỗi phiếu; khi có phiếu của từ hai người thì có ô **Người tạo** để chỉ xem phiếu của một người.
 
+**Tổ chức có từ 3 biểu mẫu trở lên:**
+
+- Mục Biểu mẫu chỉ hiện 2 thẻ (biểu mẫu có phiếu sửa gần nhất), dưới là dòng **Xem tất cả (N) →**. Trang **Tất cả biểu mẫu** có ô **Tìm biểu mẫu…** (gõ không dấu cũng được), mỗi biểu mẫu một dòng với nút **+ Tạo**; giám sát viên và Owner bấm **⋯** để thấy **Sửa form**, **Xuất**. Trang này dùng được cả khi ngoại tuyến.
+- Trên bộ lọc phiếu có ô **Tìm tên…** (tìm theo tên phiếu, không phân biệt dấu) và ô **Biểu mẫu** để chỉ xem phiếu của một biểu mẫu. Các bộ lọc dùng cùng lúc được.
+
 **Menu** gồm Phiếu, Tổ chức, Thành viên (chỉ giám sát viên, Owner), Cài đặt. Trên máy tính menu luôn hiện ở bên trái.
 
 Điều tra viên chỉ thấy **phiếu do mình tạo**. Giám sát viên và Owner thấy mọi phiếu của tổ chức.
@@ -97,6 +102,10 @@ Từ trên xuống:
 **Lỡ thoát giữa chừng?** Chữ đang gõ được tự giữ trên máy kể cả khi chưa bấm Lưu (tắt ứng dụng, hết pin, bấm Quay lại). Mở lại phiếu đó sẽ thấy "Có nội dung đang nhập chưa lưu" với hai nút **Khôi phục** / **Bỏ**. Phiếu mới gõ dở mà chưa Lưu lần nào hiện ở dải **Phiếu đang nhập dở, chưa lưu** trên trang chủ.
 
 **Nhân bản phiếu:** cần điền nhiều phiếu gần giống nhau (cùng thôn, cùng đợt)? Mở một phiếu đã lưu, bấm **Nhân bản phiếu** ở dưới form. Ứng dụng mở một phiếu mới điền sẵn các giá trị đang hiện, kèm dải "Đây là bản sao, chưa lưu. Ảnh và vị trí không được chép." Sửa những chỗ khác rồi bấm **Lưu**. Chưa bấm Lưu thì bản sao chưa thành phiếu; rời trang thì nó nằm ở dải "Phiếu đang nhập dở, chưa lưu" trên trang chủ. Phiếu gốc không đổi. Không nhân bản được phiếu đang xung đột hay đã xoá; điều tra viên chỉ nhân bản phiếu mình tạo.
+
+**Gợi ý giá trị đã nhập:** ở ô chữ, trình duyệt gợi ý các giá trị bạn đã nhập ở phiếu khác cùng biểu mẫu trên máy này (ví dụ tên thôn). Chọn một gợi ý hoặc cứ gõ tiếp như thường.
+
+**Lịch sử sửa** (cần mạng): phiếu đã lên máy chủ có nút **Lịch sử sửa** dưới form. Bấm để xem ai tạo, ai sửa, lúc nào và sửa gì, mới nhất ở trên, ví dụ "Tên chủ hộ: An → Bình". Thay đổi chưa đồng bộ trên máy bạn chưa có trong lịch sử. Không có mạng thì thấy "Cần kết nối để xem lịch sử sửa".
 
 **Xoá phiếu:** mở phiếu, bấm **Xoá phiếu**, xác nhận **Xoá**. Điều tra viên chỉ xoá được phiếu mình tạo.
 
@@ -154,8 +163,12 @@ Trang **Cài đặt** (từ Menu) có:
 
 - **Tài khoản:** tên hiển thị, tên đăng nhập, nút **Sao chép** / **Chia sẻ** tên đăng nhập.
 - **Đổi mật khẩu** (cần mạng): bấm **Đổi mật khẩu…**, nhập mật khẩu hiện tại và mật khẩu mới hai lần. Đổi xong, **các máy khác của bạn phải đăng nhập lại** (phiếu trên các máy đó vẫn còn); máy đang dùng không bị đăng xuất.
-- **Dung lượng** đã dùng trên máy.
+- **Dung lượng** đã dùng trên máy. Dùng từ 80% thì hiện "Bộ nhớ gần đầy": bấm **Đồng bộ** rồi **Dọn ảnh đã tải lên**.
+- **Dọn ảnh đã tải lên** (dùng được khi ngoại tuyến): xoá khỏi máy các ảnh máy chủ đã có, để lấy lại chỗ. Ảnh vẫn còn trên máy chủ, mở lại phiếu khi có mạng thì tự tải về. Ảnh chưa gửi của phiếu đang dùng được giữ nguyên. Nếu có ảnh chưa gửi đã bị bỏ khỏi phiếu hoặc thuộc phiếu đã xoá, câu hỏi lại sẽ nói rõ số ảnh đó: dọn rồi không lấy lại được.
+- **Dữ liệu trên máy:** số biểu mẫu và số thay đổi chờ gửi của tổ chức đang chọn.
+- **Giao diện:** **Theo máy** (mặc định), **Sáng** hoặc **Tối**. Chọn là đổi ngay, chỉ nhớ trên máy này.
 - **Cài lên màn hình chính** (như [1.1](#11-cài-ứng-dụng-lên-điện-thoại)).
+- **Xoá dữ liệu trên máy:** xoá biểu mẫu, phiếu và ảnh của mọi tổ chức khỏi máy nhưng **vẫn đăng nhập**; có mạng thì ứng dụng tải lại từ máy chủ. Dùng để lấy lại chỗ hoặc làm sạch dữ liệu trên máy. Chỉ bấm được khi không còn dữ liệu chưa gửi (cùng điều kiện với Đăng xuất); phần đang nhập dở chưa lưu cũng bị xoá.
 - **Đăng xuất.**
 
 ### 1.9 Khi nào an toàn để đổi máy hoặc đăng xuất
@@ -165,6 +178,7 @@ Trang **Cài đặt** (từ Menu) có:
 - **An toàn** khi mọi phiếu đều **Đã đồng bộ** ở **mọi tổ chức** của bạn (không còn Nháp, Chờ đồng bộ, Đang tải ảnh, Lỗi, Cần xử lý xung đột). Cách kiểm nhanh: vào **Cài đặt**, nếu nút **Đăng xuất** bấm được là đã an toàn.
 - Nút Đăng xuất **bị khoá** kèm câu "Còn dữ liệu chưa gửi ở dự án … Đồng bộ xong mới đăng xuất được.": tìm chỗ có mạng, bấm Đồng bộ, xử lý phiếu Nháp / Lỗi / xung đột, rồi kiểm lại. **Nhớ kiểm cả phiếu Nháp**: nháp không tự gửi.
 - Đăng xuất xoá mọi phiếu và ảnh của bạn khỏi máy này (đã có trên máy chủ). Đăng nhập lại cần có mạng.
+- **Phiếu và ảnh trên máy không được mã hoá.** Ai cầm máy đã mở khoá màn hình là xem được. Trả máy, cho mượn máy thì **Đăng xuất**; Xoá dữ liệu trên máy ([1.8](#18-tài-khoản-đổi-mật-khẩu-đăng-xuất)) vẫn giữ đăng nhập nên mở ứng dụng là tải lại dữ liệu.
 - **Sang máy mới:** đăng nhập tài khoản cũ, bấm Đồng bộ là thấy lại phiếu của mình (điều tra viên thấy phiếu mình tạo; ảnh tải về khi mở phiếu).
 - **Máy dùng chung, người khác muốn đăng nhập** trong khi máy còn phiếu chưa gửi của bạn: ứng dụng từ chối và ghi "Máy này còn N phiếu chưa gửi của <tên bạn>…". Đăng nhập lại bằng tài khoản của bạn để gửi cho xong; hoặc bấm **Xuất JSON** để giữ bản sao rồi gửi file cho giám sát viên.
 - **Bị rút khỏi tổ chức** khi còn phiếu chưa gửi: trang chủ hiện "Bạn không còn thuộc dự án X. N phiếu chưa gửi được" với **Xuất JSON** (giữ bản sao) và **Xoá khỏi máy** (mất hẳn, có hỏi lại).
@@ -189,7 +203,13 @@ Tạo mới: **+ Biểu mẫu mới** dưới các thẻ. Sửa: **Sửa form** 
 3. Bấm vào một trường để sửa ở khối **Thuộc tính**: Nhãn, **Bắt buộc**, **Ẩn**, các lựa chọn (mỗi dòng một lựa chọn) với trường Chọn một / Chọn nhiều.
 4. Đổi thứ tự: kéo tay nắm ⠿ ở đầu dòng, hoặc bấm ▲ ▼.
 5. **Xem trước** để xem điều tra viên sẽ thấy gì; bấm lại để sửa tiếp.
-6. **Lưu bản mới.**
+6. **Lưu bản mới.** Khi sửa biểu mẫu đã có, ứng dụng hỏi lại kèm tóm tắt, ví dụ "So với bản 2 đang dùng: thêm 2 trường, ẩn 1 trường. Lưu bản mới?". Bấm **Lưu** để lưu, **Huỷ** để sửa tiếp.
+
+Mẹo:
+
+- **Bắt đầu từ mẫu** (chỉ khi tạo biểu mẫu mới): chọn một mẫu có sẵn rồi bấm **Dùng mẫu** để điền sẵn tiêu đề, mã và các trường, sau đó sửa tiếp như thường.
+- **Nhân bản trường:** chọn một trường, bấm **Nhân bản trường** ở cuối khối Thuộc tính để có trường mới giống hệt ngay bên dưới, rồi đổi nhãn.
+- **Lỡ thoát khi chưa lưu?** Phần đang sửa được tự giữ trên máy. Mở lại sẽ thấy "Có phần đang sửa chưa lưu" với **Khôi phục** / **Bỏ**. Nếu trong lúc đó biểu mẫu đã có bản mới hơn, ứng dụng báo và thêm các trường mới vào cuối; kiểm lại trước khi lưu.
 
 Những điều cần biết khi **sửa biểu mẫu đã dùng**:
 
@@ -320,7 +340,8 @@ Vận hành máy chủ (deploy, sao lưu, khôi phục) ở [deploy.md](deploy.m
 | Câu báo | Ở đâu | Làm gì |
 |---|---|---|
 | Ngoại tuyến | Thanh trên | Vẫn điền và lưu phiếu bình thường; có mạng sẽ tự gửi |
-| Cần kết nối mạng… | Đăng nhập, Tổ chức, Thành viên, Xuất, lưu biểu mẫu, Đổi mật khẩu | Các việc này cần mạng; thử lại khi có mạng |
+| Cần kết nối mạng… | Đăng nhập, Tổ chức, Thành viên, Xuất, lưu biểu mẫu, Đổi mật khẩu, Lịch sử sửa | Các việc này cần mạng; thử lại khi có mạng |
+| Bộ nhớ gần đầy (đã dùng n%) | Cài đặt | Bấm Đồng bộ rồi Dọn ảnh đã tải lên |
 | Máy chủ đang lỗi, thử lại sau | Màn hình cần mạng | Chờ vài phút rồi bấm lại; kéo dài thì báo nhóm hỗ trợ |
 | Máy chủ đang lỗi, sẽ thử lại | Trang chủ | Không cần làm gì, ứng dụng tự gửi lại |
 | Phiên đăng nhập hết hạn, đăng nhập lại | Đăng nhập | Đăng nhập lại; phiếu trên máy vẫn còn |
