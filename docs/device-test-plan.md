@@ -1,8 +1,8 @@
 # Kế hoạch kiểm thử trên điện thoại thật và offline nhiều ngày
 
-- **Phiên bản:** 0.1 (2026-12-05)
+- **Phiên bản:** 0.2 (2026-12-11)
 - **Người viết:** Dương (TV1, Product)
-- **Trạng thái:** **kế hoạch, chưa chạy ca nào.** Mọi cột "Kết quả" để trống. Chưa có bằng chứng thử trên thiết bị thật nào ngoài những gì ghi ở mục 1.
+- **Trạng thái:** đã chạy S1–S6 trên một máy Android (A1) và máy tính (P1) ngày 2026-12-11, kết quả ở mục 8. Chưa chạy: S7, D1–D5, phần xoá-sửa của S6. Không có iPhone (N13), không có máy Android thứ hai.
 - **Liên quan:** [design.md §11.1, §13](design.md) (thiết bị hỗ trợ, rủi ro iOS), [tech-debt.md](tech-debt.md) N13 (chưa thử iPhone), [user-test.md](user-test.md) (thử với người ngoài nhóm), [test-report.md](test-report.md) (test tự động), [deploy.md](deploy.md) (staging).
 
 Test tự động (Playwright trên Chromium giả lập) chứng minh logic đúng. Chúng **không** chứng minh được: Safari/iOS giữ dữ liệu, camera và GPS thật, safe-area, VoiceOver, hệ điều hành đóng tab nền, offline nhiều ngày. Đó là phần của file này. design §1 gọi đây là giả định rủi ro nhất ("điện thoại giữ được dữ liệu trong trình duyệt nhiều ngày khi offline").
@@ -60,7 +60,7 @@ Cột "Máy": A = Android, I = iPhone đã cài, I2 = iPhone không cài. Chữ 
 |---|---|
 | **Máy** | A1, I1 (và I2 để so) |
 | **Thao tác** | Mở địa chỉ staging có mạng. Android: menu ⋮ → "Cài đặt ứng dụng"/"Thêm vào màn hình chính". iPhone: Safari → Chia sẻ → "Thêm vào màn hình chính". Mở từ icon. Vào **Cài đặt** xem mục "Cài lên màn hình chính". |
-| **Mong đợi** | Icon "K" đúng (không phải chữ cái đầu mặc định), app mở **không có thanh địa chỉ** (standalone). Trang Cài đặt ghi "Đã cài lên màn hình chính." Tab Safari thường (I2) hiện hướng dẫn cài. |
+| **Mong đợi** | Icon của app đúng (nền xanh, ba vạch, chấm vàng; không phải chữ cái đầu mặc định), app mở **không có thanh địa chỉ** (standalone). Trang Cài đặt ghi "Đã cài lên màn hình chính." Tab Safari thường (I2) hiện hướng dẫn cài. |
 | **Quan sát** | Tên dưới icon ("Khảo sát thực địa" hay bị cắt), icon bị bo/viền lạ, thanh trạng thái hệ thống chồng lên nội dung, hướng dẫn trong app có đúng với máy này. |
 | **Đạt** | Mở từ icon ở chế độ riêng, trang Cài đặt nhận ra đã cài. **Không đạt** nếu còn thanh địa chỉ, hoặc trang Cài đặt báo sai. |
 | **Có test tự động** | `offline-install.spec.ts`, `settings.spec.ts` (giả lập); icon/standalone chỉ máy thật |
@@ -152,11 +152,20 @@ Ghi thêm cho D1–D3: có dùng pin/tiết kiệm pin không, hệ điều hàn
 
 ## 8. Cách ghi nhận kết quả và lỗi
 
-Mỗi ca một dòng; sao chép bảng cho từng thiết bị. **Để trống tới khi chạy thật.**
+Mỗi ca một dòng; sao chép bảng cho từng thiết bị. Ca chưa chạy ghi "Chưa thử".
+
+**Buổi 2026-12-11** (người thử: Dương; staging, tổ chức thử "Thử offline O2", form `thu_o2` gồm Tên chủ hộ bắt buộc, Ảnh nhà, Vị trí; điện thoại đăng nhập `thu.dt1211` vai điều tra viên, máy tính P1 Windows 11 + Chrome đăng nhập `thu.gs1211` vai Owner). Không có máy Android thứ hai nên S6 dùng P1 làm máy thứ hai. Số phiếu, ảnh và lịch sử sửa kiểm lại bằng truy vấn chỉ đọc CSDL staging. Ảnh chụp màn hình lưu ở máy Dương, không commit.
 
 | Ca | Thiết bị (mã, kiểu, OS, trình duyệt) | Bản app (commit) | Ngày giờ bắt đầu → kết thúc | Kết quả (Đạt / Không đạt / Chưa thử) | Quan sát (nguyên văn nếu người thử nói) | Mức (Chặn / Khó chịu / Nhỏ) | Bằng chứng (ảnh, ghi chú, file xuất JSON) |
 |---|---|---|---|---|---|---|---|
-| S1 | | | | Chưa thử | | | |
+| S1 | A1 Xiaomi 11T, Android 14 (HyperOS 1.0.17), Chrome 159 | `5c4f228` | 2026-12-11 tối | Đạt | Cài bằng menu Chrome; tên dưới icon "Khảo sát" không bị cắt; mở từ icon không có thanh địa chỉ; Cài đặt ghi "Đã cài lên màn hình chính." | | Ảnh icon, ảnh trang Cài đặt |
+| S2 | A1 Xiaomi 11T, Android 14 (HyperOS 1.0.17), Chrome 159 | `5c4f228` | 2026-12-11 tối | Đạt | Dọc, ngang, bàn phím mở ở ô Tên chủ hộ, menu: "không có chỗ nào bị che, không cuộn ngang" | | Người thử báo, không chụp ảnh |
+| S3 | A1 Xiaomi 11T, Android 14 (HyperOS 1.0.17), Chrome 159 | `5c4f228` | 2026-12-11 tối | Đạt | Máy ảnh chụp được, ảnh đúng chiều, có toạ độ (±32 m, có mạng), chữ đang gõ không mất. Phần từ chối quyền vị trí: chưa ghi được câu báo | | Phiếu 6be0c119 trên server: toạ độ + 1 ảnh JPEG 46 KB |
+| S4 | A1 Xiaomi 11T, Android 14 (HyperOS 1.0.17), Chrome 159 | `5c4f228` | 2026-12-11 tối | Đạt | Chế độ máy bay: 3 phiếu (2 Chờ đồng bộ, 1 Nháp); sau khi vuốt tắt app, mở lại từ icon và khoá máy 10 phút vẫn đủ 3 phiếu, ảnh còn, không phải đăng nhập lại | | Người thử báo |
+| S5 | A1 Xiaomi 11T, Android 14 (HyperOS 1.0.17), Chrome 159 + P1 | `5c4f228` | 2026-12-11 tối | Đạt | App mở khi có mạng lại: 2 phiếu lên, nháp ở lại máy; P1 thấy phiếu và ảnh. App đóng khi có mạng lại ("Thử 5a"): lên khi mở app. Cắt mạng ngay sau khi bấm Đồng bộ (làm 4 lần, 4 phiếu "Thử s5b"): đều lên "Đã đồng bộ" | | Server: 7 phiếu của `thu.dt1211`, mỗi phiếu một bản, số ảnh trong phiếu = số ảnh trên server (16–47 KB mỗi ảnh) |
+| S6 | A1 Xiaomi 11T, Android 14 (HyperOS 1.0.17), Chrome 159 + P1 (thay A2) | `5c4f228` | 2026-12-11 22:29 → 22:30 | Đạt | Hai máy offline cùng sửa Tên chủ hộ; điện thoại đồng bộ trước, P1 thấy xung đột, chọn giá trị rồi lưu. Phần một máy xoá, máy kia sửa: chưa thử | | Lịch sử phiếu 38c3787a: v1 "Thử s4" → v2 bản điện thoại → v3 bản P1 chọn |
+| S7 | | | | Chưa thử | | | |
+| D1–D5 | | | | Chưa thử | | | |
 
 Mức lỗi dùng như [user-test.md §6](user-test.md#6-phiếu-ghi-mỗi-nhiệm-vụ-một-dòng): **Chặn** (mất dữ liệu, hoặc không dùng tiếp được), **Khó chịu**, **Nhỏ**.
 
@@ -178,3 +187,4 @@ Mức lỗi dùng như [user-test.md §6](user-test.md#6-phiếu-ghi-mỗi-nhi�
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
 | 0.1 | 2026-12-05 | Bản đầu: thiết bị, 7 ca ngắn (S1–S7), 5 ca offline nhiều ngày (D1–D5), mẫu ghi. Chưa chạy ca nào |
+| 0.2 | 2026-12-11 | Chạy S1–S6 trên A1 (Xiaomi 11T) và P1, đều đạt (mục 8). S1 mong đợi icon sửa theo icon thật (trước ghi chữ "K"). Chưa chạy S7, D1–D5 |
