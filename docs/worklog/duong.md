@@ -11,7 +11,7 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
-| 2026-12-11 | — | docs | Chốt bản cuối: N13 không trả (không có iPhone), không thử người dùng thật, không bật cảnh báo từ ngoài (design 0.5.116, test-report 0.4.11, user-test 0.3, deploy.md, tech-debt); release-notes 0.3 ghi tới commit cuối | PR (sắp mở) | chờ merge |
+| 2026-12-11 | — | docs | Chốt bản cuối: N13 không trả (không có iPhone), không thử người dùng thật, không bật cảnh báo từ ngoài (design 0.5.116, test-report 0.4.11, user-test 0.3, deploy.md, tech-debt); release-notes 0.3 ghi tới commit cuối | PR #195 | chờ merge |
 | 2026-12-11 | TV3-11 | docs | PR #194 (test-report theo commit cuối) đã merge (0894885) | PR #194 | xong |
 | 2026-12-10 | TV3-11 | docs | test-report 0.4.10 (làm thay Đại): chạy lại số theo `f5c9b81` (1.177 unit và integration, 368 E2E), số liệu CI tới 10/12, §8.1 chỉ còn N13; chưa thử điện thoại thật | PR #194 | chờ merge |
 | 2026-12-10 | — | docs | PR #193 (rà docs cuối kỳ) đã merge (f5c9b81) | PR #193 | xong |
