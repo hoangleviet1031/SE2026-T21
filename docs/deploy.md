@@ -653,5 +653,5 @@ Dòng `ExperimentalWarning: SQLite is an experimental feature` trong log là bì
 
 Theo dõi ở [tech-debt.md](tech-debt.md).
 
-- **Cảnh báo khi server hoặc máy ảo chết:** chưa có. `Restart=always` chỉ dựng lại tiến trình, không báo ai. Cách rẻ nhất là một dịch vụ kiểm tra từ ngoài (vd. UptimeRobot gói miễn phí gọi `/api/health` mỗi 5 phút, báo email); chưa bật vì Dương chưa chọn.
+- **Cảnh báo khi server hoặc máy ảo chết:** chưa có. `Restart=always` chỉ dựng lại tiến trình, không báo ai. Cách rẻ nhất là một dịch vụ kiểm tra từ ngoài (vd. UptimeRobot gói miễn phí gọi `/api/health` mỗi 5 phút, báo email); nhóm quyết không bật trong đồ án (Dương chốt 2026-12-11: ngoài spec; mỗi lần tự deploy đã kiểm `/api/health`, và người vận hành kiểm staging khi mở phiên làm việc).
 - **Khôi phục thật từ bản ngoài máy ảo:** mới diễn tập vào thư mục thử, chưa dùng khi mất máy (N9).

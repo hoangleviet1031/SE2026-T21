@@ -6,9 +6,10 @@ Người giữ: Dương (vai Product & Release, [team-plan.md](team-plan.md)). T
 
 ## Bản hiện tại
 
-- **Ghi tới commit:** `4bf661c` (2026-12-10), design 0.5.115.
-- **Nợ kỹ thuật còn mở:** N13, chưa thử trên iPhone thật ([tech-debt.md](tech-debt.md)).
-- **Chưa làm:** thử với người dùng thật ([user-test.md](user-test.md)), kiểm thử trên điện thoại thật theo [device-test-plan.md](device-test-plan.md).
+- **Ghi tới commit:** `0894885` (2026-12-10, PR #194), design 0.5.116. Bản chốt nộp cuối kỳ; từ commit này tới nay không đổi code.
+- **Nợ kỹ thuật còn mở:** N13, không thử trên iPhone thật vì nhóm không có máy ([tech-debt.md](tech-debt.md)).
+- **Chưa làm:** kiểm thử trên điện thoại Android thật theo [device-test-plan.md](device-test-plan.md).
+- **Nhóm quyết không làm trong đồ án** (Dương chốt 2026-12-11): thử với người dùng thật ([user-test.md](user-test.md)); dịch vụ cảnh báo từ ngoài khi server chết ([deploy.md](deploy.md) "Việc chưa làm").
 
 ## Giới hạn đã biết
 
@@ -29,7 +30,7 @@ Người giữ: Dương (vai Product & Release, [team-plan.md](team-plan.md)). T
 - Sửa: địa chỉ cũ của phiếu đã xoá báo đã xoá (N24, #184); tên người đã rời dự án ghi "(đã rời dự án)" (N37, #185); nút Dọn ảnh dọn cả ảnh chưa gửi mồ côi (N27, #187).
 - Server: giới hạn thân JSON hạ từ 2 MB xuống 512 KB (N31, #189); lưu ảnh bằng I/O bất đồng bộ, ghép chunk qua file tạm (N32, #190); lịch dọn bắt lỗi từng tác vụ, không làm sập server (N29, #166).
 - Vận hành: sao lưu mã hoá ra Azure Blob ngoài máy ảo, đã diễn tập khôi phục (N9, #168, #171); kéo bản sao lưu về máy khác 2 tuần một lần (#182).
-- Tài liệu: kịch bản thử người dùng thật (#169), kế hoạch thử điện thoại thật (#170), hướng dẫn sử dụng cập nhật (#179, #191).
+- Tài liệu: kịch bản thử người dùng thật (#169), kế hoạch thử điện thoại thật (#170), hướng dẫn sử dụng cập nhật (#179, #191); ghi chú phát hành, rà tài liệu cuối kỳ, báo cáo kiểm thử chạy lại theo commit cuối (#192–#194).
 
 ### Đợt 4 – tự deploy và đo đạc (2026-11-14 → 2026-11-24)
 
@@ -69,3 +70,4 @@ Người giữ: Dương (vai Product & Release, [team-plan.md](team-plan.md)). T
 |---|---|---|
 | 0.1 | 2026-12-10 | Bản đầu: gom các PR #1–#191 theo đợt, giới hạn đã biết |
 | 0.2 | 2026-12-10 | Ghi tới commit 4bf661c (PR #192) |
+| 0.3 | 2026-12-11 | Bản chốt cuối kỳ: ghi tới commit 0894885 (PR #194), việc nhóm quyết không làm |
