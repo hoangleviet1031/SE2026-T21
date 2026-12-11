@@ -1,8 +1,8 @@
 # Thử với người dùng thật
 
-- **Phiên bản:** 0.2 (2026-12-05)
+- **Phiên bản:** 0.3 (2026-12-11)
 - **Người viết:** Dương (TV1, Product)
-- **Trạng thái:** kịch bản đã có, **chưa thử với ai**. Kết quả ghi vào mục 7 sau mỗi buổi.
+- **Trạng thái:** kịch bản đã có, **nhóm quyết không thử trong đồ án** (Dương chốt 2026-12-11). Giữ file cho người làm tiếp; khi thử thì ghi kết quả vào mục 7 sau mỗi buổi.
 - **Bản in cho người quan sát:** [user-test-checklist.md](user-test-checklist.md) (8 bước, tiêu chí đạt/không đạt, mẫu ghi lỗi UX).
 - **Liên quan:** giả định ở [design.md §1](design.md#1-mục-tiêu-và-phạm-vi), kịch bản ở §2, story ở [requirements.md](requirements.md), lỗi tìm được ghi vào [tech-debt.md](tech-debt.md) hoặc sửa bằng PR.
 
@@ -104,3 +104,4 @@ Chưa có buổi thử nào. Mỗi buổi thêm một mục con:
 |---|---|---|
 | 0.1 | 2026-11-23 | Bản đầu: mục tiêu Q1–Q4, người thử, chuẩn bị, 8 nhiệm vụ theo story, phiếu ghi, cách dùng kết quả. Chưa thử với ai |
 | 0.2 | 2026-12-05 | Thêm bản in cho người quan sát `user-test-checklist.md` (không đổi nhiệm vụ, tiêu chí hay chuẩn bị). Vẫn chưa thử với ai |
+| 0.3 | 2026-12-11 | Trạng thái: nhóm quyết không thử trong đồ án (Dương chốt). Không đổi nội dung kịch bản |

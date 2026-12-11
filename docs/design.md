@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.115 (2026-12-10)
+- **Phiên bản:** 0.5.116 (2026-12-11)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -145,6 +145,7 @@
 | 0.5.109 | 2026-12-08 | Trả nợ N24: phiếu đã xoá và rời máy được ghi dấu `meta` `gone:<recordId>`, địa chỉ cũ báo "Phiếu này đã bị xoá khỏi máy." thay vì form trống (§4.2, §5.7, §10.1 O10). Chỉ client; không đổi API, schema Dexie. Dương cho phép 2026-12-08 |
 | 0.5.110 | 2026-12-09 | Trả nợ N37: "(đã rời dự án)" sau tên người tạo ở danh sách phiếu (§4.8), theo danh sách thành viên màn Thành viên tải được lần gần nhất, lưu ở `meta` `memberIds` (§6.2). Chỉ client; không đổi API, schema Dexie. Dương cho phép 2026-12-09, chọn cách lưu khi mở màn Thành viên |
 | 0.5.111 | 2026-12-09 | Mở khoá tài khoản ở A3 (Could, ngoài MVP, Dương cho phép 2026-12-09): `POST /admin/users/:id/enable` (§7), nút [Mở khoá] ở tài khoản đã khoá, câu xác nhận khoá bỏ "Trang này không mở khoá được." (§4.9). Không đổi schema, không mã lỗi mới, không sửa ADR 0003 (§8 chỉ liệt kê API tối thiểu cho A3) |
+| 0.5.116 | 2026-12-11 | §1 "Giả định": ghi nhóm quyết không thử với người dùng thật trong đồ án (Dương chốt 2026-12-11). Không đổi hành vi |
 | 0.5.115 | 2026-12-10 | Trả nợ N32 (Dương cho phép 2026-12-10): lưu ảnh bằng I/O bất đồng bộ; `complete` ghép từng chunk ra `uploads/<projectId>/<id>/file.tmp` vừa ghép vừa băm SHA-256 (không nạp cả ảnh vào RAM), kiểm xong mới đổi tên thành `file` (§6.1); PUT chunk và `complete` của cùng một ảnh chạy lần lượt; lịch dọn chunk đi qua `UploadStore` và dọn cả `file.tmp` ghép dở. Không đổi API, mã lỗi, schema |
 | 0.5.114 | 2026-12-10 | Trả nợ N31 (Dương chốt 2026-12-10 cách hạ giới hạn, không đụng ADR 0001): thân JSON tối đa 512 KB thay 2 MB (`express.json` ở `server/src/app.ts`), quá thì `413 payload_too_large` như cũ (§7.1). Lý do: mỗi PUT phiếu ghi `data` ba lần trong một transaction đồng bộ (records, record_history, idempotency), phiếu 2 MB giữ event loop ~70–100 ms. Ảnh không đổi (đi đường chunk) |
 | 0.5.113 | 2026-12-10 | Xoá tài khoản ở A3 (Could, ngoài MVP, Dương cho phép 2026-12-09): `DELETE /admin/users/:id` (§7) chỉ xoá tài khoản đã khoá, không thuộc tổ chức nào (kể cả đã lưu trữ) và tên chưa có trong dữ liệu tổ chức (phiếu tạo/sửa, lịch sử sửa, ảnh, phiên bản form, người thêm thành viên, người xử lý yêu cầu); xoá cùng phiên và yêu cầu mở tổ chức của người đó. Mã mới `409 user_not_disabled`, `user_has_projects`, `user_has_data` (§7.1). Nút [Xoá] ở tài khoản đã khoá (§4.9). Không đổi schema, không sửa ADR 0003 |
@@ -184,7 +185,7 @@
 | K4 | Không lẫn dữ liệu giữa các tổ chức, kể cả với người vận hành app | Không route nào trả dữ liệu cho người ngoài tổ chức (T1–T5, Q7) |
 
 **Giả định** (chưa có bằng chứng; Lecture 03 yêu cầu ghi rõ):
-- Chưa phỏng vấn hay thử với nhóm khảo sát thật (§14 câu 1). Người dùng, nhu cầu và mâu thuẫn ở §2 là giả định của nhóm; `demo-yte`, `demo-nongnghiep` là dự án mẫu tự đặt. Kịch bản thử với 2–3 người ngoài nhóm đã có ở [user-test.md](user-test.md), chưa thử.
+- Chưa phỏng vấn hay thử với nhóm khảo sát thật (§14 câu 1). Người dùng, nhu cầu và mâu thuẫn ở §2 là giả định của nhóm; `demo-yte`, `demo-nongnghiep` là dự án mẫu tự đặt. Kịch bản thử với 2–3 người ngoài nhóm đã có ở [user-test.md](user-test.md); nhóm quyết không thử trong đồ án (Dương chốt 2026-12-11), nên giả định này giữ nguyên tới khi có người làm tiếp.
 - Chưa có số liệu quy trình hiện tại (thời gian nhập lại, tỉ lệ mất phiếu) nên K1–K4 đo bằng test chứ chưa so được với trước.
 - Chỉ tiêu §11.2 là mục tiêu nhóm tự đặt theo thiết bị tham chiếu. Đã đo 9/10 trên máy tính có giả lập máy yếu và mạng chậm (CPU ×4, [perf.md](perf.md)), chưa đo trên điện thoại thật.
 - **Giả định rủi ro nhất:** điện thoại giữ được dữ liệu trong trình duyệt nhiều ngày khi offline (iOS có thể xoá, §13) và điều tra viên chịu dùng PWA thay app native. Bằng chứng đã có: 3 thành viên cài và chạy offline trên Android và iPhone thật (TV1-01). Bằng chứng còn thiếu: một đợt thử thật nhiều ngày.

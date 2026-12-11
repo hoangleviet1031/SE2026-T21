@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử
 
-- **Phiên bản:** 0.4.10 (2026-12-10)
+- **Phiên bản:** 0.4.11 (2026-12-11)
 - **Người viết:** Đại (TV3, Quality owner), ticket [TV3-11](plan/tv3-conflict-media-test.md)
 - **Bản được kiểm:** `main` ở commit `f5c9b81` (sau PR #193), CI xanh ngày 2026-12-10 (số E2E lấy từ log lần chạy đó, số unit và integration chạy lại local cùng ngày)
 - **Liên quan:** ma trận ca ở [design.md §10.1](design.md#101-ma-trận-e2e-bắt-buộc), ca cách ly ở [ADR 0002](adr/0002-multi-tenancy.md#kiểm-chứng), chỉ tiêu ở [§11.2](design.md#112-chỉ-tiêu), story ở [requirements.md](requirements.md), nợ ở [tech-debt.md](tech-debt.md)
@@ -245,7 +245,7 @@ Mục tiêu do nhóm tự đặt theo thiết bị tham chiếu (máy Android t�
 | Mã | Máy | Hệ điều hành | Trình duyệt | Người thử | Ngày |
 |---|---|---|---|---|---|
 | M1 | ⏳ | Android ⏳ | Chrome ⏳ | | |
-| M2 | ⏳ (nếu nhóm có iPhone) | iOS ⏳ | Safari ⏳ | | |
+| M2 | Không thử: nhóm không có iPhone (N13, Dương chốt 2026-12-10) | iOS | Safari | | |
 | M3 | Máy tính (vai giám sát viên) | ⏳ | Chrome/Edge ⏳ | | |
 | M4 | Laptop, Playwright điều khiển (thay điện thoại khi chưa có máy; GPS và ảnh giả lập) | Windows 11 | Chromium headless (Playwright 1.63) | Dương (phiên A) | 2026-11-20 |
 
@@ -275,7 +275,7 @@ Riêng iOS: ghi thêm phiên bản Safari, có cần "Thêm vào màn hình chí
 
 **M4, 2026-11-20 03:33 UTC, staging ở `main` f427c6c, qua HTTPS (tiêu chí thành công 2 ở [design.md §1](design.md#1-mục-tiêu-và-phạm-vi) và ca O2 chạy trên staging thật):** tài khoản thử `thu.offline`, tổ chức riêng "Thử offline O2", form ba trường (tên chủ hộ, ảnh, vị trí). Đăng nhập, chờ service worker kiểm soát trang, đóng tab, tắt mạng, mở tab mới: app lên từ service worker, hiện "Ngoại tuyến". Tạo 10 phiếu, mỗi phiếu một ảnh JPEG 2000×1500 (app nén trước khi lưu) và một toạ độ giả lập khác nhau; cả 10 "Chờ đồng bộ". Bật mạng: 10 phiếu "Đã đồng bộ" sau **7,5 s**. Hỏi API: đúng 10 phiếu, 10 id khác nhau, mỗi phiếu có toạ độ và một ảnh tải về được (tổng 2.723 KB); nhật ký `survey-api` không có lỗi. **Đạt.** Tương ứng P2, P3 (không có phiếu nháp), P6 trên M4; P4, P5 chỉ giả lập (`context.setGeolocation`, `setInputFiles`), chưa phải GPS và camera thật. Bằng chứng (ảnh chụp, trace Playwright, script) lưu ở máy Dương, không commit.
 
-⏳ M1, M2: chưa thử trên điện thoại thật.
+⏳ M1: chưa thử trên điện thoại thật. M2: không thử, nhóm không có iPhone (N13).
 
 ## 8. Lỗi đã biết và phần chưa kiểm
 
@@ -285,17 +285,17 @@ Tại thời điểm viết, không có lỗi mở nào làm hỏng ca trong ma 
 
 | # | Vấn đề | Ảnh hưởng tới người dùng hoặc kiểm chứng | Ưu tiên | Người giữ |
 |---|---|---|---|---|
-| N13 | Chưa thử trên iPhone thật (VoiceOver, safe-area, kéo thả trên Safari) | Trùng phần M2 ở §7 | Vừa | Dương |
+| N13 | Chưa thử trên iPhone thật (VoiceOver, safe-area, kéo thả trên Safari) | Trùng phần M2 ở §7; không trả trong đồ án vì nhóm không có iPhone (Dương chốt 2026-12-10) | Vừa | Dương |
 
 N13 là nợ duy nhất còn mở (tech-debt.md, 2026-12-10).
 
-Đã trả từ bản 0.2: N28 bộ xử lý lỗi cuối trả `500 internal_error` (bản 0.4.1); N2 sao lưu hằng ngày (TV3-13 PR #66, bật trên staging PR #67); N8 rà khả năng tiếp cận (TV3-15 PR #104), các chỗ chưa đạt N16–N22 đã sửa ở PR #106–#111; N10–N12, N14, N23, N25, N26 và phần 1 của N27; từ 2026-11-20: N15, N29, N30, N33 (bản 0.4.2 trở đi) và N1, N9, N35, N36 (2026-12-05 → 12-06, PR #168, #171, #172, #173); N6, N24, N37, N27, N31, N32 (2026-12-08 → 12-10, PR #181, #184, #185, #187, #189, #190); xem "Đã trả" trong tech-debt.md. Trước đó: N3, N5, N7. Còn hở về vận hành: chưa có cảnh báo từ ngoài khi server hoặc VM ngừng (tech-debt N1, chờ chọn dịch vụ).
+Đã trả từ bản 0.2: N28 bộ xử lý lỗi cuối trả `500 internal_error` (bản 0.4.1); N2 sao lưu hằng ngày (TV3-13 PR #66, bật trên staging PR #67); N8 rà khả năng tiếp cận (TV3-15 PR #104), các chỗ chưa đạt N16–N22 đã sửa ở PR #106–#111; N10–N12, N14, N23, N25, N26 và phần 1 của N27; từ 2026-11-20: N15, N29, N30, N33 (bản 0.4.2 trở đi) và N1, N9, N35, N36 (2026-12-05 → 12-06, PR #168, #171, #172, #173); N6, N24, N37, N27, N31, N32 (2026-12-08 → 12-10, PR #181, #184, #185, #187, #189, #190); xem "Đã trả" trong tech-debt.md. Trước đó: N3, N5, N7. Còn hở về vận hành: chưa có cảnh báo từ ngoài khi server hoặc VM ngừng (tech-debt N1); nhóm quyết không bật dịch vụ kiểm từ ngoài (Dương chốt 2026-12-11, [deploy.md](deploy.md) "Việc chưa làm").
 
 ### 8.2 Phần chưa có kiểm thử tự động
 
 | Phần | Vì sao | Bù bằng |
 |---|---|---|
-| Safari iOS, Firefox | E2E chỉ chạy Chromium (design §11.1: Firefox, Safari macOS best-effort) | Thử tay P1–P13 trên iPhone (§7) |
+| Safari iOS, Firefox | E2E chỉ chạy Chromium (design §11.1: Firefox, Safari macOS best-effort) | Không bù được: nhóm không có iPhone (N13) |
 | Camera, GPS thật | Trình duyệt headless không có; E2E dùng file ảnh tạo sẵn | P4, P5 |
 | Nhiều người dùng cùng lúc, tải cao | Ngoài phạm vi đồ án; server SQLite một tiến trình | Pull 5.000 phiếu ở TV2-11 (một người dùng, §6) |
 | Hiệu năng: đồng bộ qua mạng chậm | Đã đo bằng `network.spec.ts` (§6) nhưng chỉ ở lượt A (mạng giả lập bằng Chrome, server cùng máy); lượt B chưa đo lại sau N35, N36 | O2 trên staging qua mạng thật (§7.3), không giới hạn băng thông |
@@ -307,7 +307,7 @@ N13 là nợ duy nhất còn mở (tech-debt.md, 2026-12-10).
 
 - [x] Điền §6 từ `docs/perf.md` khi TV2-11 xong (Hoàng đo, Đại điền) (bản 0.4).
 - [x] Đo QS4 (mở app offline ≤ 3 s, CPU ×4) và lưu một phiếu: PR #151, điền §6 ở bản 0.4. Ba chỉ tiêu còn lại đo 2026-11-24 (§6, bản 0.4.5): dung lượng đạt, hai chỉ tiêu đồng bộ qua mạng chậm không đạt (N35, N36).
-- [ ] Thử P1–P13 trên điện thoại thật, điền §7 (Đại, cần staging bản cuối).
+- [ ] Thử P1–P13 trên điện thoại Android thật, điền §7 (Đại, cần staging bản cuối). iPhone (M2) không thử: nhóm không có máy (N13).
 - [x] Đưa ca của TV3-14 (GPS, điều tra viên thấy form) vào §3, §4 khi ticket đó xong (bản 0.3).
 - [x] Sau đóng băng tính năng: chạy lại toàn bộ test trên commit cuối, cập nhật số ở §1, §3, §5 (bản 0.4.10 theo `f5c9b81` ngày 2026-12-10; có commit code sau đó thì chạy lại).
 - [ ] Cập nhật §8 theo tech-debt và lỗi tìm được khi thử tay (bản 0.4 đã cập nhật theo tech-debt 2026-11-20; còn phần thử tay).
@@ -331,4 +331,5 @@ N13 là nợ duy nhất còn mở (tech-debt.md, 2026-12-10).
 | 0.4.8 | 2026-12-06 | Prompt 9: §1, §3, §5 chạy lại số theo `main` ở `7c134b2` (CI xanh): 1.130 unit và integration, 352 E2E trong 53 file (trước đó 682 và 118 ở `5db0c36`); số liệu CI tới 2026-12-06 (543 lần chạy, 2 đỏ trên nhánh PR); §8.1, §8.2 bỏ các nợ đã trả (N1, N9, N15, N29, N30, N33), §8.2 dòng hiệu năng theo §6; chưa kiểm thêm gì mới, vẫn chưa thử điện thoại thật (§7) |
 | 0.4.9 | 2026-12-07 | Số test theo `main` ở `62c3522` (sau xuất GeoJSON #177 và xuất theo khoảng ngày #178): 1.154 unit và integration, 361 E2E trong 54 file; chỉ cập nhật số, không chạy thêm gì mới, vẫn chưa thử điện thoại thật (§7). `user-guide.md` §2.4 thêm Xuất GeoJSON và hai ô ngày (chụp lại ảnh `14-xuat.png` có ba lựa chọn và hai ô ngày) |
 | 0.4.10 | 2026-12-10 | Dương cập nhật thay Đại (TV3-11). §1, §3, §5 chạy lại số theo `main` ở `f5c9b81` (CI xanh): 1.177 unit và integration, 368 E2E trong 55 file; số liệu CI tới 2026-12-10 (605 lần chạy, vẫn 2 đỏ trên nhánh PR); §5 đo thời gian unit (local); §8.1 bỏ N24, N27, N31, N32 đã trả, chỉ còn N13; §9 tick mục chạy lại trên commit cuối. Không kiểm thêm gì mới, vẫn chưa thử điện thoại thật (§7) |
+| 0.4.11 | 2026-12-11 | Dương chốt: M2 (iPhone) không thử vì nhóm không có máy, N13 không trả trong đồ án (§7.1, §7.3, §8.1, §8.2, §9); không bật dịch vụ cảnh báo từ ngoài (§8.1). Không đổi số test |
 
