@@ -11,6 +11,8 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-11 | — | test | Thử trên Android thật (Xiaomi 11T) và máy tính theo S1–S6 device-test-plan, cả sáu ca đạt; ghi kết quả vào device-test-plan 0.2, test-report 0.4.12 §7, release-notes | nhánh `docs/ket-qua-android` | chờ merge |
+| 2026-12-11 | — | docs | PR #195 (chốt bản cuối) đã merge, tự deploy staging đạt; tag `v1.0` ở 5c4f228 | PR #195 | xong |
 | 2026-12-11 | — | docs | Chốt bản cuối: N13 không trả (không có iPhone), không thử người dùng thật, không bật cảnh báo từ ngoài (design 0.5.116, test-report 0.4.11, user-test 0.3, deploy.md, tech-debt); release-notes 0.3 ghi tới commit cuối | PR #195 | chờ merge |
 | 2026-12-11 | TV3-11 | docs | PR #194 (test-report theo commit cuối) đã merge (0894885) | PR #194 | xong |
 | 2026-12-10 | TV3-11 | docs | test-report 0.4.10 (làm thay Đại): chạy lại số theo `f5c9b81` (1.177 unit và integration, 368 E2E), số liệu CI tới 10/12, §8.1 chỉ còn N13; chưa thử điện thoại thật | PR #194 | chờ merge |

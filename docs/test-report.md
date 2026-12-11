@@ -1,11 +1,11 @@
 # Báo cáo kiểm thử
 
-- **Phiên bản:** 0.4.11 (2026-12-11)
+- **Phiên bản:** 0.4.12 (2026-12-11)
 - **Người viết:** Đại (TV3, Quality owner), ticket [TV3-11](plan/tv3-conflict-media-test.md)
 - **Bản được kiểm:** `main` ở commit `f5c9b81` (sau PR #193), CI xanh ngày 2026-12-10 (số E2E lấy từ log lần chạy đó, số unit và integration chạy lại local cùng ngày)
 - **Liên quan:** ma trận ca ở [design.md §10.1](design.md#101-ma-trận-e2e-bắt-buộc), ca cách ly ở [ADR 0002](adr/0002-multi-tenancy.md#kiểm-chứng), chỉ tiêu ở [§11.2](design.md#112-chỉ-tiêu), story ở [requirements.md](requirements.md), nợ ở [tech-debt.md](tech-debt.md)
 
-File này trả lời: hệ thống đã được kiểm chứng tới đâu, bằng chứng nằm ở file nào, và còn gì chưa đạt hoặc chưa kiểm. Bản 0.2 chốt phần đã kiểm được bằng test tự động và CI (§1–§5, §8). Bản 0.4 điền hiệu năng (§6) từ [perf.md](perf.md): pull, danh sách, đổi dự án của TV2-11 và mở app offline (QS4), lưu một phiếu (PR #151). Phần còn mở, đánh dấu ⏳: thử trên điện thoại thật (§7). Ticket TV3-11 chỉ xong khi §7 có kết quả và số liệu được chạy lại trên commit cuối sau đóng băng tính năng (§9).
+File này trả lời: hệ thống đã được kiểm chứng tới đâu, bằng chứng nằm ở file nào, và còn gì chưa đạt hoặc chưa kiểm. Bản 0.2 chốt phần đã kiểm được bằng test tự động và CI (§1–§5, §8). Bản 0.4 điền hiệu năng (§6) từ [perf.md](perf.md): pull, danh sách, đổi dự án của TV2-11 và mở app offline (QS4), lưu một phiếu (PR #151). Bản 0.4.12 điền §7 theo buổi thử trên một điện thoại Android thật; các kịch bản chưa thử vẫn đánh dấu ⏳. Ticket TV3-11 chỉ xong khi §7 có kết quả và số liệu được chạy lại trên commit cuối sau đóng băng tính năng (§9).
 
 ## 1. Tóm tắt
 
@@ -238,15 +238,15 @@ Mục tiêu do nhóm tự đặt theo thiết bị tham chiếu (máy Android t�
 
 ## 7. Thử trên điện thoại thật
 
-⏳ Mới có M4 (laptop, Playwright giả lập, §7.3); chưa thử trên điện thoại thật. Thử trên staging `https://se2026-t21.koreacentral.cloudapp.azure.com` sau lần deploy cuối trước đóng băng. E2E chỉ chạy Chromium trên máy tính, nên phần này là bằng chứng duy nhất cho camera, GPS, cài PWA và Safari iOS.
+Đã thử trên một điện thoại Android thật (M1) và máy tính (M3) ngày 2026-12-11, theo các ca S1–S6 của [device-test-plan.md](device-test-plan.md) (bảng ghi chi tiết ở mục 8 của file đó); trước đó có M4 (laptop, Playwright giả lập, §7.3). Thử trên staging `https://se2026-t21.koreacentral.cloudapp.azure.com` sau lần deploy cuối trước đóng băng. E2E chỉ chạy Chromium trên máy tính, nên phần này là bằng chứng duy nhất cho camera, GPS, cài PWA và Safari iOS.
 
 ### 7.1 Thiết bị
 
 | Mã | Máy | Hệ điều hành | Trình duyệt | Người thử | Ngày |
 |---|---|---|---|---|---|
-| M1 | ⏳ | Android ⏳ | Chrome ⏳ | | |
+| M1 | Xiaomi 11T | Android 14 (HyperOS 1.0.17) | Chrome 159 | Dương | 2026-12-11 |
 | M2 | Không thử: nhóm không có iPhone (N13, Dương chốt 2026-12-10) | iOS | Safari | | |
-| M3 | Máy tính (vai giám sát viên) | ⏳ | Chrome/Edge ⏳ | | |
+| M3 | Máy tính (vai Owner, tài khoản `thu.gs1211`) | Windows 11 | Chrome | Dương | 2026-12-11 |
 | M4 | Laptop, Playwright điều khiển (thay điện thoại khi chưa có máy; GPS và ảnh giả lập) | Windows 11 | Chromium headless (Playwright 1.63) | Dương (phiên A) | 2026-11-20 |
 
 ### 7.2 Kịch bản
@@ -255,16 +255,16 @@ Mục tiêu do nhóm tự đặt theo thiết bị tham chiếu (máy Android t�
 
 | # | Kịch bản | Kỳ vọng | M1 | M2 |
 |---|---|---|---|---|
-| P1 | Mở app, cài lên màn hình chính (Android: "Cài đặt ứng dụng"; iOS: Chia sẻ → "Thêm vào màn hình chính") | Có biểu tượng, mở ra không có thanh địa chỉ | ⏳ | ⏳ |
-| P2 | Bật chế độ máy bay, mở app từ biểu tượng | Mở được, thấy danh sách phiếu và form | ⏳ | ⏳ |
-| P3 | Vẫn offline, tạo 3 phiếu (một phiếu thiếu trường bắt buộc) | 2 phiếu "Chờ đồng bộ", 1 phiếu "Nháp" | ⏳ | ⏳ |
-| P4 | Offline, bấm lấy GPS ở trường vị trí | Có toạ độ (GPS không cần mạng); từ chối quyền thì báo rõ, vẫn lưu được phiếu | ⏳ | ⏳ |
-| P5 | Offline, chụp 2 ảnh bằng camera | Ảnh hiện trong phiếu; dung lượng hiển thị ≤ 600 KB mỗi ảnh | ⏳ | ⏳ |
-| P6 | Tắt chế độ máy bay | Nhãn qua "Đang tải ảnh (2)" rồi "Đã đồng bộ"; máy tính (M3) thấy phiếu và mở được ảnh | ⏳ | ⏳ |
-| P7 | Tạo phiếu offline, vuốt tắt app, bật mạng, mở lại app | Phiếu tự đồng bộ | ⏳ | ⏳ |
-| P8 | Điện thoại offline sửa trường X; M3 sửa cùng trường X khác giá trị; điện thoại bật mạng | Màn hình xung đột hiện tên người sửa, không chọn sẵn; chọn xong M3 thấy bản gộp | ⏳ | ⏳ |
+| P1 | Mở app, cài lên màn hình chính (Android: "Cài đặt ứng dụng"; iOS: Chia sẻ → "Thêm vào màn hình chính") | Có biểu tượng, mở ra không có thanh địa chỉ | Đạt (S1) | ⏳ |
+| P2 | Bật chế độ máy bay, mở app từ biểu tượng | Mở được, thấy danh sách phiếu và form | Đạt (S4) | ⏳ |
+| P3 | Vẫn offline, tạo 3 phiếu (một phiếu thiếu trường bắt buộc) | 2 phiếu "Chờ đồng bộ", 1 phiếu "Nháp" | Đạt (S4) | ⏳ |
+| P4 | Offline, bấm lấy GPS ở trường vị trí | Có toạ độ (GPS không cần mạng); từ chối quyền thì báo rõ, vẫn lưu được phiếu | Đạt một phần (S3): có toạ độ ±32 m khi có mạng; chưa thử lấy GPS lúc offline, chưa ghi câu báo khi từ chối quyền | ⏳ |
+| P5 | Offline, chụp 2 ảnh bằng camera | Ảnh hiện trong phiếu; dung lượng hiển thị ≤ 600 KB mỗi ảnh | Đạt (S5): phiếu offline 2 ảnh, mỗi ảnh 16–47 KB | ⏳ |
+| P6 | Tắt chế độ máy bay | Nhãn qua "Đang tải ảnh (2)" rồi "Đã đồng bộ"; máy tính (M3) thấy phiếu và mở được ảnh | Đạt (S5): M3 thấy phiếu, mở được ảnh | ⏳ |
+| P7 | Tạo phiếu offline, vuốt tắt app, bật mạng, mở lại app | Phiếu tự đồng bộ | Đạt (S5) | ⏳ |
+| P8 | Điện thoại offline sửa trường X; M3 sửa cùng trường X khác giá trị; điện thoại bật mạng | Màn hình xung đột hiện tên người sửa, không chọn sẵn; chọn xong M3 thấy bản gộp | Đạt (S6): M3 thấy xung đột, chọn rồi lưu, lịch sử giữ cả hai bản | ⏳ |
 | P9 | Tài khoản ở hai tổ chức: tải cả hai, offline đổi qua lại | Đổi gần như tức thì, không lẫn form và phiếu | ⏳ | ⏳ |
-| P10 | Đang tải ảnh thì bật chế độ máy bay, vài giây sau tắt | Ảnh lên đủ, không phải tải lại từ đầu | ⏳ | ⏳ |
+| P10 | Đang tải ảnh thì bật chế độ máy bay, vài giây sau tắt | Ảnh lên đủ, không phải tải lại từ đầu | Đạt (S5, 4 lần): ảnh lên đủ, không trùng; không quan sát được có tải lại từ đầu hay không | ⏳ |
 | P11 | Deploy bản mới khi app đang mở | Hiện thông báo có bản mới; tải lại không mất phiếu chưa gửi | ⏳ | ⏳ |
 | P12 | M3: Xuất CSV, mở bằng Excel | Tiếng Việt đúng, phiếu form v1 và v2 cùng file, ảnh là đường dẫn mở được | ⏳ (M3) | – |
 | P13 | Đọc chữ và bấm nút ngoài trời nắng, một tay | Đọc được nhãn trạng thái, bấm trúng nút (gợi ý cho N8) | ⏳ | ⏳ |
@@ -275,7 +275,9 @@ Riêng iOS: ghi thêm phiên bản Safari, có cần "Thêm vào màn hình chí
 
 **M4, 2026-11-20 03:33 UTC, staging ở `main` f427c6c, qua HTTPS (tiêu chí thành công 2 ở [design.md §1](design.md#1-mục-tiêu-và-phạm-vi) và ca O2 chạy trên staging thật):** tài khoản thử `thu.offline`, tổ chức riêng "Thử offline O2", form ba trường (tên chủ hộ, ảnh, vị trí). Đăng nhập, chờ service worker kiểm soát trang, đóng tab, tắt mạng, mở tab mới: app lên từ service worker, hiện "Ngoại tuyến". Tạo 10 phiếu, mỗi phiếu một ảnh JPEG 2000×1500 (app nén trước khi lưu) và một toạ độ giả lập khác nhau; cả 10 "Chờ đồng bộ". Bật mạng: 10 phiếu "Đã đồng bộ" sau **7,5 s**. Hỏi API: đúng 10 phiếu, 10 id khác nhau, mỗi phiếu có toạ độ và một ảnh tải về được (tổng 2.723 KB); nhật ký `survey-api` không có lỗi. **Đạt.** Tương ứng P2, P3 (không có phiếu nháp), P6 trên M4; P4, P5 chỉ giả lập (`context.setGeolocation`, `setInputFiles`), chưa phải GPS và camera thật. Bằng chứng (ảnh chụp, trace Playwright, script) lưu ở máy Dương, không commit.
 
-⏳ M1: chưa thử trên điện thoại thật. M2: không thử, nhóm không có iPhone (N13).
+**M1 + M3, 2026-12-11, staging ở `main` 5c4f228:** cùng tổ chức "Thử offline O2" và form ba trường như M4, điện thoại đăng nhập tài khoản điều tra viên `thu.dt1211`, máy tính đăng nhập Owner `thu.gs1211`. Chạy S1–S6 của [device-test-plan.md](device-test-plan.md), cả sáu ca **Đạt**. Cài PWA bằng menu Chrome, mở từ icon không có thanh địa chỉ (P1). Chế độ máy bay: 3 phiếu (2 "Chờ đồng bộ", 1 "Nháp"); sau khi vuốt tắt app, mở lại và khoá máy 10 phút vẫn đủ phiếu và ảnh, không phải đăng nhập lại (P2, P3). Máy ảnh thật cho ảnh đúng chiều, nén còn 16–47 KB; GPS thật ±32 m (P4, P5). Có mạng lại khi app mở hoặc đóng, và khi cắt mạng ngay sau lúc bấm Đồng bộ (làm 4 lần): CSDL staging (truy vấn chỉ đọc) có đúng 7 phiếu của điện thoại, mỗi phiếu một bản, số ảnh trong phiếu bằng số ảnh trên server, phiếu nháp không lên (P6, P7, P10). Hai máy offline cùng sửa một trường: máy tính thấy màn hình xung đột, chọn giá trị rồi lưu; lịch sử phiếu giữ bản điện thoại (v2) và bản đã chọn (v3) (P8). Ảnh chụp màn hình lưu ở máy Dương, không commit.
+
+Chưa thử trên M1: P9 (tài khoản thử chỉ ở một tổ chức), P11, P12, P13; GPS lúc offline và câu báo khi từ chối quyền (P4); phần xoá-sửa của S6; S7 và các ca offline nhiều ngày D1–D5. Chỉ có một điện thoại, máy tính đóng vai máy thứ hai. M2: không thử, nhóm không có iPhone (N13).
 
 ## 8. Lỗi đã biết và phần chưa kiểm
 
@@ -307,10 +309,10 @@ N13 là nợ duy nhất còn mở (tech-debt.md, 2026-12-10).
 
 - [x] Điền §6 từ `docs/perf.md` khi TV2-11 xong (Hoàng đo, Đại điền) (bản 0.4).
 - [x] Đo QS4 (mở app offline ≤ 3 s, CPU ×4) và lưu một phiếu: PR #151, điền §6 ở bản 0.4. Ba chỉ tiêu còn lại đo 2026-11-24 (§6, bản 0.4.5): dung lượng đạt, hai chỉ tiêu đồng bộ qua mạng chậm không đạt (N35, N36).
-- [ ] Thử P1–P13 trên điện thoại Android thật, điền §7 (Đại, cần staging bản cuối). iPhone (M2) không thử: nhóm không có máy (N13).
+- [x] Thử trên điện thoại Android thật, điền §7 (Dương thử 2026-12-11 thay Đại, bản 0.4.12): P1–P3, P5–P8, P10 đạt, P4 đạt một phần; P9, P11–P13 chưa thử. iPhone (M2) không thử: nhóm không có máy (N13).
 - [x] Đưa ca của TV3-14 (GPS, điều tra viên thấy form) vào §3, §4 khi ticket đó xong (bản 0.3).
 - [x] Sau đóng băng tính năng: chạy lại toàn bộ test trên commit cuối, cập nhật số ở §1, §3, §5 (bản 0.4.10 theo `f5c9b81` ngày 2026-12-10; có commit code sau đó thì chạy lại).
-- [ ] Cập nhật §8 theo tech-debt và lỗi tìm được khi thử tay (bản 0.4 đã cập nhật theo tech-debt 2026-11-20; còn phần thử tay).
+- [x] Cập nhật §8 theo tech-debt và lỗi tìm được khi thử tay (bản 0.4 đã cập nhật theo tech-debt 2026-11-20; buổi thử Android 2026-12-11 không tìm thấy lỗi mới, bản 0.4.12).
 
 ## Lịch sử
 
@@ -332,4 +334,5 @@ N13 là nợ duy nhất còn mở (tech-debt.md, 2026-12-10).
 | 0.4.9 | 2026-12-07 | Số test theo `main` ở `62c3522` (sau xuất GeoJSON #177 và xuất theo khoảng ngày #178): 1.154 unit và integration, 361 E2E trong 54 file; chỉ cập nhật số, không chạy thêm gì mới, vẫn chưa thử điện thoại thật (§7). `user-guide.md` §2.4 thêm Xuất GeoJSON và hai ô ngày (chụp lại ảnh `14-xuat.png` có ba lựa chọn và hai ô ngày) |
 | 0.4.10 | 2026-12-10 | Dương cập nhật thay Đại (TV3-11). §1, §3, §5 chạy lại số theo `main` ở `f5c9b81` (CI xanh): 1.177 unit và integration, 368 E2E trong 55 file; số liệu CI tới 2026-12-10 (605 lần chạy, vẫn 2 đỏ trên nhánh PR); §5 đo thời gian unit (local); §8.1 bỏ N24, N27, N31, N32 đã trả, chỉ còn N13; §9 tick mục chạy lại trên commit cuối. Không kiểm thêm gì mới, vẫn chưa thử điện thoại thật (§7) |
 | 0.4.11 | 2026-12-11 | Dương chốt: M2 (iPhone) không thử vì nhóm không có máy, N13 không trả trong đồ án (§7.1, §7.3, §8.1, §8.2, §9); không bật dịch vụ cảnh báo từ ngoài (§8.1). Không đổi số test |
+| 0.4.12 | 2026-12-11 | §7: Dương thử trên Android thật (M1 Xiaomi 11T) và máy tính (M3) theo S1–S6 của device-test-plan, staging `5c4f228`: P1–P3, P5–P8, P10 đạt, P4 đạt một phần, P9, P11–P13 chưa thử; không có lỗi mới (§9). Không đổi số test |
 
