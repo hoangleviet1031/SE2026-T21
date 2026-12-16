@@ -1,11 +1,11 @@
 # Báo cáo kiểm thử
 
-- **Phiên bản:** 0.4.12 (2026-12-11)
+- **Phiên bản:** 0.4.13 (2026-12-16)
 - **Người viết:** Đại (TV3, Quality owner), ticket [TV3-11](plan/tv3-conflict-media-test.md)
 - **Bản được kiểm:** `main` ở commit `f5c9b81` (sau PR #193), CI xanh ngày 2026-12-10 (số E2E lấy từ log lần chạy đó, số unit và integration chạy lại local cùng ngày)
 - **Liên quan:** ma trận ca ở [design.md §10.1](design.md#101-ma-trận-e2e-bắt-buộc), ca cách ly ở [ADR 0002](adr/0002-multi-tenancy.md#kiểm-chứng), chỉ tiêu ở [§11.2](design.md#112-chỉ-tiêu), story ở [requirements.md](requirements.md), nợ ở [tech-debt.md](tech-debt.md)
 
-File này trả lời: hệ thống đã được kiểm chứng tới đâu, bằng chứng nằm ở file nào, và còn gì chưa đạt hoặc chưa kiểm. Bản 0.2 chốt phần đã kiểm được bằng test tự động và CI (§1–§5, §8). Bản 0.4 điền hiệu năng (§6) từ [perf.md](perf.md): pull, danh sách, đổi dự án của TV2-11 và mở app offline (QS4), lưu một phiếu (PR #151). Bản 0.4.12 điền §7 theo buổi thử trên một điện thoại Android thật; các kịch bản chưa thử vẫn đánh dấu ⏳. Ticket TV3-11 chỉ xong khi §7 có kết quả và số liệu được chạy lại trên commit cuối sau đóng băng tính năng (§9).
+File này trả lời: hệ thống đã được kiểm chứng tới đâu, bằng chứng nằm ở file nào, và còn gì chưa đạt hoặc chưa kiểm. Bản 0.2 chốt phần đã kiểm được bằng test tự động và CI (§1–§5, §8). Bản 0.4 điền hiệu năng (§6) từ [perf.md](perf.md): pull, danh sách, đổi dự án của TV2-11 và mở app offline (QS4), lưu một phiếu (PR #151). Bản 0.4.12 điền §7 theo buổi thử trên một điện thoại Android thật; các kịch bản chưa thử vẫn đánh dấu ⏳. Hai điều kiện đóng ticket TV3-11 đã đủ: §7 có kết quả trên điện thoại thật, số liệu đã chạy lại sau đóng băng tính năng (§9).
 
 ## 1. Tóm tắt
 
@@ -16,7 +16,7 @@ File này trả lời: hệ thống đã được kiểm chứng tới đâu, b�
 | CI (2026-10-07 → 2026-12-10) | 605 lần chạy: 446 xanh, 157 bị huỷ vì có push mới hơn, **2 đỏ** (trên nhánh PR, §5); trung vị 4,0 phút |
 | Kịch bản chất lượng §11.4 | **5/5 đạt**; QS4 mở app offline tới khi nhập được 1,1 s ở CPU ×4 (mục tiêu ≤ 3 s, §6) |
 | Chỉ tiêu hiệu năng §11.2 | 9/10 có số đo: 9 đạt (mở app offline 1,1 s; lưu phiếu 33 ms; pull 5.000 phiếu 2,3 s; danh sách 2.000 phiếu 211 ms, cuộn p95 33 ms; đổi dự án 246 ms; ảnh ≤ 600 KB; dung lượng khoảng 142 MB; 50 ảnh 3G 169 s sau N36; 100 phiếu Slow 3G 71 s sau N35, theo chỉ tiêu nới ≤ 90 s), không còn chỉ tiêu nào không đạt; 1 chỉ là thiết kế. Máy yếu (CPU ×4): sau N33 danh sách và đổi dự án 2.000 phiếu đã dưới 1 s; cuộn khi bung đủ 2.000 dòng vượt ngưỡng (§6) |
-| Điện thoại thật | ⏳ chưa thử (§7) |
+| Điện thoại thật | Một máy Android (Xiaomi 11T): 8/13 kịch bản đạt (P1–P3, P5–P8, P10), P4 đạt một phần, P9 và P11–P13 chưa thử, không có lỗi mới. iPhone không thử vì nhóm không có máy (N13) (§7) |
 | User story | 16/16 story có test; mọi tiêu chí có test (§4, requirements 0.39) |
 
 ## 2. Phương pháp
@@ -335,4 +335,4 @@ N13 là nợ duy nhất còn mở (tech-debt.md, 2026-12-10).
 | 0.4.10 | 2026-12-10 | Dương cập nhật thay Đại (TV3-11). §1, §3, §5 chạy lại số theo `main` ở `f5c9b81` (CI xanh): 1.177 unit và integration, 368 E2E trong 55 file; số liệu CI tới 2026-12-10 (605 lần chạy, vẫn 2 đỏ trên nhánh PR); §5 đo thời gian unit (local); §8.1 bỏ N24, N27, N31, N32 đã trả, chỉ còn N13; §9 tick mục chạy lại trên commit cuối. Không kiểm thêm gì mới, vẫn chưa thử điện thoại thật (§7) |
 | 0.4.11 | 2026-12-11 | Dương chốt: M2 (iPhone) không thử vì nhóm không có máy, N13 không trả trong đồ án (§7.1, §7.3, §8.1, §8.2, §9); không bật dịch vụ cảnh báo từ ngoài (§8.1). Không đổi số test |
 | 0.4.12 | 2026-12-11 | §7: Dương thử trên Android thật (M1 Xiaomi 11T) và máy tính (M3) theo S1–S6 của device-test-plan, staging `5c4f228`: P1–P3, P5–P8, P10 đạt, P4 đạt một phần, P9, P11–P13 chưa thử; không có lỗi mới (§9). Không đổi số test |
-
+| 0.4.13 | 2026-12-16 | §1 dòng "Điện thoại thật" và đoạn mở đầu sửa cho khớp §7, §9 (trước đó §1 còn ghi "chưa thử"). Không đổi số test hay kết quả |
