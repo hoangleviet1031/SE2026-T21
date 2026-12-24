@@ -1,6 +1,6 @@
 # Tài liệu thiết kế: Offline-first Field Survey PWA
 
-- **Phiên bản:** 0.5.116 (2026-12-11)
+- **Phiên bản:** 0.5.117 (2026-12-24)
 - **Nhóm:** 3 sinh viên, 8 tuần. Phân công ở [team-plan.md](team-plan.md).
 - **Quyết định kiến trúc (đã chấp nhận):** [ADR 0001 – Mô hình nhất quán](adr/0001-consistency-model.md), [ADR 0002 – Nhiều tổ chức](adr/0002-multi-tenancy.md), [ADR 0003 – Tài khoản, Owner, trang quản trị](adr/0003-accounts-and-owner-role.md) (thay một phần ADR 0002)
 - **Quy ước:** "Code chưa làm" nghĩa là spec đã chốt nhưng khung mã hiện tại chưa theo.
@@ -150,6 +150,7 @@
 | 0.5.114 | 2026-12-10 | Trả nợ N31 (Dương chốt 2026-12-10 cách hạ giới hạn, không đụng ADR 0001): thân JSON tối đa 512 KB thay 2 MB (`express.json` ở `server/src/app.ts`), quá thì `413 payload_too_large` như cũ (§7.1). Lý do: mỗi PUT phiếu ghi `data` ba lần trong một transaction đồng bộ (records, record_history, idempotency), phiếu 2 MB giữ event loop ~70–100 ms. Ảnh không đổi (đi đường chunk) |
 | 0.5.113 | 2026-12-10 | Xoá tài khoản ở A3 (Could, ngoài MVP, Dương cho phép 2026-12-09): `DELETE /admin/users/:id` (§7) chỉ xoá tài khoản đã khoá, không thuộc tổ chức nào (kể cả đã lưu trữ) và tên chưa có trong dữ liệu tổ chức (phiếu tạo/sửa, lịch sử sửa, ảnh, phiên bản form, người thêm thành viên, người xử lý yêu cầu); xoá cùng phiên và yêu cầu mở tổ chức của người đó. Mã mới `409 user_not_disabled`, `user_has_projects`, `user_has_data` (§7.1). Nút [Xoá] ở tài khoản đã khoá (§4.9). Không đổi schema, không sửa ADR 0003 |
 | 0.5.112 | 2026-12-09 | Trả nợ N27 (phần còn lại, Could, Dương cho phép 2026-12-09 theo đề xuất A): nút "Dọn ảnh đã tải lên" dọn thêm ảnh chưa gửi mồ côi (§5.6: `pending`/`failed`, chọn hơn một giờ, không còn phiếu chưa xoá, op, xung đột hay bộ đệm tham chiếu; trong khoá vòng đồng bộ), hộp xác nhận ghi riêng số ảnh chưa gửi (§4.2); §10.1 O11 thêm ca. Chỉ client; không đổi API, schema |
+| 0.5.117 | 2026-12-24 | Rà tài liệu trước khi thi, không đổi code: §7 bỏ câu cũ "export chưa xác thực", ghi đủ route không cần token; pull ghi đúng code (không có `hasMore`, dừng ở trang rỗng; nợ N39) ở §3.3, §5.3, §6.2, §7, §14; §9, §12 CORS ghi đúng code (mở mọi origin, không có `CORS_ORIGIN`; nợ N38); §7.1 bỏ `501 not_implemented`; §12 HTTPS, sao lưu ngoài máy ảo và biến `SEED_DEMO` theo staging thật; §13 bỏ "review hai người" (nhóm chốt tự merge 2026-10-12); §1 ghi rõ phạm vi lần thử iPhone |
 
 ## Mục lục
 
@@ -188,7 +189,7 @@
 - Chưa phỏng vấn hay thử với nhóm khảo sát thật (§14 câu 1). Người dùng, nhu cầu và mâu thuẫn ở §2 là giả định của nhóm; `demo-yte`, `demo-nongnghiep` là dự án mẫu tự đặt. Kịch bản thử với 2–3 người ngoài nhóm đã có ở [user-test.md](user-test.md); nhóm quyết không thử trong đồ án (Dương chốt 2026-12-11), nên giả định này giữ nguyên tới khi có người làm tiếp.
 - Chưa có số liệu quy trình hiện tại (thời gian nhập lại, tỉ lệ mất phiếu) nên K1–K4 đo bằng test chứ chưa so được với trước.
 - Chỉ tiêu §11.2 là mục tiêu nhóm tự đặt theo thiết bị tham chiếu. Đã đo 9/10 trên máy tính có giả lập máy yếu và mạng chậm (CPU ×4, [perf.md](perf.md)), chưa đo trên điện thoại thật.
-- **Giả định rủi ro nhất:** điện thoại giữ được dữ liệu trong trình duyệt nhiều ngày khi offline (iOS có thể xoá, §13) và điều tra viên chịu dùng PWA thay app native. Bằng chứng đã có: 3 thành viên cài và chạy offline trên Android và iPhone thật (TV1-01). Bằng chứng còn thiếu: một đợt thử thật nhiều ngày.
+- **Giả định rủi ro nhất:** điện thoại giữ được dữ liệu trong trình duyệt nhiều ngày khi offline (iOS có thể xoá, §13) và điều tra viên chịu dùng PWA thay app native. Bằng chứng đã có: 3 thành viên cài app, tắt mạng, mở lại vẫn chạy trên Android và iPhone thật (TV1-01, 2026-10-12); S1–S6 trên một máy Android thật (2026-12-11, [test-report.md](test-report.md) §7). Trên iPhone chưa thử gì thêm (nợ N13). Bằng chứng còn thiếu: một đợt thử thật nhiều ngày.
 
 **Mục tiêu:** một hệ thống dùng chung cho **nhiều nhóm thuộc các tổ chức khác nhau** (y tế, nông nghiệp, giáo dục, ...). Mỗi nhóm tự tạo form cho lĩnh vực của mình; điều tra viên thu thập phiếu ở nơi không có mạng, dữ liệu tự đồng bộ khi có kết nối, và khi hai nơi cùng sửa một phiếu thì hệ thống giải thích rõ chuyện gì xảy ra để người dùng tự quyết. Dữ liệu của các nhóm tách biệt hoàn toàn (ADR 0002).
 
@@ -406,7 +407,7 @@ sequenceDiagram
   end
   SE->>API: upload ảnh theo chunk (§5.6)
   SE->>API: GET P/records?since=cursor
-  API-->>SE: phiếu mới (theo seq), hasMore
+  API-->>SE: phiếu mới (theo seq), cursor
   SE->>IDB: ghi phiếu không có thay đổi chờ gửi, lưu cursor
   IDB-->>UI: liveQuery cập nhật màn hình
 ```
@@ -764,7 +765,7 @@ Không còn trạng thái `blocked` (TV2-10): phiếu đang `conflict` không s�
    - Phiếu đang `draft` (op là bản hợp lệ cũ): `200/201` và `4xx` giữ `draft`; `409` gộp vào nháp trên máy, không gửi (§5.1).
 3. **Upload ảnh** (§5.6).
    - `403 not_member`: dừng dự án đó, đánh dấu `removed` (ADR 0002 §6).
-4. **Pull:** `GET .../records?since=<cursor>` theo trang tới khi `hasMore = false` (§7); nếu `scope` trong response khác `scope` đã lưu thì đặt cursor về 0 trước; phiếu không có op chờ, không `draft` và không `conflict` thì ghi đè bằng bản server; lưu cursor mới.
+4. **Pull:** `GET .../records?since=<cursor>` theo trang tới khi gặp trang rỗng (§7); nếu `scope` trong response khác `scope` đã lưu thì đặt cursor về 0 trước; phiếu không có op chờ, không `draft` và không `conflict` thì ghi đè bằng bản server; lưu cursor mới.
 5. **Form:** tải danh sách form mới nhất; tải thêm phiên bản form (`GET P/forms/:id/versions/:v`) mà phiếu trên máy đang dùng nếu máy chưa có. Quét mọi phiếu của dự án chứ không chỉ phiếu vừa pull, để trang điền phiếu thiếu bản form chỉ cần gọi `syncNow()`. Server trả `404` thì bỏ qua bản đó.
 6. Hẹn giờ cho op hoặc ảnh sớm nhất đang trong backoff.
 
@@ -867,7 +868,7 @@ Mọi truy vấn dữ liệu dự án đi qua lớp truy cập nhận `ctx = { u
 
 ### 6.2 Kiểu dùng chung
 
-Định nghĩa ở `shared/src/types.ts`: `FormSchema`, `FieldDef` (thêm `hidden?: boolean`), `FieldValue`, `ServerRecord`, `RecordHistoryEntry`, `SaveFormRequest`, `PushRecordRequest` (bỏ `updatedBy`), `ConflictResponse`, `PullResponse` (thêm `scope`, `hasMore`), `ApiError`, `Role`, `MeResponse`, `ProjectSummary`, `AdminProject`, `UpdateProjectRequest`, `Member`, `DirectoryEntry`, `ProjectRequest`, `AdminProjectRequest`, `CreateProjectRequestBody`, `DecideProjectRequest`.
+Định nghĩa ở `shared/src/types.ts`: `FormSchema`, `FieldDef` (thêm `hidden?: boolean`), `FieldValue`, `ServerRecord`, `RecordHistoryEntry`, `SaveFormRequest`, `PushRecordRequest` (bỏ `updatedBy`), `ConflictResponse`, `PullResponse` (thêm `scope`), `ApiError`, `Role`, `MeResponse`, `ProjectSummary`, `AdminProject`, `UpdateProjectRequest`, `Member`, `DirectoryEntry`, `ProjectRequest`, `AdminProjectRequest`, `CreateProjectRequestBody`, `DecideProjectRequest`.
 
 **Thay đổi ở bản 0.4:**
 
@@ -969,7 +970,7 @@ Mỗi bảng có một module ghi và một người giữ (theo [team-plan](tea
 
 ## 7. REST API
 
-Base `/api`, JSON. Mọi request trừ `/health` cần `Authorization: Bearer <token>` (§9). Route theo dự án nằm dưới `/api/projects/:projectId` (viết tắt `P` trong bảng) và đi qua middleware kiểm tra thành viên (ADR 0002 §3). Các route `forms`, `records` (TV2-03) và `attachments` (TV3-05) đã theo dự án và có xác thực; `export` vẫn dùng đường dẫn cũ, chưa xác thực.
+Base `/api`, JSON. Mọi request trừ `/health`, `/auth/register`, `/auth/login` cần `Authorization: Bearer <token>` (§9). Route theo dự án nằm dưới `/api/projects/:projectId` (viết tắt `P` trong bảng) và đi qua middleware kiểm tra thành viên (ADR 0002 §3). Mọi route `forms`, `records`, `attachments`, `export`, `members`, `settings` đều theo dự án và có xác thực (T5 tự kiểm).
 
 **Không theo dự án**
 
@@ -1006,7 +1007,7 @@ Base `/api`, JSON. Mọi request trừ `/health` cần `Authorization: Bearer <t
 | GET | `P/forms` | Phiên bản mới nhất của mỗi form | thành viên | Có |
 | GET | `P/forms/:id/versions/:v` | Một phiên bản form | thành viên | Có |
 | POST | `P/forms` | Lưu form từ builder. Thân `SaveFormRequest` (`{ id, title, fields }`; `version` client gửi bị bỏ qua), server đặt `version` = bản mới nhất + 1 trong cùng transaction, trả `201` + `FormSchema`. Sai kiểu `400 invalid_body`, sai luật §4.1 `400 invalid_form` | supervisor (owner đi qua theo thứ hạng) | Có |
-| GET | `P/records?since=&limit=` | Pull theo cursor, lọc theo phạm vi §5.5; trả thêm `scope` | thành viên | Có (chưa có `hasMore`) |
+| GET | `P/records?since=&limit=` | Pull theo cursor, lọc theo phạm vi §5.5; trả thêm `scope` | thành viên | Có |
 | GET | `P/records/:id/history` | Lịch sử phiên bản; client gọi khi bấm [Lịch sử sửa] ở màn hình 4 (§4.1) | thành viên (trong phạm vi) | Có |
 | PUT | `P/records/:id` | Ghi có điều kiện, cần `Idempotency-Key` | thành viên (trong phạm vi) | Có |
 | GET | `P/attachments/:id/status` | Chunk đã nhận: `{ received: number[] }` (ảnh đã ghép thì đủ mọi chỉ số) | thành viên (trong phạm vi) | Có |
@@ -1090,12 +1091,12 @@ Content-Type: application/json
 **GET /api/projects/:projectId/records?since=&limit=** (pull)
 
 ```json
-{ "records": [ /* ServerRecord, sắp theo seq tăng dần */ ], "cursor": 1234, "hasMore": true, "scope": "own" }
+{ "records": [ /* ServerRecord, sắp theo seq tăng dần */ ], "cursor": 1234, "scope": "own" }
 ```
 
 - `since` mặc định `0`; `limit` mặc định 500, tối đa 1000.
-- `cursor` = `seq` của bản ghi cuối trong trang (bằng `since` nếu trang rỗng). Client gọi tiếp với `since = cursor` cho tới khi `hasMore = false`, và lưu cursor **sau mỗi trang** để mất mạng giữa chừng thì lần sau đi tiếp, không tải lại từ đầu.
-- `hasMore` = còn bản ghi có `seq > cursor` trong phạm vi (server lấy `limit + 1` dòng để biết).
+- `cursor` = `seq` của bản ghi cuối trong trang (bằng `since` nếu trang rỗng). Client gọi tiếp với `since = cursor` cho tới khi gặp trang rỗng, và lưu cursor **sau mỗi trang** để mất mạng giữa chừng thì lần sau đi tiếp, không tải lại từ đầu.
+- Chưa có `hasMore` như đã chốt ở P3 (§14), nên mỗi lần pull tốn thêm một request trả trang rỗng; dữ liệu không thiếu (nợ N39, [tech-debt.md](tech-debt.md)).
 - Gồm cả tombstone (`deleted: true`) để máy khác biết phiếu đã bị xoá.
 
 ### 7.1 Mã lỗi
@@ -1130,7 +1131,6 @@ Dạng chung: `{ "error": "<mã>", "message"?: "<mô tả cho người phát tri
 | 422 | `idempotency_key_reused` | Xem trên | op `failed` (lỗi lập trình) |
 | 422 | `checksum_mismatch` | SHA-256 không khớp | upload lại từ đầu một lần, sau đó `failed` |
 | 429 | `too_many_requests` | Quá giới hạn đăng nhập sai hoặc đăng ký (ADR 0003 §1) | "Thử lại sau ít phút" |
-| 501 | `not_implemented` | Route chưa làm | – |
 | 500 / 400 | `injected_fault` | Lỗi do route tiêm lỗi tạo ra (§10.1), chỉ khi `ENABLE_TEST_ROUTES=1` | như mã HTTP tương ứng |
 | 5xx | `internal_error` | Lỗi server không lường trước: bộ xử lý lỗi cuối ở `app.ts` trả `500`, kèm một dòng log lỗi (§12) | retry theo backoff |
 
@@ -1174,7 +1174,7 @@ Phạm vi đồ án giữ đơn giản:
   - Theo ADR 0003 §2: admin (người kiểm soát app) **không có quyền xem** dữ liệu tổ chức và không là thành viên tổ chức nào; dùng trang quản trị riêng. Trong mỗi tổ chức: `surveyor` chỉ đọc/ghi phiếu mình tạo (§5.5); `supervisor` đọc/ghi mọi phiếu, tạo form, xuất dữ liệu, thêm/rút điều tra viên; `owner` thêm quản lý giám sát viên/Owner, đổi tên, bật/tắt công khai. Dữ liệu thuộc về Owner.
 - **Cách ly dự án:** `projectId` chỉ lấy từ đường dẫn sau khi kiểm tra thành viên; id thuộc dự án khác trả `404`; bộ test T1–T5 (ADR 0002, `server/test/isolation.test.ts`) chạy trong CI.
 - **HTTPS bắt buộc** khi triển khai (service worker chỉ chạy trên HTTPS hoặc localhost).
-- **CORS:** chỉ cho phép origin của app (`CORS_ORIGIN`), không mở `*`.
+- **CORS:** server đang cho mọi origin (`cors()` mặc định trong `app.ts`). App và API cùng origin nên không cần CORS. Trang lạ không mượn được phiên của người dùng, vì token nằm trong IndexedDB và gửi qua header `Authorization`, không dùng cookie. Giới hạn theo origin là nợ N38 ([tech-debt.md](tech-debt.md)).
 - **Dữ liệu trên máy:** IndexedDB không mã hoá; ghi rõ trong tài liệu người dùng, có nút "Xoá dữ liệu trên máy" ở trang Cài đặt, chỉ bật khi không còn dữ liệu chưa gửi (như Đăng xuất §4.7; chi tiết §4.2). Nút giữ đăng nhập; muốn không còn dữ liệu nào trên máy thì Đăng xuất.
 - **Upload:** giới hạn chunk 256 KB và ảnh 10 MB, kiểm tra MIME bằng magic bytes, tên file do server đặt.
 - **Route tiêm lỗi** chỉ bật khi đặt rõ `ENABLE_TEST_ROUTES=1` (bật chủ động; quên cấu hình thì route tắt).
@@ -1389,7 +1389,7 @@ Các thuộc tính chất lượng quan trọng nhất, viết theo 6 phần đ�
 ## 12. Triển khai
 
 - **Một tiến trình Node** phục vụ API; bản build client (`client/dist`) do reverse proxy phục vụ, cùng origin với `/api` (không cần CORS ở production).
-- **HTTPS:** demo trên điện thoại thật cần HTTPS. Từ tuần 2 có môi trường staging: VPS hoặc máy nhóm, Caddy tự cấp chứng chỉ, hoặc Cloudflare Tunnel. Phụ trách: TV1 (xem team-plan).
+- **HTTPS:** demo trên điện thoại thật cần HTTPS. Staging là một máy ảo Azure, Caddy tự cấp chứng chỉ ([deploy.md](deploy.md), sơ đồ ở §3.4). Phụ trách: TV1 (xem team-plan).
 
 **Biến môi trường (server)**
 
@@ -1399,7 +1399,7 @@ Các thuộc tính chất lượng quan trọng nhất, viết theo 6 phần đ�
 | `DB_PATH` | `data/survey.db` | File SQLite; `:memory:` cho test |
 | `UPLOAD_DIR` | `uploads` | Thư mục ảnh (con theo `projectId`). Staging đặt ngoài repo (`~/survey-data/uploads`) để xoá hay clone lại repo không mất ảnh |
 | `PUBLIC_BASE_URL` | `http://localhost:3001` | Gốc URL ảnh trong CSV |
-| `CORS_ORIGIN` | (không đặt = tắt CORS) | Origin được phép khi client và API khác origin (dev) |
+| `SEED_DEMO` | không đặt | `1` để nạp hai dự án và bốn tài khoản demo khi khởi động (chỉ dev/test, không bật trên staging) |
 | `ENABLE_TEST_ROUTES` | không đặt | `1` để bật `/api/__test/*` |
 
 **Lệnh quản trị (CLI, chạy trên server)** (ADR 0003 §1, TV3-12)
@@ -1418,7 +1418,7 @@ Người dùng thường tự tạo tài khoản trên app; CLI để tạo admi
 
 - **Triển khai lại:** tự động khi `main` có commit CI xanh (timer `survey-autodeploy` trên máy staging, §10.2); deploy tay bằng `deploy.sh` vẫn dùng được. Dừng timer trước khi merge PR có migration kèm điều kiện dừng ([deploy.md](deploy.md) "Tạm dừng, gỡ").
 - **Log và theo dõi:** server ghi ra stdout, systemd giữ trong `journalctl -u survey-api`; middleware trong `app.ts` ghi mỗi request một dòng JSON gồm method, path không có query string, status, `durationMs` và `userId` (hoặc `null` nếu chưa xác thực). Không ghi token hay thân request. Lỗi không lường trước (`500 internal_error`, §7.1) ghi thêm một dòng JSON ra stderr: `level: "error"`, method, path, `message` và `stack` của lỗi, cũng không có header hay thân request. Có `GET /api/health` cho `deploy.sh` và kiểm tra sau deploy; chưa có hệ thống tổng hợp số liệu lỗi sau deploy.
-- **Sao lưu:** mỗi ngày `scripts/backup-daily.mjs` (systemd timer) tạo `backup/daily/<ngày giờ>/` gồm `survey.db` và `uploads/`; giữ 7 bản. CSDL chép trước bằng `VACUUM INTO`, ảnh đã ghép chép sau (bỏ chunk `.part`): server ghi file ảnh trước khi ghi dòng `attachments`, nên thứ tự này bảo đảm mọi ảnh bản sao CSDL nhắc tới đều có trong bản sao. Script kiểm từng ảnh đúng cỡ và SHA-256; không qua thì không tạo bản, bản cũ giữ nguyên. `deploy.sh` vẫn sao lưu riêng CSDL trước mỗi lần khởi động lại. Bản sao lưu nằm cùng ổ đĩa, bản ngoài máy là bản kéo tay 2 tuần một lần ([tech-debt.md](tech-debt.md) N9). Cài và khôi phục: [deploy.md](deploy.md) "Sao lưu và khôi phục".
+- **Sao lưu:** mỗi ngày `scripts/backup-daily.mjs` (systemd timer) tạo `backup/daily/<ngày giờ>/` gồm `survey.db` và `uploads/`; giữ 7 bản. CSDL chép trước bằng `VACUUM INTO`, ảnh đã ghép chép sau (bỏ chunk `.part`): server ghi file ảnh trước khi ghi dòng `attachments`, nên thứ tự này bảo đảm mọi ảnh bản sao CSDL nhắc tới đều có trong bản sao. Script kiểm từng ảnh đúng cỡ và SHA-256; không qua thì không tạo bản, bản cũ giữ nguyên. `deploy.sh` vẫn sao lưu riêng CSDL trước mỗi lần khởi động lại. Hai loại này nằm cùng ổ đĩa với server; `scripts/backup-offsite.mjs` mã hoá bản hằng ngày rồi đẩy lên Azure Blob mỗi đêm (N9), thêm bản kéo tay 2 tuần một lần. Cài và khôi phục: [deploy.md](deploy.md) "Sao lưu và khôi phục".
 - **Migration CSDL server:** đánh số trong `db.ts` (`PRAGMA user_version`), chỉ thêm cột/bảng, không sửa câu lệnh cũ. Ngoại lệ đã được nhóm chấp nhận: migration 2 (tạo lại bảng dữ liệu, ADR 0002) và migration 4 (tạo lại `memberships` có chép dữ liệu, ADR 0003 §5).
 - **Trang quản trị** `/admin/` được build cùng `client/dist` (`dist/admin/index.html`); Caddy phục vụ như file tĩnh qua khối `handle /admin/*` riêng (không `try_files`) cùng `redir /admin /admin/ 308`, đặt trước khối PWA: kiểm trên staging (Caddy 2.11.7) cho thấy `try_files {path} /index.html` đưa cả `/admin/` về `/index.html` của PWA dù `admin/index.html` có sẵn. Caddyfile ở [deploy.md](deploy.md) §7. Sau mỗi lần deploy kiểm theo [deploy.md](deploy.md) "Kiểm tra sau khi triển khai".
 
@@ -1437,7 +1437,7 @@ Rủi ro của sản phẩm và cách giảm. Chỗ spec đã chốt mà code ho
 | Hai giám sát viên cùng sửa một form | Thay đổi nhãn/thứ tự của người lưu trước bị bản sau ghi đè | Chấp nhận (nhóm chốt khi làm TV1-04): bản lưu sau thành version mới; server vẫn từ chối nếu bản sau làm mất trường hoặc lựa chọn của bản trước, nên dữ liệu phiếu không mất |
 | Nhiều tab cùng đồng bộ | Request trùng, race khi cập nhật base | Web Locks (§5.3); idempotency vẫn đảm bảo không ghi trùng |
 | Hai điều tra viên cùng đến một hộ | Hai phiếu trùng nghiệp vụ | Chấp nhận; giám sát viên lọc khi xuất (hệ quả của §5.5) |
-| Một truy vấn quên lọc `project_id` | Lộ dữ liệu giữa các tổ chức | Lớp truy cập bắt buộc `ctx`; `projectId` chỉ từ đường dẫn; test T5 duyệt mọi route; review hai người cho code server |
+| Một truy vấn quên lọc `project_id` | Lộ dữ liệu giữa các tổ chức | Lớp truy cập bắt buộc `ctx`; `projectId` chỉ từ đường dẫn; test T5 duyệt mọi route; test viết trước cho phần **Lõi** ([team-plan.md](team-plan.md) "Quy trình làm việc") |
 | Bị rút khỏi dự án khi còn phiếu chưa gửi | Phiếu không lên được | Không tự xoá; banner và nút Xuất JSON (ADR 0002 §6) |
 | Lộ token (mất máy) | Người khác đọc dữ liệu các dự án của người đó | `user:revoke-sessions` / `user:disable`; token chỉ lưu hash ở server |
 | Đăng ký hàng loạt, đoán mật khẩu | Tài khoản rác, chiếm tài khoản | Giới hạn tần suất (§7.1 `429`), `scrypt`; mở tổ chức phải qua admin duyệt |
@@ -1460,7 +1460,7 @@ Rủi ro của sản phẩm và cách giảm. Chỗ spec đã chốt mà code ho
 | Trình bày danh sách phiếu (P7)? | Nhóm theo form; lọc theo trạng thái, supervisor lọc thêm theo người tạo; tìm theo tiêu đề (§4.8; Dương, 2026-10-09) |
 | `ServerRecord` có tên người tạo/sửa không (P1)? | Có: thêm `createdBy`, `createdByName`, `updatedByName`, lịch sử thêm `updatedByName`, để màn hình xung đột hiện tên cả khi offline (§6.2; nhóm, 2026-10-10) |
 | Định dạng `GET /api/me` (P2)? | Theo §7; dự án bị rút biến khỏi danh sách (nhóm, 2026-10-10) |
-| Phân trang pull (P3)? | Có `hasMore`, client lưu cursor sau mỗi trang (§7; TV2 chốt, 2026-10-10) |
+| Phân trang pull (P3)? | Có `hasMore`, client lưu cursor sau mỗi trang (TV2 chốt, 2026-10-10). Phần `hasMore` chưa làm: client dừng ở trang rỗng (§7, nợ N39) |
 | Nhập mã người khác khi còn phiếu chưa gửi (P5)? | Từ chối, chỉ cho xuất JSON (§4.7; nhóm, 2026-10-10) |
 | Xoá phiếu (P6)? | Xoá hẳn nếu chưa thể tới server, tombstone nếu có thể đã tới (§5.7). Phân công: TV2-13 (logic và đồng bộ, Hoàng), TV1-13 (nút xoá và hộp xác nhận, Dương) (nhóm, 2026-10-10) |
 | API kiểm thử chung (P8)? | Một API dùng chung gồm `match`, `chunkIndex`, `400`, `stats` (§10.1); không ticket nào tự thêm mode riêng vào `faults.ts` (TV2 và TV3, 2026-10-10) |

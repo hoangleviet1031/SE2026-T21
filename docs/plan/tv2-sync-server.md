@@ -2,7 +2,7 @@
 
 Sở hữu: `client/src/sync/`, `client/src/db/`, `shared/`, `server/src/routes/records.ts`, `server/src/db.ts`, `server/src/auth.ts`, `server/src/repo/`, `docs/adr/`. Xem [team-plan](../team-plan.md#thành-viên-2-đồng-bộ-và-server-giữ-adr).
 
-Phần lớn ticket của TV2 là **Lõi**: viết test trước, hai người duyệt. Cách làm: [vibe-coding.md §2](../vibe-coding.md#2-quy-trình-cho-một-ticket).
+Phần lớn ticket của TV2 là **Lõi**: viết test trước, ghi rõ trong PR (team-plan "Quy trình làm việc"). Cách làm: [vibe-coding.md §2](../vibe-coding.md#2-quy-trình-cho-một-ticket).
 
 ---
 

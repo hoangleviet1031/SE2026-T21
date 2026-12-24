@@ -11,6 +11,8 @@ Quy ước ở [README.md](README.md).
 
 | Ngày | Ticket | Loại | Việc đã làm | Ref | Trạng thái |
 |---|---|---|---|---|---|
+| 2026-12-24 | — | docs | Rà toàn bộ tài liệu, sửa chỗ lệch với code và chỗ đã cũ (design 0.5.117: CORS, `hasMore`, Azure; test-report 0.4.14; README, deploy.md, release-notes, device-test-plan); thêm nợ N38, N39; chụp lại ảnh user-guide bằng bản hiện tại. Không đổi code | PR #198 | chờ merge |
+| 2026-12-24 | — | test | PR #196 (kết quả thử Android thật) đã merge | PR #196 | xong |
 | 2026-12-11 | — | test | Thử trên Android thật (Xiaomi 11T) và máy tính theo S1–S6 device-test-plan, cả sáu ca đạt; ghi kết quả vào device-test-plan 0.2, test-report 0.4.12 §7, release-notes | PR #196 | chờ merge |
 | 2026-12-11 | — | docs | PR #195 (chốt bản cuối) đã merge, tự deploy staging đạt; tag `v1.0` ở 5c4f228 | PR #195 | xong |
 | 2026-12-11 | — | docs | Chốt bản cuối: N13 không trả (không có iPhone), không thử người dùng thật, không bật cảnh báo từ ngoài (design 0.5.116, test-report 0.4.11, user-test 0.3, deploy.md, tech-debt); release-notes 0.3 ghi tới commit cuối | PR #195 | chờ merge |
