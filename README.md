@@ -2,6 +2,8 @@
 
 PWA thu thập phiếu khảo sát khi mất mạng, tự đồng bộ khi có kết nối, và giải thích xung đột cho người dùng. Một hệ thống phục vụ nhiều nhóm/tổ chức, mỗi nhóm là một dự án có dữ liệu tách biệt.
 
+- **Bản chạy thử (staging):** https://se2026-t21.koreacentral.cloudapp.azure.com, trang quản trị thêm `/admin/`. Tự tạo tài khoản trên app; tài khoản demo ở dưới chỉ có khi chạy local.
+- **Nhóm:** Dương (form, PWA, staging), Hoàng (đồng bộ, server), Đại (xung đột, ảnh, kiểm thử); phân công ở [docs/team-plan.md](docs/team-plan.md)
 - **Hướng dẫn sử dụng** (điều tra viên, giám sát viên và Owner, quản trị): [docs/user-guide.md](docs/user-guide.md)
 - Thiết kế: [docs/design.md](docs/design.md), phác thảo giao diện: [docs/ui.md](docs/ui.md)
 - Mô hình nhất quán: [docs/adr/0001-consistency-model.md](docs/adr/0001-consistency-model.md)
@@ -9,6 +11,8 @@ PWA thu thập phiếu khảo sát khi mất mạng, tự đồng bộ khi có k
 - Tài khoản và vai Owner: [docs/adr/0003-accounts-and-owner-role.md](docs/adr/0003-accounts-and-owner-role.md)
 - User story, truy vết test: [docs/requirements.md](docs/requirements.md)
 - Staging, sao lưu: [docs/deploy.md](docs/deploy.md); nợ kỹ thuật: [docs/tech-debt.md](docs/tech-debt.md); ghi chú phát hành: [docs/release-notes.md](docs/release-notes.md)
+- Kiểm thử: [docs/test-report.md](docs/test-report.md), hiệu năng: [docs/perf.md](docs/perf.md), thử đột biến: [docs/mutation.md](docs/mutation.md), thử điện thoại thật: [docs/device-test-plan.md](docs/device-test-plan.md), kịch bản thử người dùng: [docs/user-test.md](docs/user-test.md)
+- Đồng bộ bên trong (lần theo code): [docs/sync-internals.md](docs/sync-internals.md)
 - Ticket theo từng thành viên: [docs/plan/](docs/plan/README.md)
 
 ## Làm việc với AI
@@ -41,7 +45,7 @@ Mở http://localhost:5173. Để thử offline: DevTools > Network > Offline, r
 
 Đặt `SEED_DEMO=1` khi chạy server để nạp dữ liệu demo (chỉ dùng dev/test, mật khẩu cố định): `SEED_DEMO=1 npm run dev` (PowerShell: `$env:SEED_DEMO='1'; npm run dev`).
 
-Mật khẩu chung: `demo-password`.
+Mật khẩu chung: `demo-password`. Các tài khoản này **không có trên staging**.
 
 | Tên đăng nhập | Dự án |
 |---|---|
@@ -92,5 +96,6 @@ client/   React PWA; src/db (Dexie), src/sync (outbox, sync engine), src/pages, 
 docs/     design.md (spec), ui.md (phác thảo màn hình), requirements.md (user story, truy vết), adr/ (quyết định),
           plan/ (ticket), worklog/ (nhật ký từng người), deploy.md (staging), tech-debt.md (nợ kỹ thuật),
           user-guide.md (hướng dẫn sử dụng), vibe-coding.md (quy trình), team-plan.md (phân công),
-          perf.md, test-report.md, sync-internals.md, release-notes.md (ghi chú phát hành)
+          perf.md, test-report.md, mutation.md, sync-internals.md, device-test-plan.md, user-test.md,
+          release-notes.md (ghi chú phát hành)
 ```

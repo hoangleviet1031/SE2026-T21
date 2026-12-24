@@ -1,8 +1,8 @@
 # Kế hoạch kiểm thử trên điện thoại thật và offline nhiều ngày
 
-- **Phiên bản:** 0.2 (2026-12-11)
+- **Phiên bản:** 0.3 (2026-12-24)
 - **Người viết:** Dương (TV1, Product)
-- **Trạng thái:** đã chạy S1–S6 trên một máy Android (A1) và máy tính (P1) ngày 2026-12-11, kết quả ở mục 8. Chưa chạy: S7, D1–D5, phần xoá-sửa của S6. Không có iPhone (N13), không có máy Android thứ hai.
+- **Trạng thái:** đã chạy S1–S6 trên một máy Android (A1) và máy tính (P1) ngày 2026-12-11, kết quả ở mục 8. Chưa chạy: S7, D1–D5, phần xoá-sửa của S6. Không có iPhone cho đợt này (N13), không có máy Android thứ hai.
 - **Liên quan:** [design.md §11.1, §13](design.md) (thiết bị hỗ trợ, rủi ro iOS), [tech-debt.md](tech-debt.md) N13 (chưa thử iPhone), [user-test.md](user-test.md) (thử với người ngoài nhóm), [test-report.md](test-report.md) (test tự động), [deploy.md](deploy.md) (staging).
 
 Test tự động (Playwright trên Chromium giả lập) chứng minh logic đúng. Chúng **không** chứng minh được: Safari/iOS giữ dữ liệu, camera và GPS thật, safe-area, VoiceOver, hệ điều hành đóng tab nền, offline nhiều ngày. Đó là phần của file này. design §1 gọi đây là giả định rủi ro nhất ("điện thoại giữ được dữ liệu trong trình duyệt nhiều ngày khi offline").
@@ -28,13 +28,13 @@ Test E2E hiện có phủ phần logic của các nội dung bên dưới; ca th
 
 ## 3. Thiết bị
 
-Nhóm không có iPhone riêng (N13). Cần mượn; chưa mượn được thì cột iPhone giữ "Chưa thử" và **không suy ra từ Android**.
+Đợt này không có iPhone (N13); lần thử duy nhất trên iPhone là Đại cài app và mở lại khi mất mạng ở TV1-01 (2026-10-12). Cần mượn; chưa mượn được thì cột iPhone giữ "Chưa thử" và **không suy ra từ Android**.
 
 | Mã | Thiết bị | Hệ điều hành / trình duyệt | Vai trò | Có sẵn? |
 |---|---|---|---|---|
 | A1 | Android tầm trung, ưu tiên 3 GB RAM (thiết bị tham chiếu design §11.1) | Chrome ≥ 120, cài PWA | Thiết bị chính | Dương, Hoàng (điền khi chọn máy) |
 | A2 | Android thứ hai (cho ca hai thiết bị) | Chrome ≥ 120 | Máy thứ hai | Điền |
-| I1 | iPhone | Safari ≥ 16.4, **đã Thêm vào Màn hình chính** | Thiết bị iOS chính; ghi cả bản iOS | Đại (đã thử 2026-10) hoặc mượn |
+| I1 | iPhone | Safari ≥ 16.4, **đã Thêm vào Màn hình chính** | Thiết bị iOS chính; ghi cả bản iOS | Không có; cần mượn |
 | I2 | iPhone, **chỉ mở trong tab Safari, không cài** | Safari | Ca đối chứng rủi ro 7 ngày (D5) | Cùng máy I1, hồ sơ riêng, hoặc máy khác |
 | P1 | Máy tính (giám sát viên) | Chrome/Edge ≥ 120 | Sửa phiếu từ máy khác, xem kết quả đồng bộ | Dương |
 
@@ -188,3 +188,4 @@ Mức lỗi dùng như [user-test.md §6](user-test.md#6-phiếu-ghi-mỗi-nhi�
 |---|---|---|
 | 0.1 | 2026-12-05 | Bản đầu: thiết bị, 7 ca ngắn (S1–S7), 5 ca offline nhiều ngày (D1–D5), mẫu ghi. Chưa chạy ca nào |
 | 0.2 | 2026-12-11 | Chạy S1–S6 trên A1 (Xiaomi 11T) và P1, đều đạt (mục 8). S1 mong đợi icon sửa theo icon thật (trước ghi chữ "K"). Chưa chạy S7, D1–D5 |
+| 0.3 | 2026-12-24 | §3 nói rõ lần thử iPhone ở TV1-01, thiết bị I1 hiện không có. Không chạy thêm ca nào |

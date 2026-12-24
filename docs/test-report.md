@@ -1,11 +1,11 @@
 # Báo cáo kiểm thử
 
-- **Phiên bản:** 0.4.13 (2026-12-16)
+- **Phiên bản:** 0.4.14 (2026-12-24)
 - **Người viết:** Đại (TV3, Quality owner), ticket [TV3-11](plan/tv3-conflict-media-test.md)
 - **Bản được kiểm:** `main` ở commit `f5c9b81` (sau PR #193), CI xanh ngày 2026-12-10 (số E2E lấy từ log lần chạy đó, số unit và integration chạy lại local cùng ngày)
 - **Liên quan:** ma trận ca ở [design.md §10.1](design.md#101-ma-trận-e2e-bắt-buộc), ca cách ly ở [ADR 0002](adr/0002-multi-tenancy.md#kiểm-chứng), chỉ tiêu ở [§11.2](design.md#112-chỉ-tiêu), story ở [requirements.md](requirements.md), nợ ở [tech-debt.md](tech-debt.md)
 
-File này trả lời: hệ thống đã được kiểm chứng tới đâu, bằng chứng nằm ở file nào, và còn gì chưa đạt hoặc chưa kiểm. Bản 0.2 chốt phần đã kiểm được bằng test tự động và CI (§1–§5, §8). Bản 0.4 điền hiệu năng (§6) từ [perf.md](perf.md): pull, danh sách, đổi dự án của TV2-11 và mở app offline (QS4), lưu một phiếu (PR #151). Bản 0.4.12 điền §7 theo buổi thử trên một điện thoại Android thật; các kịch bản chưa thử vẫn đánh dấu ⏳. Hai điều kiện đóng ticket TV3-11 đã đủ: §7 có kết quả trên điện thoại thật, số liệu đã chạy lại sau đóng băng tính năng (§9).
+File này trả lời: hệ thống đã được kiểm chứng tới đâu, bằng chứng nằm ở file nào, và còn gì chưa đạt hoặc chưa kiểm. Bản 0.2 chốt phần đã kiểm được bằng test tự động và CI (§1–§5, §8). Bản 0.4 điền hiệu năng (§6) từ [perf.md](perf.md): pull, danh sách, đổi dự án của TV2-11 và mở app offline (QS4), lưu một phiếu (PR #151). Bản 0.4.12 điền §7 theo buổi thử trên một điện thoại Android thật; các kịch bản chưa thử ghi "Chưa thử". Hai điều kiện đóng ticket TV3-11 đã đủ: §7 có kết quả trên điện thoại thật, số liệu đã chạy lại sau đóng băng tính năng (§9).
 
 ## 1. Tóm tắt
 
@@ -16,8 +16,8 @@ File này trả lời: hệ thống đã được kiểm chứng tới đâu, b�
 | CI (2026-10-07 → 2026-12-10) | 605 lần chạy: 446 xanh, 157 bị huỷ vì có push mới hơn, **2 đỏ** (trên nhánh PR, §5); trung vị 4,0 phút |
 | Kịch bản chất lượng §11.4 | **5/5 đạt**; QS4 mở app offline tới khi nhập được 1,1 s ở CPU ×4 (mục tiêu ≤ 3 s, §6) |
 | Chỉ tiêu hiệu năng §11.2 | 9/10 có số đo: 9 đạt (mở app offline 1,1 s; lưu phiếu 33 ms; pull 5.000 phiếu 2,3 s; danh sách 2.000 phiếu 211 ms, cuộn p95 33 ms; đổi dự án 246 ms; ảnh ≤ 600 KB; dung lượng khoảng 142 MB; 50 ảnh 3G 169 s sau N36; 100 phiếu Slow 3G 71 s sau N35, theo chỉ tiêu nới ≤ 90 s), không còn chỉ tiêu nào không đạt; 1 chỉ là thiết kế. Máy yếu (CPU ×4): sau N33 danh sách và đổi dự án 2.000 phiếu đã dưới 1 s; cuộn khi bung đủ 2.000 dòng vượt ngưỡng (§6) |
-| Điện thoại thật | Một máy Android (Xiaomi 11T): 8/13 kịch bản đạt (P1–P3, P5–P8, P10), P4 đạt một phần, P9 và P11–P13 chưa thử, không có lỗi mới. iPhone không thử vì nhóm không có máy (N13) (§7) |
-| User story | 16/16 story có test; mọi tiêu chí có test (§4, requirements 0.39) |
+| Điện thoại thật | Một máy Android (Xiaomi 11T): 8/13 kịch bản đạt (P1–P3, P5–P8, P10), P4 đạt một phần, P9 và P11–P13 chưa thử, không có lỗi mới. Bản cuối không thử trên iPhone vì không có máy; iPhone mới có lần cài và mở offline ở TV1-01 (N13) (§7) |
+| User story | 16/16 story có test; mọi tiêu chí có test (§4, requirements 0.50) |
 
 ## 2. Phương pháp
 
@@ -160,24 +160,24 @@ E2E còn kiểm các luồng không có mã ca: trình duyệt thiếu API và x
 
 ## 4. Truy vết user story
 
-Bảng đầy đủ tiêu chí → test → PR ở [requirements.md "Truy vết"](requirements.md#truy-vết). Tóm tắt theo story, đếm lại theo requirements 0.39 (2026-11-24):
+Bảng đầy đủ tiêu chí → test → PR ở [requirements.md "Truy vết"](requirements.md#truy-vết). Tóm tắt theo story, đếm lại theo requirements 0.50 (2026-12-24):
 
 | Story | Kết quả mong muốn | Ca chính | Tiêu chí | Còn thiếu |
 |---|---|---|---|---|
 | US-01 Nhập phiếu offline | K1 | O1, O2, O4 | 14/14 | |
 | US-02 Lưu nháp | K1 | O5 | 4/4 | |
-| US-03 Ảnh lên đủ | K1 | O3, R4, ảnh ≤ 600 KB, `gps-offline.spec.ts`, `gps-errors.spec.ts` | 7/7 | GPS thật trên điện thoại chỉ kiểm bằng tay (§7, P4); E2E giả vị trí bằng `setGeolocation` |
+| US-03 Ảnh lên đủ | K1 | O3, R4, ảnh ≤ 600 KB, `gps-offline.spec.ts`, `gps-errors.spec.ts` | 8/8 | GPS thật trên điện thoại chỉ kiểm bằng tay (§7, P4); E2E giả vị trí bằng `setGeolocation` |
 | US-04 Không trùng khi lỗi | K1 | R1–R6, O6 | 5/5 | |
 | US-05 Hai nơi cùng sửa | K2 | C1–C3, C6–C8 | 4/4 | |
-| US-06 Xoá an toàn | K1, K2 | O7, O8, C4, C5 | 5/5 | |
-| US-07 Tạo, sửa form | K3 | A3, A5, `form-sync.spec.ts` | 11/11 | |
-| US-08 Xuất dữ liệu | K3 | A3, export | 4/4 | |
+| US-06 Xoá an toàn | K1, K2 | O7, O8, C4, C5 | 6/6 | |
+| US-07 Tạo, sửa form | K3 | A3, A5, `form-sync.spec.ts` | 12/12 | |
+| US-08 Xuất dữ liệu | K3 | A3, export | 6/6 | |
 | US-09 Nhiều tổ chức | K4 | T1–T10 | 4/4 | |
 | US-10 Tài khoản, mở tổ chức | K4 | U1–U7, Q1, Q2, Q8, `api-errors.spec.ts` (hết phiên) | 6/6 | |
 | US-11 Thành viên | K4 | M1–M3, A7, `api-errors.spec.ts` (máy chủ lỗi) | 7/7 | |
-| US-12 Admin không xem dữ liệu | K4 | T4, Q3, Q7, Q10, Q11 | 5/5 | |
+| US-12 Admin không xem dữ liệu | K4 | T4, Q3, Q7, Q10, Q11 | 7/7 | |
 | US-13 Tự đổi mật khẩu | K4 | U8–U10, `change-password.spec.ts` | 3/3 | |
-| US-14 Danh sách phiếu | K2 | `home.spec.ts`, O7, O8, `record-list-paging.spec.ts` | 6/6 | |
+| US-14 Danh sách phiếu | K2 | `home.spec.ts`, O7, O8, `record-list-paging.spec.ts` | 10/10 | |
 | US-15 Lịch sử sửa phiếu | K2 | `record-history.spec.ts` | 4/4 | |
 | US-16 Giao diện tối | – (Could, chất lượng §11.3) | `dark-mode.spec.ts` | 3/3 | |
 
@@ -187,7 +187,7 @@ Kịch bản chất lượng (design §11.4): QS1 (R1, R2, R3, O2), QS2 (C1, C2,
 
 Workflow [.github/workflows/ci.yml](../.github/workflows/ci.yml) chạy trên mọi PR và mỗi lần push lên `main`: `npm ci` → `typecheck` → `npm test` → cài Chromium → `test:e2e`; lưu `playwright-report/` khi lỗi. `main` được bảo vệ: chỉ merge qua PR có CI xanh.
 
-Số liệu lấy từ GitHub Actions API (`gh run list --workflow ci.yml`) ngày 2026-12-10; thời gian một lần là hiệu `updatedAt − createdAt` nên gồm cả thời gian chờ chạy. ⏳ cập nhật lần cuối ở tuần 8:
+Số liệu lấy từ GitHub Actions API (`gh run list --workflow ci.yml`) ngày 2026-12-10; thời gian một lần là hiệu `updatedAt − createdAt` nên gồm cả thời gian chờ chạy. Số liệu chốt, không cập nhật thêm:
 
 | | Số lần |
 |---|---|
@@ -245,29 +245,29 @@ Mục tiêu do nhóm tự đặt theo thiết bị tham chiếu (máy Android t�
 | Mã | Máy | Hệ điều hành | Trình duyệt | Người thử | Ngày |
 |---|---|---|---|---|---|
 | M1 | Xiaomi 11T | Android 14 (HyperOS 1.0.17) | Chrome 159 | Dương | 2026-12-11 |
-| M2 | Không thử: nhóm không có iPhone (N13, Dương chốt 2026-12-10) | iOS | Safari | | |
+| M2 | Không thử bản cuối: không có iPhone (N13, Dương chốt 2026-12-10). Trước đó Đại cài app và mở lại khi mất mạng được trên iPhone (TV1-01, 2026-10-12) | iOS | Safari | | |
 | M3 | Máy tính (vai Owner, tài khoản `thu.gs1211`) | Windows 11 | Chrome | Dương | 2026-12-11 |
 | M4 | Laptop, Playwright điều khiển (thay điện thoại khi chưa có máy; GPS và ảnh giả lập) | Windows 11 | Chromium headless (Playwright 1.63) | Dương (phiên A) | 2026-11-20 |
 
 ### 7.2 Kịch bản
 
-Đăng nhập bằng tài khoản thật trên staging (không có `seed:demo`). Kết quả ghi: Đạt / Không đạt (kèm mô tả, ảnh chụp màn hình) / Không áp dụng.
+Đăng nhập bằng tài khoản thật trên staging (không có `seed:demo`). Kết quả ghi: Đạt / Không đạt (kèm mô tả, ảnh chụp màn hình) / Chưa thử / Không áp dụng.
 
 | # | Kịch bản | Kỳ vọng | M1 | M2 |
 |---|---|---|---|---|
-| P1 | Mở app, cài lên màn hình chính (Android: "Cài đặt ứng dụng"; iOS: Chia sẻ → "Thêm vào màn hình chính") | Có biểu tượng, mở ra không có thanh địa chỉ | Đạt (S1) | ⏳ |
-| P2 | Bật chế độ máy bay, mở app từ biểu tượng | Mở được, thấy danh sách phiếu và form | Đạt (S4) | ⏳ |
-| P3 | Vẫn offline, tạo 3 phiếu (một phiếu thiếu trường bắt buộc) | 2 phiếu "Chờ đồng bộ", 1 phiếu "Nháp" | Đạt (S4) | ⏳ |
-| P4 | Offline, bấm lấy GPS ở trường vị trí | Có toạ độ (GPS không cần mạng); từ chối quyền thì báo rõ, vẫn lưu được phiếu | Đạt một phần (S3): có toạ độ ±32 m khi có mạng; chưa thử lấy GPS lúc offline, chưa ghi câu báo khi từ chối quyền | ⏳ |
-| P5 | Offline, chụp 2 ảnh bằng camera | Ảnh hiện trong phiếu; dung lượng hiển thị ≤ 600 KB mỗi ảnh | Đạt (S5): phiếu offline 2 ảnh, mỗi ảnh 16–47 KB | ⏳ |
-| P6 | Tắt chế độ máy bay | Nhãn qua "Đang tải ảnh (2)" rồi "Đã đồng bộ"; máy tính (M3) thấy phiếu và mở được ảnh | Đạt (S5): M3 thấy phiếu, mở được ảnh | ⏳ |
-| P7 | Tạo phiếu offline, vuốt tắt app, bật mạng, mở lại app | Phiếu tự đồng bộ | Đạt (S5) | ⏳ |
-| P8 | Điện thoại offline sửa trường X; M3 sửa cùng trường X khác giá trị; điện thoại bật mạng | Màn hình xung đột hiện tên người sửa, không chọn sẵn; chọn xong M3 thấy bản gộp | Đạt (S6): M3 thấy xung đột, chọn rồi lưu, lịch sử giữ cả hai bản | ⏳ |
-| P9 | Tài khoản ở hai tổ chức: tải cả hai, offline đổi qua lại | Đổi gần như tức thì, không lẫn form và phiếu | ⏳ | ⏳ |
-| P10 | Đang tải ảnh thì bật chế độ máy bay, vài giây sau tắt | Ảnh lên đủ, không phải tải lại từ đầu | Đạt (S5, 4 lần): ảnh lên đủ, không trùng; không quan sát được có tải lại từ đầu hay không | ⏳ |
-| P11 | Deploy bản mới khi app đang mở | Hiện thông báo có bản mới; tải lại không mất phiếu chưa gửi | ⏳ | ⏳ |
-| P12 | M3: Xuất CSV, mở bằng Excel | Tiếng Việt đúng, phiếu form v1 và v2 cùng file, ảnh là đường dẫn mở được | ⏳ (M3) | – |
-| P13 | Đọc chữ và bấm nút ngoài trời nắng, một tay | Đọc được nhãn trạng thái, bấm trúng nút (gợi ý cho N8) | ⏳ | ⏳ |
+| P1 | Mở app, cài lên màn hình chính (Android: "Cài đặt ứng dụng"; iOS: Chia sẻ → "Thêm vào màn hình chính") | Có biểu tượng, mở ra không có thanh địa chỉ | Đạt (S1) | Chưa thử |
+| P2 | Bật chế độ máy bay, mở app từ biểu tượng | Mở được, thấy danh sách phiếu và form | Đạt (S4) | Chưa thử |
+| P3 | Vẫn offline, tạo 3 phiếu (một phiếu thiếu trường bắt buộc) | 2 phiếu "Chờ đồng bộ", 1 phiếu "Nháp" | Đạt (S4) | Chưa thử |
+| P4 | Offline, bấm lấy GPS ở trường vị trí | Có toạ độ (GPS không cần mạng); từ chối quyền thì báo rõ, vẫn lưu được phiếu | Đạt một phần (S3): có toạ độ ±32 m khi có mạng; chưa thử lấy GPS lúc offline, chưa ghi câu báo khi từ chối quyền | Chưa thử |
+| P5 | Offline, chụp 2 ảnh bằng camera | Ảnh hiện trong phiếu; dung lượng hiển thị ≤ 600 KB mỗi ảnh | Đạt (S5): phiếu offline 2 ảnh, mỗi ảnh 16–47 KB | Chưa thử |
+| P6 | Tắt chế độ máy bay | Nhãn qua "Đang tải ảnh (2)" rồi "Đã đồng bộ"; máy tính (M3) thấy phiếu và mở được ảnh | Đạt (S5): M3 thấy phiếu, mở được ảnh | Chưa thử |
+| P7 | Tạo phiếu offline, vuốt tắt app, bật mạng, mở lại app | Phiếu tự đồng bộ | Đạt (S5) | Chưa thử |
+| P8 | Điện thoại offline sửa trường X; M3 sửa cùng trường X khác giá trị; điện thoại bật mạng | Màn hình xung đột hiện tên người sửa, không chọn sẵn; chọn xong M3 thấy bản gộp | Đạt (S6): M3 thấy xung đột, chọn rồi lưu, lịch sử giữ cả hai bản | Chưa thử |
+| P9 | Tài khoản ở hai tổ chức: tải cả hai, offline đổi qua lại | Đổi gần như tức thì, không lẫn form và phiếu | Chưa thử | Chưa thử |
+| P10 | Đang tải ảnh thì bật chế độ máy bay, vài giây sau tắt | Ảnh lên đủ, không phải tải lại từ đầu | Đạt (S5, 4 lần): ảnh lên đủ, không trùng; không quan sát được có tải lại từ đầu hay không | Chưa thử |
+| P11 | Deploy bản mới khi app đang mở | Hiện thông báo có bản mới; tải lại không mất phiếu chưa gửi | Chưa thử | Chưa thử |
+| P12 | M3: Xuất CSV, mở bằng Excel | Tiếng Việt đúng, phiếu form v1 và v2 cùng file, ảnh là đường dẫn mở được | Chưa thử (M3) | – |
+| P13 | Đọc chữ và bấm nút ngoài trời nắng, một tay | Đọc được nhãn trạng thái, bấm trúng nút (gợi ý cho N8) | Chưa thử | Chưa thử |
 
 Riêng iOS: ghi thêm phiên bản Safari, có cần "Thêm vào màn hình chính" để giữ dữ liệu không (design §13), và việc chỉ đồng bộ khi app đang mở (không có Background Sync).
 
@@ -277,7 +277,7 @@ Riêng iOS: ghi thêm phiên bản Safari, có cần "Thêm vào màn hình chí
 
 **M1 + M3, 2026-12-11, staging ở `main` 5c4f228:** cùng tổ chức "Thử offline O2" và form ba trường như M4, điện thoại đăng nhập tài khoản điều tra viên `thu.dt1211`, máy tính đăng nhập Owner `thu.gs1211`. Chạy S1–S6 của [device-test-plan.md](device-test-plan.md), cả sáu ca **Đạt**. Cài PWA bằng menu Chrome, mở từ icon không có thanh địa chỉ (P1). Chế độ máy bay: 3 phiếu (2 "Chờ đồng bộ", 1 "Nháp"); sau khi vuốt tắt app, mở lại và khoá máy 10 phút vẫn đủ phiếu và ảnh, không phải đăng nhập lại (P2, P3). Máy ảnh thật cho ảnh đúng chiều, nén còn 16–47 KB; GPS thật ±32 m (P4, P5). Có mạng lại khi app mở hoặc đóng, và khi cắt mạng ngay sau lúc bấm Đồng bộ (làm 4 lần): CSDL staging (truy vấn chỉ đọc) có đúng 7 phiếu của điện thoại, mỗi phiếu một bản, số ảnh trong phiếu bằng số ảnh trên server, phiếu nháp không lên (P6, P7, P10). Hai máy offline cùng sửa một trường: máy tính thấy màn hình xung đột, chọn giá trị rồi lưu; lịch sử phiếu giữ bản điện thoại (v2) và bản đã chọn (v3) (P8). Ảnh chụp màn hình lưu ở máy Dương, không commit.
 
-Chưa thử trên M1: P9 (tài khoản thử chỉ ở một tổ chức), P11, P12, P13; GPS lúc offline và câu báo khi từ chối quyền (P4); phần xoá-sửa của S6; S7 và các ca offline nhiều ngày D1–D5. Chỉ có một điện thoại, máy tính đóng vai máy thứ hai. M2: không thử, nhóm không có iPhone (N13).
+Chưa thử trên M1: P9 (tài khoản thử chỉ ở một tổ chức), P11, P12, P13; GPS lúc offline và câu báo khi từ chối quyền (P4); phần xoá-sửa của S6; S7 và các ca offline nhiều ngày D1–D5. Chỉ có một điện thoại, máy tính đóng vai máy thứ hai. M2: không thử bản cuối, không có iPhone (N13).
 
 ## 8. Lỗi đã biết và phần chưa kiểm
 
@@ -287,9 +287,11 @@ Tại thời điểm viết, không có lỗi mở nào làm hỏng ca trong ma 
 
 | # | Vấn đề | Ảnh hưởng tới người dùng hoặc kiểm chứng | Ưu tiên | Người giữ |
 |---|---|---|---|---|
-| N13 | Chưa thử trên iPhone thật (VoiceOver, safe-area, kéo thả trên Safari) | Trùng phần M2 ở §7; không trả trong đồ án vì nhóm không có iPhone (Dương chốt 2026-12-10) | Vừa | Dương |
+| N13 | Bản cuối chưa thử trên iPhone thật (VoiceOver, safe-area, kéo thả trên Safari) | Trùng phần M2 ở §7; không trả trong đồ án vì không có iPhone (Dương chốt 2026-12-10) | Vừa | Dương |
+| N38 | CORS mở cho mọi origin | Người dùng không thấy; rủi ro thấp vì token gửi qua header, không dùng cookie | Thấp | Hoàng |
+| N39 | Pull chưa trả `hasMore` | Tốn thêm một request mỗi lần pull, không thiếu dữ liệu | Thấp | Hoàng |
 
-N13 là nợ duy nhất còn mở (tech-debt.md, 2026-12-10).
+Đây là ba nợ còn mở (tech-debt.md, 2026-12-24). N38, N39 tìm thấy khi rà tài liệu 2026-12-24, code đã như vậy từ đầu.
 
 Đã trả từ bản 0.2: N28 bộ xử lý lỗi cuối trả `500 internal_error` (bản 0.4.1); N2 sao lưu hằng ngày (TV3-13 PR #66, bật trên staging PR #67); N8 rà khả năng tiếp cận (TV3-15 PR #104), các chỗ chưa đạt N16–N22 đã sửa ở PR #106–#111; N10–N12, N14, N23, N25, N26 và phần 1 của N27; từ 2026-11-20: N15, N29, N30, N33 (bản 0.4.2 trở đi) và N1, N9, N35, N36 (2026-12-05 → 12-06, PR #168, #171, #172, #173); N6, N24, N37, N27, N31, N32 (2026-12-08 → 12-10, PR #181, #184, #185, #187, #189, #190); xem "Đã trả" trong tech-debt.md. Trước đó: N3, N5, N7. Còn hở về vận hành: chưa có cảnh báo từ ngoài khi server hoặc VM ngừng (tech-debt N1); nhóm quyết không bật dịch vụ kiểm từ ngoài (Dương chốt 2026-12-11, [deploy.md](deploy.md) "Việc chưa làm").
 
@@ -297,7 +299,7 @@ N13 là nợ duy nhất còn mở (tech-debt.md, 2026-12-10).
 
 | Phần | Vì sao | Bù bằng |
 |---|---|---|
-| Safari iOS, Firefox | E2E chỉ chạy Chromium (design §11.1: Firefox, Safari macOS best-effort) | Không bù được: nhóm không có iPhone (N13) |
+| Safari iOS, Firefox | E2E chỉ chạy Chromium (design §11.1: Firefox, Safari macOS best-effort) | Chưa bù được: chỉ có lần cài và mở offline trên iPhone ở TV1-01 (N13) |
 | Camera, GPS thật | Trình duyệt headless không có; E2E dùng file ảnh tạo sẵn | P4, P5 |
 | Nhiều người dùng cùng lúc, tải cao | Ngoài phạm vi đồ án; server SQLite một tiến trình | Pull 5.000 phiếu ở TV2-11 (một người dùng, §6) |
 | Hiệu năng: đồng bộ qua mạng chậm | Đã đo bằng `network.spec.ts` (§6) nhưng chỉ ở lượt A (mạng giả lập bằng Chrome, server cùng máy); lượt B chưa đo lại sau N35, N36 | O2 trên staging qua mạng thật (§7.3), không giới hạn băng thông |
@@ -309,7 +311,7 @@ N13 là nợ duy nhất còn mở (tech-debt.md, 2026-12-10).
 
 - [x] Điền §6 từ `docs/perf.md` khi TV2-11 xong (Hoàng đo, Đại điền) (bản 0.4).
 - [x] Đo QS4 (mở app offline ≤ 3 s, CPU ×4) và lưu một phiếu: PR #151, điền §6 ở bản 0.4. Ba chỉ tiêu còn lại đo 2026-11-24 (§6, bản 0.4.5): dung lượng đạt, hai chỉ tiêu đồng bộ qua mạng chậm không đạt (N35, N36).
-- [x] Thử trên điện thoại Android thật, điền §7 (Dương thử 2026-12-11 thay Đại, bản 0.4.12): P1–P3, P5–P8, P10 đạt, P4 đạt một phần; P9, P11–P13 chưa thử. iPhone (M2) không thử: nhóm không có máy (N13).
+- [x] Thử trên điện thoại Android thật, điền §7 (Dương thử 2026-12-11 thay Đại, bản 0.4.12): P1–P3, P5–P8, P10 đạt, P4 đạt một phần; P9, P11–P13 chưa thử. iPhone (M2) không thử bản cuối: không có máy (N13).
 - [x] Đưa ca của TV3-14 (GPS, điều tra viên thấy form) vào §3, §4 khi ticket đó xong (bản 0.3).
 - [x] Sau đóng băng tính năng: chạy lại toàn bộ test trên commit cuối, cập nhật số ở §1, §3, §5 (bản 0.4.10 theo `f5c9b81` ngày 2026-12-10; có commit code sau đó thì chạy lại).
 - [x] Cập nhật §8 theo tech-debt và lỗi tìm được khi thử tay (bản 0.4 đã cập nhật theo tech-debt 2026-11-20; buổi thử Android 2026-12-11 không tìm thấy lỗi mới, bản 0.4.12).
@@ -336,3 +338,4 @@ N13 là nợ duy nhất còn mở (tech-debt.md, 2026-12-10).
 | 0.4.11 | 2026-12-11 | Dương chốt: M2 (iPhone) không thử vì nhóm không có máy, N13 không trả trong đồ án (§7.1, §7.3, §8.1, §8.2, §9); không bật dịch vụ cảnh báo từ ngoài (§8.1). Không đổi số test |
 | 0.4.12 | 2026-12-11 | §7: Dương thử trên Android thật (M1 Xiaomi 11T) và máy tính (M3) theo S1–S6 của device-test-plan, staging `5c4f228`: P1–P3, P5–P8, P10 đạt, P4 đạt một phần, P9, P11–P13 chưa thử; không có lỗi mới (§9). Không đổi số test |
 | 0.4.13 | 2026-12-16 | §1 dòng "Điện thoại thật" và đoạn mở đầu sửa cho khớp §7, §9 (trước đó §1 còn ghi "chưa thử"). Không đổi số test hay kết quả |
+| 0.4.14 | 2026-12-24 | Rà tài liệu: §8.1 thêm N38, N39; §7 ghi "Chưa thử" thay ⏳, nói rõ lần thử iPhone ở TV1-01; số tiêu chí theo requirements 0.50. Không đổi số test (CI `b1203b5` vẫn 146/484/547/368) |

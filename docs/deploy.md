@@ -142,8 +142,7 @@ curl -s http://localhost:3001/api/health   # {"ok":true}
 - Server chạy bằng `tsx` (chưa có bản build JS), nên **không** cài bằng `npm ci --omit=dev`.
 - Cố ý **không** đặt:
   - `ENABLE_TEST_ROUTES`: bật thì ai cũng gọi được `/api/__test/*` để tiêm lỗi (design §9).
-  - `SEED_DEMO`: bật thì nạp tài khoản demo có token công khai trong repo, ai cũng đăng nhập được.
-  - `CORS_ORIGIN`: client và API cùng origin qua Caddy, không cần CORS (design §12).
+  - `SEED_DEMO`: bật thì nạp tài khoản demo có mật khẩu công khai trong repo, ai cũng đăng nhập được.
 
 ### 7. Caddy
 
@@ -336,7 +335,7 @@ Vì hai hậu quả này, chỉ làm 2b khi CSDL mới bị hỏng thật, và *
 
 ## Tài khoản
 
-> 🕘 **Mục này đang chuyển dần sang [ADR 0003](adr/0003-accounts-and-owner-role.md)** (tự tạo tài khoản bằng tên + mật khẩu, mở tổ chức qua admin duyệt, trang quản trị `/admin/`). TV2-14 đã có phía server (migration 4, `/api/auth/*`); app khảo sát vẫn đăng nhập bằng mã tới TV2-16, TV1-14; CLI theo tên đăng nhập ở TV3-12; chỉ định Owner ở TV2-15.
+Theo [ADR 0003](adr/0003-accounts-and-owner-role.md): người dùng tự tạo tài khoản bằng tên + mật khẩu, mở tổ chức qua admin duyệt, admin dùng trang `/admin/`. Hai mục đầu dưới đây là bước nâng cấp một lần, staging đã làm xong; chỉ cần khi nâng một CSDL cũ.
 
 ### Nâng cấp lên migration 4 (TV2-14)
 
@@ -364,10 +363,7 @@ Từ TV1-14 app chỉ đăng nhập bằng tên + mật khẩu. Máy đang đăn
 
 ```bash
 cd ~/app
-npm run user:reset-password -w server -- --user u_ovwt7i59   # Dương (tài khoản thường)
-npm run user:reset-password -w server -- --user u_s7yb7uhm   # Hoàng
-npm run user:reset-password -w server -- --user u_c0w5n6eh   # Đại
-npm run user:reset-password -w server -- --user u_q6ylmk6e   # Dương admin (đăng nhập curl và trang /admin/)
+npm run user:reset-password -w server -- --user u_xxxxxxxx   # lặp lại cho từng tài khoản cũ, gồm cả admin
 ```
 
 Người dùng đăng nhập bằng tên `u_xxxxxxxx` và mật khẩu tạm. Lệnh không thu hồi phiên đang có. Đây là thao tác đổi dữ liệu staging: người chạy deploy hỏi Dương trước khi chạy.
@@ -396,7 +392,7 @@ curl -s -X POST https://se2026-t21.koreacentral.cloudapp.azure.com/api/auth/logi
   -H 'Content-Type: application/json' -d '{"username":"lan","password":"<mật khẩu>"}'
 ```
 
-`seed:demo` **từ chối chạy** vì `NODE_ENV=production` là đúng: mật khẩu và token demo công khai trong repo. Không lách bằng cách bỏ `NODE_ENV`.
+`seed:demo` **từ chối chạy** vì `NODE_ENV=production` là đúng: mật khẩu demo công khai trong repo. Không lách bằng cách bỏ `NODE_ENV`.
 
 **API admin** (design §7, TV2-15), gọi với token admin (lấy bằng lệnh `curl` đăng nhập ở trên). Việc thường ngày làm ở trang quản trị `/admin/` (TV1-16: A1 duyệt/từ chối, A2 khoá/mở, Đổi Owner); các lệnh này để tự động hoá hoặc khi trang lỗi. Admin **không tạo tổ chức trực tiếp** nữa: người dùng gửi yêu cầu mở tổ chức, admin duyệt, người gửi thành Owner.
 

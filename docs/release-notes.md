@@ -7,7 +7,7 @@ Người giữ: Dương (vai Product & Release, [team-plan.md](team-plan.md)). T
 ## Bản hiện tại
 
 - **Ghi tới commit:** `0894885` (2026-12-10, PR #194), design 0.5.116. Bản chốt nộp cuối kỳ; từ commit này tới nay không đổi code.
-- **Nợ kỹ thuật còn mở:** N13, không thử trên iPhone thật vì nhóm không có máy ([tech-debt.md](tech-debt.md)).
+- **Nợ kỹ thuật còn mở** ([tech-debt.md](tech-debt.md)): N13, bản cuối chưa thử trên iPhone thật vì không có máy; N38, CORS mở cho mọi origin; N39, pull chưa trả `hasMore`. N38 và N39 mức Thấp, không ảnh hưởng dữ liệu.
 - **Đã thử trên điện thoại Android thật** (2026-12-11, Xiaomi 11T, Chrome 159, staging `5c4f228`): ca S1–S6 của [device-test-plan.md](device-test-plan.md) đều đạt, không có lỗi mới ([test-report.md](test-report.md) §7). Chưa thử: S7, các ca offline nhiều ngày D1–D5.
 - **Nhóm quyết không làm trong đồ án** (Dương chốt 2026-12-11): thử với người dùng thật ([user-test.md](user-test.md)); dịch vụ cảnh báo từ ngoài khi server chết ([deploy.md](deploy.md) "Việc chưa làm").
 
@@ -72,3 +72,4 @@ Người giữ: Dương (vai Product & Release, [team-plan.md](team-plan.md)). T
 | 0.2 | 2026-12-10 | Ghi tới commit 4bf661c (PR #192) |
 | 0.3 | 2026-12-11 | Bản chốt cuối kỳ: ghi tới commit 0894885 (PR #194), việc nhóm quyết không làm |
 | 0.4 | 2026-12-11 | Thay dòng "Chưa làm" bằng kết quả thử trên Android thật (S1–S6 đạt) |
+| 0.5 | 2026-12-24 | Nợ còn mở thêm N38, N39 (thấy khi rà tài liệu, không đổi code) |
